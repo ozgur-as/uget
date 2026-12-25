@@ -308,6 +308,18 @@ static void plugin_handle_line(UgetPluginYtdlp* plugin, const char* line)
 	// all other output is ignored
 }
 
+// '%' starts a field in output template, "%%" is a literal '%'.
+static void append_escaped(GString* string, const char* text, int length)
+{
+	int  index;
+
+	for (index = 0;  text[index] && index != length;  index++) {
+		if (text[index] == '%')
+			g_string_append_c(string, '%');
+		g_string_append_c(string, text[index]);
+	}
+}
+
 static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 {
 	GSubprocess*  proc;
@@ -316,6 +328,7 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 	GPtrArray*    argv;
 	GInputStream* stdout_stream;
 	GDataInputStream* reader;
+	GString*      out_template;
 	char*         line;
 	gsize         line_len;
 
@@ -324,6 +337,7 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 		exe = "yt-dlp";
 
 	// Build argv.
+	out_template = g_string_new(NULL);
 	argv = g_ptr_array_new();
 	g_ptr_array_add(argv, (gpointer) exe);
 	g_ptr_array_add(argv, (gpointer) "--newline");
@@ -336,6 +350,8 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 			"%(progress.speed)s|%(progress._percent_str)s|%(progress.eta)s");
 	g_ptr_array_add(argv, (gpointer) "--print");
 	g_ptr_array_add(argv, (gpointer) "after_move:[uget-filepath]%(filepath)s");
+	if (plugin->common->insecure)
+		g_ptr_array_add(argv, (gpointer) "--no-check-certificates");
 	g_ptr_array_add(argv, (gpointer) "-f");
 	g_ptr_array_add(argv, (gpointer) plugin->common->format_id);
 	// Output template: prefer common->file (seeded from the resolver's
@@ -343,7 +359,6 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 	// UI. If common->file is empty, fall back to yt-dlp's own title
 	// template.
 	{
-		static char out_template[4096];
 		const char* folder = (plugin->common->folder && plugin->common->folder[0])
 				? plugin->common->folder : ".";
 		if (plugin->common->file && plugin->common->file[0]) {
@@ -351,15 +366,17 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 			const char* dot = strrchr(plugin->common->file, '.');
 			int stem_len = dot ? (int)(dot - plugin->common->file)
 			                   : (int) strlen(plugin->common->file);
-			g_snprintf(out_template, sizeof out_template,
-					"%s/%.*s.%%(ext)s", folder, stem_len, plugin->common->file);
+			append_escaped(out_template, folder, -1);
+			g_string_append_c(out_template, '/');
+			append_escaped(out_template, plugin->common->file, stem_len);
+			g_string_append(out_template, ".%(ext)s");
 		}
 		else {
-			g_snprintf(out_template, sizeof out_template,
-					"%s/%%(title).200B [%%(id)s].%%(ext)s", folder);
+			append_escaped(out_template, folder, -1);
+			g_string_append(out_template, "/%(title).200B [%(id)s].%(ext)s");
 		}
 		g_ptr_array_add(argv, (gpointer) "-o");
-		g_ptr_array_add(argv, (gpointer) out_template);
+		g_ptr_array_add(argv, (gpointer) out_template->str);
 	}
 	g_ptr_array_add(argv, (gpointer) "--");
 	g_ptr_array_add(argv, (gpointer) plugin->common->uri);
@@ -369,6 +386,7 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 			G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_MERGE,
 			&error);
 	g_ptr_array_free(argv, TRUE);
+	g_string_free(out_template, TRUE);
 
 	if (proc == NULL) {
 		uget_plugin_lock(plugin);

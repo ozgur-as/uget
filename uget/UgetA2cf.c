@@ -354,6 +354,9 @@ void  uget_a2cf_clear (UgetA2cf* a2cf)
 	a2cf->bitfield = NULL;
 	a2cf->info_hash_len = 0;
 	a2cf->bitfield_len = 0;
+	a2cf->piece_len = 0;
+	a2cf->total_len = 0;
+	a2cf->piece.index_end = 0;
 	// piece
 	ug_list_foreach (&a2cf->piece.list, (UgForeachFunc) ug_free, NULL);
 	ug_list_clear (&a2cf->piece.list, FALSE);

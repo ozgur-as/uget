@@ -62,3 +62,29 @@ test_plugin_app = executable('test-plugin+app',
   dependencies: test_deps,
 )
 test('plugin-app', test_plugin_app)
+
+# test-download: download tests with a local HTTP server
+if host_system != 'windows'
+  test_download = executable('test-download',
+    'test-download.c',
+    include_directories: config_inc,
+    dependencies: [uget_dep, uglib_dep, glib_dep, curl_dep, threads_dep],
+  )
+  test('download', test_download, timeout: 120)
+
+  # test-ytdlp: arguments of external extractor
+  test_ytdlp = executable('test-ytdlp',
+    'test-ytdlp.c',
+    include_directories: config_inc,
+    dependencies: [uget_dep, uglib_dep, glib_dep, curl_dep, threads_dep],
+  )
+  test('ytdlp', test_ytdlp)
+
+  # test-aria2: aria2 plug-in with a local JSON-RPC server
+  test_aria2 = executable('test-aria2',
+    'test-aria2.c',
+    include_directories: config_inc,
+    dependencies: [uget_dep, uglib_dep, glib_dep, curl_dep, threads_dep],
+  )
+  test('aria2', test_aria2)
+endif

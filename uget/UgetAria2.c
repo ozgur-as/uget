@@ -46,16 +46,15 @@
 #include <windows.h>
 #include <shellapi.h>  // ShellExecuteW()
 #else
-#include <unistd.h>    // fork(), execlp()
-#include <fcntl.h>
-#include <errno.h>
+#include <unistd.h>    // usleep()
+#include <glib.h>      // g_spawn_async()
 #endif // _WIN32 || _WIN64
 
 #define RPC_URI              "http://localhost:6800/jsonrpc"
 #define RPC_BATCH_LEN        5
 #define RPC_INTERVAL         500
 #define ARIA2_PATH           "aria2c"
-#define ARIA2_ARGS           "--enable-rpc=true -D --check-certificate=false"
+#define ARIA2_ARGS           "--enable-rpc=true -D"
 
 #if defined _WIN32 || defined _WIN64
 #define  ug_sleep                 Sleep
@@ -617,9 +616,6 @@ int  uget_aria2_launch (UgetAria2* uaria2)
 int  uget_aria2_launch (UgetAria2* uaria2)
 {
 	char** argv;
-	int    temp;
-	int    execpipe[2];
-	pid_t  pid;
 
 	if (uaria2->launched == TRUE)
 		return TRUE;
@@ -628,41 +624,13 @@ int  uget_aria2_launch (UgetAria2* uaria2)
 
 	argv = ug_argv_from_cmd (uaria2->args, NULL, 1);
 	argv[0] = uaria2->path;
-	if (pipe (execpipe) == -1)
-		return FALSE;
-	// close on exec
-	fcntl (execpipe[1], F_SETFD, fcntl (execpipe[1], F_GETFD) | FD_CLOEXEC);
-
-	pid = fork();
-	if (pid == -1) {
-		// fork failed
-		temp = -1;
-	}
-	else if (pid == 0) {
-		// child process, [0] input, [1] output
-		close (execpipe[0]);
-		// on success, never returns
-		execvp (uaria2->path, argv);
-		temp = errno;
-		if (write (execpipe[1], &temp, sizeof (temp)) < 0)
-			{ /* parent will detect exec failure via read */ }
-		// doesn't matter what you exit with
-		exit(0);
-	}
-	else {
-		// parent process, [0] input, [1] output
-		close (execpipe[1]);
-		// if exec failed, read the child's errno value
-		if (read (execpipe[0], &temp, sizeof(temp)) == sizeof(temp))
-			temp = -1;
-	}
-
+	// this closes other file descriptors in child process and reaps it
+	uaria2->launched = g_spawn_async (NULL, argv, NULL,
+			G_SPAWN_SEARCH_PATH | G_SPAWN_CHILD_INHERITS_STDIN,
+			NULL, NULL, NULL, NULL);
 	ug_argv_free (argv);
-	// parent process
-	if (temp == -1)
-		uaria2->launched = FALSE;
-	else
-		uaria2->launched = TRUE;
+	if (uaria2->launched == FALSE)
+		uaria2->error = UGET_ARIA2_ERROR_LAUNCH;
 	return uaria2->launched;
 }
 

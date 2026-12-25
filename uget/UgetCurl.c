@@ -65,6 +65,9 @@ static size_t uget_curl_header_http (char *buffer, size_t size,
                                      size_t nmemb, UgetCurl* ugcurl);
 static size_t uget_curl_header_ftp0 (char *buffer, size_t size,
                                      size_t nmemb, UgetCurl* ugcurl);
+static void   uget_curl_clear_validator (UgetCurl* ugcurl);
+static void   uget_curl_parse_validator (UgetCurl* ugcurl, const char* buffer);
+static char*  uget_curl_follow_location (UgetCurl* ugcurl, const char* location);
 static size_t uget_curl_output_none (char *buffer, size_t size,
                                      size_t nmemb, void* data);
 static size_t uget_curl_output_default (char *buffer, size_t size,
@@ -100,14 +103,20 @@ void  uget_curl_free (UgetCurl* ugcurl)
 		ug_fclose (ugcurl->file.post);
 	if (ugcurl->event)
 		uget_event_free (ugcurl->event);
+	ug_free (ugcurl->uri.current);
 	ug_free (ugcurl->header.uri);
 	ug_free (ugcurl->header.filename);
+	ug_free (ugcurl->header.etag);
+	ug_free (ugcurl->header.modified);
+	ug_free (ugcurl->validator);
+	curl_slist_free_all (ugcurl->request_headers);
 	ug_free (ugcurl);
 }
 
 static UgThreadResult  uget_curl_thread (UgetCurl* ugcurl)
 {
 	char*     tempstr;
+	char*     scheme;
 	CURLcode  code;
 
 	// perform
@@ -117,6 +126,15 @@ static UgThreadResult  uget_curl_thread (UgetCurl* ugcurl)
 		curl_easy_getinfo (ugcurl->curl, CURLINFO_RESPONSE_CODE,
 				&ugcurl->response);
 		ugcurl->tested = TRUE;
+		// write function is not called if file is empty.
+		if (code == CURLE_OK && ugcurl->response < 400 &&
+		    ugcurl->file.output == NULL && ugcurl->prepare.func)
+		{
+			if (ugcurl->prepare.func (ugcurl, ugcurl->prepare.data) == FALSE)
+				code = CURLE_WRITE_ERROR;
+			else
+				ugcurl->test_ok = TRUE;
+		}
 	} while (ugcurl->restart);
 
 	// free event
@@ -126,7 +144,11 @@ static UgThreadResult  uget_curl_thread (UgetCurl* ugcurl)
 	}
 
 	// HTTP response error code: 4xx Client Error, 5xx Server Error
-	if (ugcurl->response >= 400 && ugcurl->scheme_type == SCHEME_HTTP) {
+	scheme = NULL;
+	curl_easy_getinfo (ugcurl->curl, CURLINFO_SCHEME, &scheme);
+	if (ugcurl->response >= 400 && scheme &&
+	    strncasecmp (scheme, "http", 4) == 0)
+	{
 		ugcurl->state = UGET_CURL_ERROR;
 		tempstr = ug_strdup_printf ("Server response code : %ld",
 				ugcurl->response);
@@ -134,6 +156,14 @@ static UgThreadResult  uget_curl_thread (UgetCurl* ugcurl)
 				UGET_EVENT_ERROR_CUSTOM, tempstr);
 		ug_free (tempstr);
 		// discard data if remote site response error.
+		ugcurl->pos = ugcurl->beg;
+		ugcurl->size[0] = 0;
+		goto exit;
+	}
+
+	// remote file was changed, downloaded data can't be used.
+	if (ugcurl->changed) {
+		ugcurl->state = UGET_CURL_NOT_RESUMABLE;
 		ugcurl->pos = ugcurl->beg;
 		ugcurl->size[0] = 0;
 		goto exit;
@@ -218,6 +248,17 @@ static UgThreadResult  uget_curl_thread (UgetCurl* ugcurl)
 				UGET_EVENT_ERROR_UNSUPPORTED_SCHEME, ugcurl->error_string);
 		break;
 
+	// server certificate can't be verified (exit)
+	case CURLE_PEER_FAILED_VERIFICATION:
+	case CURLE_SSL_CACERT_BADFILE:
+		ugcurl->state = UGET_CURL_ERROR;
+		tempstr = ug_strdup_printf ("Can't verify server certificate: %s",
+				ugcurl->error_string);
+		ugcurl->event = uget_event_new_error (
+				UGET_EVENT_ERROR_CUSTOM, tempstr);
+		ug_free (tempstr);
+		break;
+
 	// other error (exit)
 #ifdef NO_RETRY_IF_CONNECT_FAILED
 	case CURLE_COULDNT_RESOLVE_HOST:
@@ -244,6 +285,7 @@ exit:
 void  uget_curl_run (UgetCurl* ugcurl, int joinable)
 {
 	CURL*  curl;
+	char*  tempstr;
 
 	curl = ugcurl->curl;
 	uget_curl_decide_login (ugcurl);
@@ -251,6 +293,7 @@ void  uget_curl_run (UgetCurl* ugcurl, int joinable)
 	ugcurl->pos = ugcurl->beg;
 	ugcurl->state = UGET_CURL_READY;
 	ugcurl->paused = FALSE;
+	ugcurl->changed = FALSE;
 	ugcurl->stopped = FALSE;    // if thread stop, this value will be TRUE.
 	ugcurl->response = 0;
 	ugcurl->event_code = 0;
@@ -266,13 +309,11 @@ void  uget_curl_run (UgetCurl* ugcurl, int joinable)
 	ug_free (ugcurl->header.filename);
 	ugcurl->header.uri = NULL;
 	ugcurl->header.filename = NULL;
+	uget_curl_clear_validator (ugcurl);
 
 	// Others -----------------------------------------------------------------
 	curl_easy_setopt (curl, CURLOPT_NOSIGNAL, 1L);
 	curl_easy_setopt (curl, CURLOPT_FILETIME, 1L);
-	// disable peer SSL certificate verification
-	curl_easy_setopt (curl, CURLOPT_SSL_VERIFYHOST, 0L);
-	curl_easy_setopt (curl, CURLOPT_SSL_VERIFYPEER, 0L);
 	// SSL version and cipher
 //	curl_easy_setopt (curl, CURLOPT_SSLVERSION, CURL_SSLVERSION_DEFAULT);
 //	curl_easy_setopt (curl, CURLOPT_SSLVERSION, CURL_SSLVERSION_SSLv3);
@@ -287,6 +328,16 @@ void  uget_curl_run (UgetCurl* ugcurl, int joinable)
 	// resume
 	curl_easy_setopt (ugcurl->curl, CURLOPT_RESUME_FROM_LARGE,
 			(curl_off_t) ugcurl->beg);
+	// server sends whole file if it was changed.
+	curl_easy_setopt (curl, CURLOPT_HTTPHEADER, NULL);
+	curl_slist_free_all (ugcurl->request_headers);
+	ugcurl->request_headers = NULL;
+	if (ugcurl->beg > 0 && ugcurl->validator) {
+		tempstr = ug_strdup_printf ("If-Range: %s", ugcurl->validator);
+		ugcurl->request_headers = curl_slist_append (NULL, tempstr);
+		ug_free (tempstr);
+		curl_easy_setopt (curl, CURLOPT_HTTPHEADER, ugcurl->request_headers);
+	}
 	// Progress  --------------------------------------------------------------
 	curl_easy_setopt (curl, CURLOPT_XFERINFOFUNCTION, uget_curl_progress);
 	curl_easy_setopt (curl, CURLOPT_XFERINFODATA, ugcurl);
@@ -379,9 +430,17 @@ void  uget_curl_close_file (UgetCurl* ugcurl)
 void  uget_curl_set_url (UgetCurl* ugcurl, const char* uri)
 {
 	curl_easy_setopt (ugcurl->curl, CURLOPT_URL, uri);
+	ug_free (ugcurl->uri.current);
+	ugcurl->uri.current = ug_strdup (uri);
 	uget_curl_decide_scheme (ugcurl, uri);
 	ugcurl->tested = FALSE;
 	ugcurl->resumable = FALSE;
+}
+
+void  uget_curl_set_validator (UgetCurl* ugcurl, const char* validator)
+{
+	ug_free (ugcurl->validator);
+	ugcurl->validator = (validator) ? ug_strdup (validator) : NULL;
 }
 
 void  uget_curl_set_speed (UgetCurl* ugcurl, int64_t dlspeed, int64_t ulspeed)
@@ -403,6 +462,9 @@ void  uget_curl_set_common (UgetCurl* ugcurl, UgetCommon* common)
 	curl_easy_setopt (curl, CURLOPT_CONNECTTIMEOUT, common->connect_timeout);
 	curl_easy_setopt (curl, CURLOPT_URL, common->uri);
 	uget_curl_decide_scheme (ugcurl, common->uri);
+	// certificate
+	curl_easy_setopt (curl, CURLOPT_SSL_VERIFYPEER, (common->insecure) ? 0L : 1L);
+	curl_easy_setopt (curl, CURLOPT_SSL_VERIFYHOST, (common->insecure) ? 0L : 2L);
 	// debug
 	if (common->debug_level)
 		curl_easy_setopt(ugcurl->curl, CURLOPT_VERBOSE, 1L);
@@ -465,12 +527,11 @@ int   uget_curl_set_http (UgetCurl* ugcurl, UgetHttp* http)
 //		}
 
 		// cookie
-		if (http->cookie_data)
-			curl_easy_setopt (curl, CURLOPT_COOKIE, http->cookie_data);
-		else if (http->cookie_file)
-			curl_easy_setopt (curl, CURLOPT_COOKIEFILE, http->cookie_file);
-		else
-			curl_easy_setopt (curl, CURLOPT_COOKIEFILE, "");
+		// uget_curl_decide_login() will set http->cookie_data
+		if (http->cookie_data == NULL) {
+			curl_easy_setopt (curl, CURLOPT_COOKIEFILE,
+					(http->cookie_file) ? http->cookie_file : "");
+		}
 
 		if (http->post_data) {
 			curl_easy_setopt (curl, CURLOPT_POST, 1L);
@@ -556,6 +617,15 @@ void uget_curl_decide_login (UgetCurl* ugcurl)
 
 	curl = ugcurl->curl;
 
+	if (ugcurl->foreign) {
+		curl_easy_setopt (curl, CURLOPT_USERNAME, NULL);
+		curl_easy_setopt (curl, CURLOPT_PASSWORD, NULL);
+		curl_easy_setopt (curl, CURLOPT_COOKIE, NULL);
+		return;
+	}
+	if (ugcurl->http && ugcurl->http->cookie_data)
+		curl_easy_setopt (curl, CURLOPT_COOKIE, ugcurl->http->cookie_data);
+
 //	curl_easy_setopt (curl, CURLOPT_LOGIN_OPTIONS, "AUTH=NTLM");
 	// ------------------------------------------------------------------------
 	// common
@@ -620,6 +690,54 @@ void uget_curl_decide_login (UgetCurl* ugcurl)
 	}
 }
 
+static int  get_site (const char* url, char** scheme, char** host, char** port)
+{
+	CURLU*  handle;
+	int     ok;
+
+	*scheme = NULL;
+	*host = NULL;
+	*port = NULL;
+	handle = curl_url ();
+	ok = curl_url_set (handle, CURLUPART_URL, url,
+	                   CURLU_NON_SUPPORT_SCHEME | CURLU_URLENCODE) == CURLUE_OK &&
+	     curl_url_get (handle, CURLUPART_SCHEME, scheme, 0) == CURLUE_OK &&
+	     curl_url_get (handle, CURLUPART_HOST, host, 0) == CURLUE_OK &&
+	     curl_url_get (handle, CURLUPART_PORT, port, CURLU_DEFAULT_PORT) == CURLUE_OK;
+	curl_url_cleanup (handle);
+	return ok;
+}
+
+int   uget_curl_is_same_site (const char* from, const char* to)
+{
+	char*  scheme[2];
+	char*  host[2];
+	char*  port[2];
+	int    result = FALSE;
+	int    ok;
+
+	ok  = get_site (from, &scheme[0], &host[0], &port[0]);
+	ok &= get_site (to, &scheme[1], &host[1], &port[1]);
+	if (ok && strcasecmp (host[0], host[1]) == 0) {
+		if (strcasecmp (scheme[0], scheme[1]) == 0)
+			result = (strcmp (port[0], port[1]) == 0);
+		// allow switching from HTTP to HTTPS
+		else if (strcasecmp (scheme[0], "http") == 0 &&
+		         strcasecmp (scheme[1], "https") == 0)
+		{
+			result = (strcmp (port[0], "80") == 0 &&
+			          strcmp (port[1], "443") == 0);
+		}
+	}
+
+	for (ok = 0;  ok < 2;  ok++) {
+		curl_free (scheme[ok]);
+		curl_free (host[ok]);
+		curl_free (port[ok]);
+	}
+	return result;
+}
+
 void  ug_curl_set_proxy (CURL* curl, UgetProxy* proxy)
 {
 	if (proxy == NULL)
@@ -671,6 +789,40 @@ void  ug_curl_set_proxy (CURL* curl, UgetProxy* proxy)
 // ----------------------------------------------------------------------------
 // static functions
 
+static void uget_curl_clear_validator (UgetCurl* ugcurl)
+{
+	ug_free (ugcurl->header.etag);
+	ug_free (ugcurl->header.modified);
+	ugcurl->header.etag = NULL;
+	ugcurl->header.modified = NULL;
+}
+
+static void uget_curl_parse_validator (UgetCurl* ugcurl, const char* buffer)
+{
+	char**  value;
+
+	// status line, clear data of previous response (e.g. redirection).
+	if (strncasecmp (buffer, "HTTP/", 5) == 0) {
+		uget_curl_clear_validator (ugcurl);
+		return;
+	}
+
+	if (strncasecmp (buffer, "ETag:", 5) == 0) {
+		value = &ugcurl->header.etag;
+		buffer += 5;
+	}
+	else if (strncasecmp (buffer, "Last-Modified:", 14) == 0) {
+		value = &ugcurl->header.modified;
+		buffer += 14;
+	}
+	else
+		return;
+
+	buffer += strspn (buffer, " \t");
+	ug_free (*value);
+	*value = ug_strndup (buffer, strcspn (buffer, "\r\n"));
+}
+
 static size_t uget_curl_header_http (char *buffer, size_t size,
                                      size_t nmemb, UgetCurl* ugcurl)
 {
@@ -683,13 +835,48 @@ static size_t uget_curl_header_http (char *buffer, size_t size,
 		ugcurl->response = response;
 		return 0;
 	}
-	else {
-		// It doesn't need to parse HTTP header now.
-		curl_easy_setopt (ugcurl->curl, CURLOPT_HEADERFUNCTION,
-				(curl_write_callback) NULL);
-		curl_easy_setopt (ugcurl->curl, CURLOPT_HEADERDATA, NULL);
-	}
+
+	uget_curl_parse_validator (ugcurl, buffer);
+	if (strncasecmp (buffer, "Location:", 9) == 0)
+		ug_free (uget_curl_follow_location (ugcurl, buffer + 9));
 	return (size_t)(size * nmemb);
+}
+
+// handle value of header "Location:" and return absolute URL
+static char* uget_curl_follow_location (UgetCurl* ugcurl, const char* location)
+{
+	CURLU*  handle;
+	char*   base = NULL;
+	char*   url = NULL;
+	char*   temp;
+	char*   result;
+	int     foreign;
+
+	// exclude space and character '\r', '\n'
+	location += strspn (location, " \t");
+	temp = ug_strndup (location, strcspn (location, "\r\n"));
+	curl_easy_getinfo (ugcurl->curl, CURLINFO_EFFECTIVE_URL, &base);
+	handle = curl_url ();
+	if (base && curl_url_set (handle, CURLUPART_URL, base,
+	                          CURLU_URLENCODE) == CURLUE_OK &&
+	    curl_url_set (handle, CURLUPART_URL, temp,
+	                  CURLU_NON_SUPPORT_SCHEME | CURLU_URLENCODE) == CURLUE_OK)
+	{
+		curl_url_get (handle, CURLUPART_URL, &url, 0);
+	}
+	result = ug_strdup ((url) ? url : temp);
+	ug_free (temp);
+	curl_free (url);
+	curl_url_cleanup (handle);
+
+	uget_curl_decide_scheme (ugcurl, result);
+	// decide login data (user & password) by scheme and host
+	foreign = ugcurl->foreign;
+	if (uget_curl_is_same_site (ugcurl->uri.current, result) == FALSE)
+		ugcurl->foreign = TRUE;
+	uget_curl_decide_login (ugcurl);
+	ugcurl->foreign = foreign;
+	return result;
 }
 
 static size_t uget_curl_header_http0 (char *buffer, size_t size,
@@ -702,13 +889,13 @@ static size_t uget_curl_header_http0 (char *buffer, size_t size,
 	file   = NULL;
 	length = strlen (buffer);
 
-	if (ugcurl->response == 0) {
-		curl_easy_getinfo (ugcurl->curl, CURLINFO_RESPONSE_CODE,
-				&ugcurl->response);
-		// This will abort the transfer and return CURL_WRITE_ERROR.
-		if (ugcurl->response >= 400)
-			return 0;
-	}
+	// response code may change after redirection
+	curl_easy_getinfo (ugcurl->curl, CURLINFO_RESPONSE_CODE,
+			&ugcurl->response);
+	// This will abort the transfer and return CURL_WRITE_ERROR.
+	if (ugcurl->response >= 400)
+		return 0;
+	uget_curl_parse_validator (ugcurl, buffer);
 
 	if (length > 15 && strncasecmp (buffer, "Accept-Ranges: ", 15) == 0) {
 		buffer += 15;
@@ -727,21 +914,13 @@ static size_t uget_curl_header_http0 (char *buffer, size_t size,
 	}
 	// handle HTTP header "Location:"
 	else if (length > 10 && strncasecmp (buffer, "Location: ", 10) == 0) {
-		// exclude header and character '\r', '\n'
-		buffer += 10;
-		length = strcspn (buffer, "\r\n");
+		temp = uget_curl_follow_location (ugcurl, buffer + 10);
 		if (ugcurl->header_store) {
 			ug_free (ugcurl->header.uri);
-			ugcurl->header.uri = ug_strndup (buffer, length);
-			uget_curl_decide_scheme (ugcurl, ugcurl->header.uri);
+			ugcurl->header.uri = temp;
 		}
-		else {
-			temp = ug_strndup (buffer, length);
-			uget_curl_decide_scheme (ugcurl, temp);
+		else
 			ug_free (temp);
-		}
-		// decide login data (user & password) by scheme
-		uget_curl_decide_login (ugcurl);
 		// uget_curl_decide_scheme() has called ug_uri_init()
 		// to initialize ugcurl->uri.part
 //		ug_uri_init (&ugcurl->uri.part, ugcurl->header.uri);
@@ -853,6 +1032,9 @@ static int    uget_curl_progress (UgetCurl* ugcurl,
                                   curl_off_t dltotal, curl_off_t dlnow,
                                   curl_off_t ultotal, curl_off_t ulnow)
 {
+	if (ugcurl->changed)
+		return 1;
+
 	ugcurl->pos = ugcurl->beg + (int64_t) dlnow;
 	ugcurl->size[1] = (int64_t) ulnow;
 	if (dlnow > 0 || ulnow > 0)

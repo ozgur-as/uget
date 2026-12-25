@@ -53,6 +53,7 @@
 #include <UgetCurl.h>
 #include <UgetPluginCurl.h>
 
+#include <ctype.h>
 #include <errno.h>
 
 #if defined _WIN32 || defined _WIN64
@@ -71,8 +72,8 @@
 
 #define MIN_SPLIT_SIZE       (10 * 1024 * 1024)  // can't less than 16384 x 2
 #define MIN_SPEED_LIMIT      256     // speed control
-#define MAX_REPEAT_DIGITS    5       //  + '.' + digits
-#define MAX_REPEAT_COUNTS    10000   // <= 9999
+#define MAX_REPEAT_DIGITS    8       // " (" + digits + ')'
+#define MAX_REPEAT_COUNTS    10000
 
 typedef struct UriLink      UriLink;
 
@@ -86,6 +87,8 @@ struct UriLink {
 	uint8_t  resumable:1;
 	uint8_t  tested:1;
 	uint8_t  ok:1;
+	uint8_t  primary:1;    // not a mirror
+	uint8_t  foreign:1;    // redirected to other server
 	char     uri[1];
 };
 
@@ -237,7 +240,6 @@ static void plugin_final(UgetPluginCurl* plugin)
 
 //	curl_slist_free_all(plugin->ftp_command);
 	ug_free(plugin->folder.path);
-	ug_free(plugin->file.name_fmt);
 	ug_free(plugin->file.path);
 	ug_free(plugin->aria2.path);
 
@@ -383,6 +385,9 @@ static int  plugin_sync(UgetPluginCurl* plugin, UgInfo* node_info)
 	files = ug_info_realloc(node_info, UgetFilesInfo);
 	uget_plugin_lock(plugin);
 	uget_files_sync(files, plugin->files);
+	ug_free(common->validator);
+	common->validator = (plugin->common->validator) ?
+			ug_strdup(plugin->common->validator) : NULL;
 	uget_plugin_unlock(plugin);
 	// set name
 	if (plugin->file_renamed && plugin->file.path) {
@@ -522,6 +527,9 @@ static UriLink* plugin_replace_uri(UgetPluginCurl* plugin, UriLink* old_link,
 	uri_link->resumable = FALSE;
 	uri_link->tested = FALSE;
 	uri_link->ok = FALSE;
+	uri_link->primary = (old_link) ? old_link->primary :
+	                                 (plugin->uri.list.size == 0);
+	uri_link->foreign = (old_link) ? old_link->foreign : FALSE;
 
 	// add to list
 	if (old_link == NULL)
@@ -616,8 +624,11 @@ static void  plugin_decide_files(UgetPluginCurl* plugin)
 static void delay_ms(UgetPluginCurl* plugin, int  milliseconds);
 static int  switch_uri(UgetPluginCurl* plugin, UgetCurl* ugcurl, int is_resumable);
 static int  prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin);
-static char* get_repeating_fmt_string(char* filename);
+static const char* split_repeating_name(const char* filename, int* head_len);
 static void complete_file(UgetPluginCurl* plugin);
+static void restart_file(UgetPluginCurl* plugin);
+static void store_validator(UgetPluginCurl* plugin, UgetCurl* ugcurl);
+static int  match_validator(UgetCurl* ugcurl);
 static int  load_file_info(UgetPluginCurl* plugin);
 static void clear_file_info(UgetPluginCurl* plugin);
 static int  reuse_download(UgetPluginCurl* plugin, UgetCurl* ugcurl, int next_uri);
@@ -820,8 +831,7 @@ static UgThreadResult  plugin_thread(UgetPluginCurl* plugin)
 					if (common->retry_count < common->retry_limit ||
 					    common->retry_limit == 0)
 					{
-						plugin->base.download = 0;
-						plugin->size.download = 0;
+						restart_file(plugin);
 						ugcurl->beg = 0;
 						ugcurl->end = plugin->file.size;
 						delay_ms(plugin, common->retry_delay * 1000);
@@ -954,6 +964,11 @@ static int prepare_existed(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 {
 	long    ftime;
 
+	// don't mix data of different files.
+	if (match_validator(ugcurl) == FALSE) {
+		ugcurl->changed = TRUE;
+		return FALSE;
+	}
 	// file.size
 	if (plugin->file.size) {
 		curl_off_t content_length;
@@ -982,6 +997,8 @@ static int prepare_existed(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 	}
 
 	if (uget_curl_open_file(ugcurl, plugin->file.path)) {
+		if (ugcurl->validator == NULL)
+			store_validator(plugin, ugcurl);
 		plugin->prepared = TRUE;
 		return TRUE;
 	}
@@ -994,6 +1011,9 @@ static int prepare_existed(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 {
 	UgetCommon*  common;
+	const char* tail;
+	char*  ctrl_path;
+	int    head_len;
 	int    length;
 	int    counts;
 	int    value;
@@ -1012,10 +1032,12 @@ static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 		curl_off_t content_length;
 		curl_easy_getinfo(ugcurl->curl,
 				CURLINFO_CONTENT_LENGTH_DOWNLOAD_T, &content_length);
-		plugin->file.size = (int64_t) content_length + ugcurl->beg;
+		// content_length is -1 if size is unknown
+		if (content_length < 0)
+			plugin->file.size = 0;
+		else
+			plugin->file.size = (int64_t) content_length + ugcurl->beg;
 	}
-	if (plugin->file.size == -1)
-		plugin->file.size = 0;
 
 	common = plugin->common;
 	length = plugin->folder.length;
@@ -1036,13 +1058,13 @@ static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 	length += strlen(common->file);
 
 	// path = folder + filename
-	//                             length + digits + ".aria2" + '\0'
-	plugin->file.path = ug_malloc(length + MAX_REPEAT_DIGITS + 6 + 1);
+	//                             length + digits + '\0'
+	plugin->file.path = ug_malloc(length + MAX_REPEAT_DIGITS + 1);
 	plugin->file.path[0] = 0;  // you need this line if common->folder is NULL.
 	if (plugin->folder.path)
 		strcpy(plugin->file.path, plugin->folder.path);
 	strcat(plugin->file.path, common->file);
-	plugin->file.name_fmt = get_repeating_fmt_string(common->file);
+	tail = split_repeating_name(common->file, &head_len);
 
 	// create folder
 	if (ug_create_dir_all(plugin->file.path, plugin->folder.length) == -1) {
@@ -1063,14 +1085,13 @@ static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 //		}
 
 		// check exist downloaded file & it's control file
-		strcat(plugin->file.path + length, ".aria2");
+		ctrl_path = ug_strdup_printf("%s.aria2", plugin->file.path);
 		if (value == -1) {
-			if (uget_a2cf_load(&plugin->aria2.ctrl, plugin->file.path)) {
+			if (uget_a2cf_load(&plugin->aria2.ctrl, ctrl_path)) {
 				if (plugin->aria2.ctrl.total_len == plugin->file.size) {
-					plugin->aria2.path = ug_strdup(plugin->file.path);
+					plugin->aria2.path = ctrl_path;
 					plugin->base.download = uget_a2cf_completed(&plugin->aria2.ctrl);
 					plugin->size.download = plugin->base.download;
-					*(char*) strstr(plugin->file.path + length, ".aria2") = 0;
 					break;
 				}
 				uget_a2cf_clear(&plugin->aria2.ctrl);
@@ -1115,14 +1136,13 @@ static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 #endif // _WIN32 || _WIN64
 				// create aria2 control file if no error
 				if (ugcurl->event_code == 0) {
-					plugin->aria2.path = ug_strdup(plugin->file.path);
 					uget_a2cf_init(&plugin->aria2.ctrl, plugin->file.size);
-					uget_a2cf_save(&plugin->aria2.ctrl, plugin->aria2.path);
+					uget_a2cf_save(&plugin->aria2.ctrl, ctrl_path);
+					plugin->aria2.path = ug_strdup(ctrl_path);
 				}
 			}
 			ug_close(value);
-			// remove tail ".aria2" string in file path
-			*(char*) strstr(plugin->file.path + length, ".aria2") = 0;
+			ug_free(ctrl_path);
 			// if error occurred while allocating disk space, delete created download file.
 			if (ugcurl->event_code > 0) {
 				ug_unlink(plugin->file.path);
@@ -1131,8 +1151,9 @@ static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 			break;
 		}
 
-		sprintf(plugin->file.path + plugin->folder.length,
-				plugin->file.name_fmt, counts);
+		ug_free(ctrl_path);
+		sprintf(plugin->file.path + plugin->folder.length, "%.*s (%d)%s",
+				head_len, common->file, counts + 1, tail);
 	}
 
 	if (counts == MAX_REPEAT_COUNTS) {
@@ -1173,6 +1194,8 @@ static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 		// HTTP redirection
 		temp.ulink = plugin_replace_uri(plugin, ugcurl->uri.link,
 		                                ugcurl->header.uri, -1);
+		if (uget_curl_is_same_site(ugcurl->uri.current, ugcurl->header.uri) == FALSE)
+			temp.ulink->foreign = TRUE;
 		ugcurl->uri.link = temp.ulink;
 		ug_free(ugcurl->header.uri);
 		ugcurl->header.uri = NULL;
@@ -1183,6 +1206,7 @@ static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 	temp.ulink->resumable = ugcurl->resumable;
 	temp.ulink->tested = TRUE;
 	temp.ulink->ok = TRUE;
+	store_validator(plugin, ugcurl);
 	// change callback
 	ugcurl->prepare.func = (UgetCurlFunc) prepare_existed;
 	ugcurl->prepare.data = plugin;
@@ -1190,6 +1214,7 @@ static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 	plugin->prepared = TRUE;
 	// file and it's offset
 	temp.val64 = 0;
+	ugcurl->end = 0;
 	uget_a2cf_lack(&plugin->aria2.ctrl,
 	               (uint64_t*) &temp.val64,
 	               (uint64_t*) &ugcurl->end);
@@ -1212,92 +1237,38 @@ static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 	}
 }
 
-// used by get_repeating_fmt_string()
-enum {
-	EXT_NUMBER = 0x01,
-	EXT_UPPER  = 0x02,
-	EXT_LOWER  = 0x04,
-
-	EXT_CAMEL  = EXT_UPPER | EXT_LOWER,
-	EXT_ALL    = EXT_UPPER | EXT_LOWER | EXT_NUMBER,
-};
-
-// used by get_repeating_fmt_string()
-static char* find_dot_ext(const char* filename, const char* end, uint8_t* status)
+// Find the last extension in filename[0, length), e.g. ".gz".
+// It must have a letter, "linux-6.12" has no extension.
+static int find_ext(const char* filename, int length)
 {
-	uint8_t     stat = 0;
-    const char* cur = NULL;
+	int  has_alpha = FALSE;
+	int  index;
 
-	for (cur = end-1;  cur >= filename;  cur--) {
-		if (cur[0] == '.') {
-			if (cur == end-1 || cur == filename)
-				break;
-			if (status)
-				status[0] = stat;
-			return (char*)cur;
-		}
-		else if (cur[0] >= '0' && cur[0] <= '9')
-			stat |= EXT_NUMBER;
-		else if (cur[0] >= 'A' && cur[0] <= 'Z')
-			stat |= EXT_UPPER;
-		else if (cur[0] >= 'a' && cur[0] <= 'z')
-			stat |= EXT_LOWER;
-		else
+	for (index = length - 1;  index > 0;  index--) {
+		if (filename[index] == '.')
+			return has_alpha ? index : length;
+		if (isalpha((unsigned char) filename[index]))
+			has_alpha = TRUE;
+		else if (isdigit((unsigned char) filename[index]) == 0)
 			break;
 	}
-	return NULL;
+	return length;
 }
 
-static char* get_repeating_fmt_string(char* filename)
+// new filename = first 'head_len' characters of filename + " (number)" + tail
+static const char* split_repeating_name(const char* filename, int* head_len)
 {
-	char*   result;
-	char*   dot[3] = {NULL, NULL, NULL};
-	uint8_t stat[3] = {0, 0, 0};
-	int     index;
-	int     length;
+	int  length;
 
-	length = strlen(filename);
-	result = ug_malloc(length + 3 + 1);  // + ".%d" + "\0"
-
-	// dot[0]
-	dot[0] = find_dot_ext(filename, filename + length, &stat[0]);
-	if (dot[0])
-		dot[1] = find_dot_ext(filename, dot[0], &stat[1]);
-	if (dot[1])
-		dot[2] = find_dot_ext(filename, dot[1], &stat[2]);
-
-	for (index = 2;  index >= 0;  index--) {
-		if (dot[index] == NULL)
-			continue;
-
-		// replace exist number
-		if (stat[index] == EXT_NUMBER) {
-			// strncpy() doesn't always null-terminated
-			strncpy(result, filename, dot[index] - filename);
-			result[dot[index] - filename] = 0;
-			strcat(result, ".%d");
-			if (index > 0)
-				strcat(result, dot[index-1]);
-			return result;
-		}
-
-		// insert number
-		if (index == 2)
-			continue;
-		// strncpy() doesn't always null-terminated
-		strncpy(result, filename, dot[index] - filename);
-		result[dot[index] - filename] = 0;
-		strcat(result, ".%d");
-		strcat(result, dot[index]);
-		return result;
+	length = find_ext(filename, strlen(filename));
+	// keep ".tar.gz" together
+	if (filename[length] && length > 4 &&
+	    strncmp(filename + length - 4, ".tar", 4) == 0)
+	{
+		length -= 4;
 	}
-
-	// append number
-	strcpy(result, filename);
-	strcat(result, ".%d");
-
-	// return printf() format string
-	return result;
+	head_len[0] = length;
+	return filename + length;
 }
 
 static int  load_file_info(UgetPluginCurl* plugin)
@@ -1348,9 +1319,9 @@ static void  clear_file_info(UgetPluginCurl* plugin)
 	uget_files_apply_deleted(plugin->files);
 	uget_plugin_unlock(plugin);
 
-	uget_a2cf_clear(&plugin->aria2.ctrl);
 	ug_free(plugin->aria2.path);
 	plugin->aria2.path = NULL;
+	uget_a2cf_clear(&plugin->aria2.ctrl);
 
 	ug_free(plugin->file.path);
 	plugin->file.path = NULL;
@@ -1375,6 +1346,12 @@ static int  switch_uri(UgetPluginCurl* plugin, UgetCurl* ugcurl, int is_resumabl
 	ugcurl->resumable = uri_link->resumable;
 	ugcurl->tested = uri_link->tested;
 	ugcurl->test_ok = uri_link->ok;
+	ugcurl->foreign = uri_link->foreign;
+	// a mirror may use different ETag for the same file
+	uget_plugin_lock(plugin);
+	uget_curl_set_validator(ugcurl,
+			(uri_link->primary) ? plugin->common->validator : NULL);
+	uget_plugin_unlock(plugin);
 	// pointer current URI to next one
 	plugin->uri.link = (void*) uri_link->next;
 
@@ -1406,6 +1383,61 @@ static void complete_file(UgetPluginCurl* plugin)
 			uget_event_new(UGET_EVENT_COMPLETED));
 	uget_plugin_post((UgetPlugin*)plugin,
 			uget_event_new(UGET_EVENT_STOP));
+}
+
+// discard downloaded data and download the whole file again
+static void restart_file(UgetPluginCurl* plugin)
+{
+	plugin->base.download = 0;
+	plugin->size.download = 0;
+	plugin->segment.beg = plugin->file.size;
+	if (plugin->aria2.path) {
+		uget_a2cf_clear(&plugin->aria2.ctrl);
+		uget_a2cf_init(&plugin->aria2.ctrl, plugin->file.size);
+		uget_a2cf_save(&plugin->aria2.ctrl, plugin->aria2.path);
+	}
+
+	uget_plugin_lock(plugin);
+	ug_free(plugin->common->validator);
+	plugin->common->validator = NULL;
+	uget_plugin_unlock(plugin);
+}
+
+static void store_validator(UgetPluginCurl* plugin, UgetCurl* ugcurl)
+{
+	const char* validator;
+
+	if (((UriLink*) ugcurl->uri.link)->primary == FALSE)
+		return;
+	// weak ETag can't be used to resume.
+	if (ugcurl->header.etag && ugcurl->header.etag[0] == '"')
+		validator = ugcurl->header.etag;
+	else
+		validator = ugcurl->header.modified;
+	uget_curl_set_validator(ugcurl, validator);
+
+	uget_plugin_lock(plugin);
+	ug_free(plugin->common->validator);
+	plugin->common->validator = (validator) ? ug_strdup(validator) : NULL;
+	uget_plugin_unlock(plugin);
+}
+
+// return FALSE if remote file was changed
+static int  match_validator(UgetCurl* ugcurl)
+{
+	const char* current;
+
+	if (ugcurl->validator == NULL)
+		return TRUE;
+	if (ugcurl->validator[0] == '"') {
+		current = ugcurl->header.etag;
+		if (current && strncmp(current, "W/", 2) == 0)
+			current += 2;
+	}
+	else
+		current = ugcurl->header.modified;
+	// server may not send it in partial response
+	return current == NULL || strcmp(current, ugcurl->validator) == 0;
 }
 
 static int  reuse_download(UgetPluginCurl* plugin, UgetCurl* ugcurl, int next_uri)

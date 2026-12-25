@@ -111,6 +111,7 @@ struct UgetCurl
 	struct {
 		UgUri    part;
 		void*    link;
+		char*    current;    // URL passed to uget_curl_set_url()
 	} uri;
 
 	// size[0]  = downloaded size
@@ -141,7 +142,13 @@ struct UgetCurl
 	struct {
 		char*   uri;
 		char*   filename;
+		char*   etag;        // always stored
+		char*   modified;    // always stored, "Last-Modified"
 	} header;
+
+	// ETag or Last-Modified that the remote file must match
+	char*       validator;
+	struct curl_slist*  request_headers;
 
 	long        response;    // from HTTP or FTP
 	int         event_code;  // for CURLE_WRITE_ERROR (UGET_CURL_ERROR)
@@ -160,6 +167,8 @@ struct UgetCurl
 	uint8_t     test_ok:1;       // URI test ok
 	uint8_t     split:1;         // split previous segment
 	uint8_t     html:1;          // "Content-Type: text/html"
+	uint8_t     foreign:1;       // don't send login data and cookie
+	uint8_t     changed:1;       // remote file doesn't match validator
 
 	char        error_string[CURL_ERROR_SIZE];
 };
@@ -172,6 +181,7 @@ void  uget_curl_run (UgetCurl* ugcurl, int joinable);
 int   uget_curl_open_file (UgetCurl* ugcurl, const char* filename);
 void  uget_curl_close_file (UgetCurl* ugcurl);
 void  uget_curl_set_url (UgetCurl* ugcurl, const char* uri);
+void  uget_curl_set_validator (UgetCurl* ugcurl, const char* validator);
 void  uget_curl_set_speed (UgetCurl* ugcurl, int64_t dlspeed, int64_t ulspeed);
 
 void  uget_curl_set_common (UgetCurl* ugcurl, UgetCommon* common);
@@ -181,6 +191,9 @@ void  uget_curl_set_ftp (UgetCurl* ugcurl, UgetFtp* ftp);
 
 void  uget_curl_decide_scheme (UgetCurl* ugcurl, const char* uri);
 void  uget_curl_decide_login (UgetCurl* ugcurl);
+
+// return TRUE if login data for 'from' can be sent to 'to'
+int   uget_curl_is_same_site (const char* from, const char* to);
 
 #define uget_curl_join_thread(ugcurl)   ug_thread_join (&(ugcurl)->thread)
 

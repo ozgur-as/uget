@@ -49,8 +49,10 @@
 #define UGTK_ARIA2_PATH    "aria2c"
 
 #define UGTK_ARIA2_ARGS    "--enable-rpc=true -D " \
-                           "--disable-ipv6 "       \
-                           "--check-certificate=false"
+                           "--disable-ipv6"
+
+// default arguments of older versions
+#define UGTK_ARIA2_ARGS_OLD    UGTK_ARIA2_ARGS " --check-certificate=false"
 
 #define UGTK_ARIA2_URI     "http://localhost:6800/jsonrpc"
 
@@ -688,7 +690,9 @@ void  ugtk_setting_fix_data (UgtkSetting* setting)
 		ug_free (setting->aria2.path);
 		setting->aria2.path = ug_strdup (UGTK_ARIA2_PATH);
 	}
-	if (setting->aria2.args == NULL || setting->aria2.args[0] == 0) {
+	if (setting->aria2.args == NULL || setting->aria2.args[0] == 0 ||
+	    strcmp (setting->aria2.args, UGTK_ARIA2_ARGS_OLD) == 0)
+	{
 		ug_free (setting->aria2.args);
 		setting->aria2.args = ug_strdup (UGTK_ARIA2_ARGS);
 	}

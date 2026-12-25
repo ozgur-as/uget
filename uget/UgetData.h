@@ -92,6 +92,9 @@ struct UgetCommon
 	// When non-NULL, the download is routed through the external
 	// resolver plugin instead of the default HTTP downloader.
 	char*   format_id;
+	// ETag or Last-Modified of the partially downloaded file.
+	// It is NULL if unknown.
+	char*   validator;
 
 	// timeout
 	unsigned int  connect_timeout;    // second
@@ -107,6 +110,8 @@ struct UgetCommon
 
 	// retrieve timestamp of the remote file if it is available.
 	int           timestamp;          // retrieve file timestamp
+	// don't verify certificate of the server
+	int           insecure;
 	// debug
 	int           debug_level;
 
@@ -124,6 +129,7 @@ struct UgetCommon
 		uint8_t   password:1;
 		uint8_t   format_id:1;
 		uint8_t   timestamp:1;
+		uint8_t   insecure:1;
 		uint8_t   connect_timeout:1;
 		uint8_t   transmit_timeout:1;
 		uint8_t   retry_delay:1;

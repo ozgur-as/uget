@@ -65,6 +65,8 @@ static const UgEntry  UgetCommonEntry[] =
 			NULL, UG_ENTRY_NO_NULL},
 	{"format-id", offsetof(UgetCommon, format_id), UG_ENTRY_STRING,
 			NULL, UG_ENTRY_NO_NULL},
+	{"validator", offsetof(UgetCommon, validator), UG_ENTRY_STRING,
+			NULL, UG_ENTRY_NO_NULL},
 	{"connect-timeout",    offsetof(UgetCommon, connect_timeout),
 			UG_ENTRY_UINT,  NULL, NULL},
 	{"transmit-timeout",   offsetof(UgetCommon, transmit_timeout),
@@ -83,6 +85,8 @@ static const UgEntry  UgetCommonEntry[] =
 			UG_ENTRY_INT,   NULL, NULL},
 	{"timestamp",          offsetof(UgetCommon, timestamp),
 			UG_ENTRY_INT,   NULL, NULL},
+	{"insecure",           offsetof(UgetCommon, insecure),
+			UG_ENTRY_BOOL,  NULL, NULL},
 	{NULL}    // null-terminated
 };
 
@@ -121,6 +125,7 @@ static void uget_common_final(UgetCommon* common)
 	ug_free(common->user);
 	ug_free(common->password);
 	ug_free(common->format_id);
+	ug_free(common->validator);
 }
 
 static int  uget_common_assign(UgetCommon* common, UgetCommon* src)
@@ -167,6 +172,11 @@ static int  uget_common_assign(UgetCommon* common, UgetCommon* src)
 		common->format_id = (src->format_id) ? ug_strdup(src->format_id) : NULL;
 		common->keeping.format_id = src->keeping.format_id;
 	}
+	// this belongs to the downloaded file, it is not a setting.
+	if (common->keeping.enable == FALSE) {
+		ug_free(common->validator);
+		common->validator = (src->validator) ? ug_strdup(src->validator) : NULL;
+	}
 	// timeout
 	if (common->keeping.enable == FALSE || common->keeping.connect_timeout == FALSE) {
 		common->connect_timeout = src->connect_timeout;
@@ -203,6 +213,11 @@ static int  uget_common_assign(UgetCommon* common, UgetCommon* src)
 	if (common->keeping.enable == FALSE || common->keeping.timestamp == FALSE) {
 		common->timestamp = src->timestamp;
 		common->keeping.timestamp = src->keeping.timestamp;
+	}
+	// certificate
+	if (common->keeping.enable == FALSE || common->keeping.insecure == FALSE) {
+		common->insecure = src->insecure;
+		common->keeping.insecure = src->keeping.insecure;
 	}
 
 	if (common->keeping.enable == FALSE || common->keeping.debug_level == FALSE) {

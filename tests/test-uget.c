@@ -45,6 +45,7 @@
 
 #include <UgString.h>
 #include <UgData.h>
+#include <UgetData.h>
 #include <UgetFiles.h>
 #include <UgJson.h>
 //#include <UgetPlugin.h>
@@ -874,6 +875,59 @@ void test_sequence_count (void)
 	uget_sequence_final (&useq);
 }
 
+// UgetCommon
+
+static void parse_common(const char* text, UgetCommon* common)
+{
+	UgJson       json;
+	UgJsonError  code;
+
+	ug_json_init(&json);
+	ug_json_begin_parse(&json);
+	ug_json_push(&json, ug_json_parse_entry, common, (void*)common->info->entry);
+	ug_json_push(&json, ug_json_parse_object, NULL, NULL);
+	code = ug_json_parse(&json, text, -1);
+	assert(code == UG_JSON_ERROR_NONE);
+	code = ug_json_end_parse(&json);
+	assert(code == UG_JSON_ERROR_NONE);
+	ug_json_final(&json);
+}
+
+void test_common_validator(void)
+{
+	UgJson       json;
+	UgBuffer     buffer;
+	UgetCommon*  common;
+	UgetCommon*  common2;
+
+	common = ug_data_new(UgetCommonInfo);
+	common->validator = ug_strdup("\"5f-a/b\"");
+
+	ug_json_init(&json);
+	ug_buffer_init(&buffer, 4096);
+	ug_json_begin_write(&json, UG_JSON_FORMAT_INDENT, &buffer);
+	ug_json_write_object_head(&json);
+	ug_json_write_entry(&json, common, common->info->entry);
+	ug_json_write_object_tail(&json);
+	ug_json_end_write(&json);
+	ug_buffer_write_char(&buffer, '\0');
+	ug_json_final(&json);
+
+	common2 = ug_data_new(UgetCommonInfo);
+	parse_common(buffer.beg, common2);
+	assert(strcmp(common2->validator, common->validator) == 0);
+	ug_data_free(common2);
+
+	// data without validator
+	common2 = ug_data_new(UgetCommonInfo);
+	parse_common("{\"uri\": \"http://127.0.0.1/\"}", common2);
+	assert(common2->validator == NULL);
+	ug_data_free(common2);
+
+	ug_buffer_clear(&buffer, TRUE);
+	ug_data_free(common);
+}
+
 // ----------------------------------------------------------------------------
 // main
 
@@ -892,6 +946,7 @@ int main (void)
 	test_move_to ();
 	test_compare ();
 	test_sequence_count ();
+	test_common_validator();
 
 	return 0;
 }

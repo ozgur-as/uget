@@ -992,6 +992,12 @@ int   uget_app_activate_download (UgetApp* app, UgetNode* dnode)
 	}
 	if (temp.pinfo == NULL)
 		temp.pinfo = uget_app_match_plugin (app, common->uri, NULL);
+	// aria2 can't skip the certificate check for one download only
+	if (temp.pinfo && common->insecure && strcmp (temp.pinfo->name, "aria2") == 0) {
+		UgetPluginInfo* p = uget_app_match_plugin (app, common->uri, temp.pinfo);
+		if (p)
+			temp.pinfo = p;
+	}
 	if (temp.pinfo == NULL) {
 		// no plug-in support
 		uget_app_queue_download (app, dnode);
@@ -1437,7 +1443,8 @@ UgetPluginInfo*  uget_app_match_plugin (UgetApp* app,
 
 	// detect file type by plug-in
 	if (matched.count == 0) {
-		if (matched.info->file_exts    == NULL ||
+		if (matched.info == NULL ||
+		    matched.info->file_exts    == NULL ||
 		    matched.info->file_exts[0] == NULL)
 	    {
 			return NULL;

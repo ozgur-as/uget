@@ -75,7 +75,8 @@ static UgJsonrpcObject*  alloc_status_request(UgValue** gid);
 static void              recycle_status_request(UgJsonrpcObject* object);
 
 static void* ug_file_to_base64(const char* file, int* length);
-static int   decide_file_type(UgetPluginAria2* plugin);
+static char* get_local_path(UgetPluginAria2* plugin);
+static int   decide_file_type(UgetPluginAria2* plugin, const char* path);
 static void  add_uri_mirrors(UgValue* varray, const char* mirrors);
 
 enum UgetPluginAria2UriType {
@@ -713,10 +714,12 @@ static UgThreadResult  plugin_thread(UgetPluginAria2* plugin)
 	UgJsonrpcObject*  req;
 	UgJsonrpcObject*  res;
 	UgJsonrpcObject*  status_req;
+	UgJsonrpcObject** reqs;
 	UgValue*          status_gid;
 	UgValue*          value;
 	UgValue*          member;
 	int               count;
+	int               n_reqs;
 
 	// create status_req and initialize status_gid
 	status_req = alloc_status_request(&status_gid);
@@ -863,32 +866,35 @@ static UgThreadResult  plugin_thread(UgetPluginAria2* plugin)
 		plugin->synced = FALSE;
 	}
 
-	if (plugin->gids.length) {
+	// "aria2.remove" accepts only one gid
+	n_reqs = plugin->gids.length;
+	reqs = ug_malloc(sizeof(UgJsonrpcObject*) * (n_reqs + 1));
+	for (count = 0;  count < n_reqs;  count++) {
 		req = uget_aria2_alloc(global.data, TRUE, TRUE);
 		req->method_static = "aria2.remove";
 		// if there is no secret token in params.
 		if (req->params.type == UG_VALUE_NONE)
-			ug_value_init_array(&req->params, plugin->gids.length);
-		// add gids to params.
-		value = ug_value_alloc(&req->params, plugin->gids.length);
-		for (count = 0;  count < plugin->gids.length;  count++, value++) {
-			value->type = UG_VALUE_STRING;
-			value->c.string = ug_strdup(plugin->gids.at[count]);
-		}
-		// call "aria2.remove"
+			ug_value_init_array(&req->params, 1);
+		value = ug_value_alloc(&req->params, 1);
+		value->type = UG_VALUE_STRING;
+		value->c.string = ug_strdup(plugin->gids.at[count]);
 		uget_aria2_request(global.data, req);
-		res = uget_aria2_respond(global.data, req);
+		reqs[count] = req;
+	}
+	for (count = 0;  count < n_reqs;  count++) {
+		res = uget_aria2_respond(global.data, reqs[count]);
 #ifndef NDEBUG
 		// debug
-		if (res->error.code) {
+		if (res && res->error.code) {
 			printf("aria2.remove() response error code = %d" "\n"
 			       "               message = \"%s\"." "\n",
 			       res->error.code, res->error.message);
 		}
 #endif
 		uget_aria2_recycle(global.data, res);
-		uget_aria2_recycle(global.data, req);
+		uget_aria2_recycle(global.data, reqs[count]);
 	}
+	ug_free(reqs);
 
 exit:
 	recycle_status_request(status_req);
@@ -906,6 +912,7 @@ static int  plugin_accept(UgetPluginAria2* plugin, UgInfo* node_info)
 	UgValue*  value;
 	UgValue*  member;
 	char*     uri;
+	char*     path;
 	char*     str      = NULL;
 	char*     user     = NULL;
 	char*     password = NULL;
@@ -929,17 +936,17 @@ static int  plugin_accept(UgetPluginAria2* plugin, UgInfo* node_info)
 	    (plugin->uri_part.scheme_len == 0 && plugin->uri_part.file   >= 0))
 	{
 		// file type is torrent or metalink?
-		if (decide_file_type(plugin) == URI_UNSUPPORTED) {
+		path = get_local_path(plugin);
+		if (decide_file_type(plugin, path) == URI_UNSUPPORTED) {
+			g_free(path);
 			uget_plugin_post((UgetPlugin*) plugin,
 					uget_event_new_error(UGET_EVENT_ERROR_UNSUPPORTED_FILE,
 					                      NULL));
 			return FALSE;
 		}
 		// load file and convert it's binary to base64
-		if (plugin->uri_part.path > 0)
-			str = ug_file_to_base64(uri + plugin->uri_part.path + 1, NULL);
-		else
-			str = ug_file_to_base64(uri, NULL);
+		str = ug_file_to_base64(path, NULL);
+		g_free(path);
 		if (str == NULL) {
 			uget_plugin_post((UgetPlugin*) plugin,
 					uget_event_new_error(UGET_EVENT_ERROR_FILE_OPEN_FAILED,
@@ -1344,23 +1351,29 @@ static void*  ug_file_to_base64(const char* file, int* length)
 	return result;
 }
 
-static int  decide_file_type(UgetPluginAria2* plugin)
+// plugin->uri_part is URI "file:///" or local path. result must be freed by g_free()
+static char*  get_local_path(UgetPluginAria2* plugin)
+{
+	char*  path;
+
+	if (plugin->uri_part.scheme_len == 0)
+		return g_strdup(plugin->uri_part.uri);
+	path = g_filename_from_uri(plugin->uri_part.uri, NULL, NULL);
+	if (path == NULL)
+		path = g_strdup(plugin->uri_part.uri + plugin->uri_part.path);
+	return path;
+}
+
+static int  decide_file_type(UgetPluginAria2* plugin, const char* path)
 {
 	char  buf[11];
 	union {
 		const char* ext;
 		int   fd;
-		int   path;
 	} temp;
 
 	plugin->uri_type = URI_UNSUPPORTED;
-	// handle URI file:///
-	temp.path = plugin->uri_part.path;
-	if (temp.path > 0 && plugin->uri_part.uri[temp.path] != 0)
-		temp.path++;
-	//
-	temp.fd = ug_open(plugin->uri_part.uri + temp.path,
-			UG_O_READONLY | UG_O_BINARY, UG_S_IREAD);
+	temp.fd = ug_open(path, UG_O_READONLY | UG_O_BINARY, UG_S_IREAD);
 	if (temp.fd != -1 && ug_read(temp.fd, buf, 11) == 11) {
 		if (strncmp(buf, "d8:announce", 11) == 0)
 			plugin->uri_type = URI_TORRENT;
@@ -1370,7 +1383,8 @@ static int  decide_file_type(UgetPluginAria2* plugin)
 				plugin->uri_type = URI_METALINK;
 		}
 	}
-	ug_close(temp.fd);
+	if (temp.fd != -1)
+		ug_close(temp.fd);
 
 	if (plugin->uri_type == URI_UNSUPPORTED &&
 	    ug_uri_part_file_ext(&plugin->uri_part, &temp.ext))
