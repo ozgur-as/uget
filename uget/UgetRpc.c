@@ -191,8 +191,11 @@ int  uget_rpc_do_request (UgetRpc* urpc, UgJsonrpcObject* jobj)
 		ug_option_set_parser (&urpc->option, ug_option_parse_entry,
 		                      &cmd->value, uget_option_entry);
 		array = jobj->params.c.array;
-		for (index = 0;  index < array->length;  index++)
-			ug_option_parse (&urpc->option, array->at[index].c.string, -1);
+		for (index = 0;  index < array->length;  index++) {
+			// ignore non-string params
+			if (array->at[index].type == UG_VALUE_STRING)
+				ug_option_parse (&urpc->option, array->at[index].c.string, -1);
+		}
 		// get URIs from command-line
 		for (index = 0;  index < urpc->option.others.length;  index++) {
 			urilink = ug_link_new();

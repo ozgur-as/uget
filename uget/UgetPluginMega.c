@@ -399,34 +399,30 @@ static void xor_n(uint8_t* dest, uint8_t* src1, uint8_t* src2, int length)
 
 static int  mega_parse_url(UgetPluginMega* plugin, const char* url)
 {
+	const char* id;
+	const char* key;
 	uint8_t* binary_key;
-	int      length;
+	int      length = 0;
 	int      result;
 
-	plugin->id = strchr(url, '!');
-	if (plugin->id == NULL)
+	id = strchr(url, '!');
+	if (id == NULL)
 		return MEGA_INVALID;
-	else {
-		// folder or file
-		if (plugin->id != url && *(plugin->id-1) == 'F')
-			result = MEGA_FOLDER;
-		else
-			result = MEGA_FILE;
-		plugin->id++;
-	}
+	// folder or file
+	if (id != url && *(id-1) == 'F')
+		result = MEGA_FOLDER;
+	else
+		result = MEGA_FILE;
+	id++;
 
-	plugin->key = strchr(plugin->id, '!');
-	if (plugin->key == NULL)
+	key = strchr(id, '!');
+	if (key == NULL || key[1] == 0)
 		return MEGA_INVALID;
-	else {
-		plugin->key++;
-		if (plugin->key[0] == 0)
-			return MEGA_INVALID;
-	}
+	key++;
 
 	// copy string from URL
-	plugin->id  = ug_strndup(plugin->id, plugin->key - plugin->id - 1);
-	plugin->key = ug_strdup(plugin->key);
+	plugin->id  = ug_strndup(id, key - id - 1);
+	plugin->key = ug_strdup(key);
 	ug_str_replace_chars(plugin->key, "-", '+');
 	ug_str_replace_chars(plugin->key, "_", '/');
 	ug_str_remove_chars(plugin->key, plugin->key, ",");
@@ -434,19 +430,21 @@ static int  mega_parse_url(UgetPluginMega* plugin, const char* url)
 
 	binary_key = ug_base64_decode(plugin->key, strlen(plugin->key), &length);
 	plugin->key = ug_realloc(plugin->key, 16);
-	if (length == 16)
+	plugin->iv  = ug_malloc0(16);
+	// folder key: 16 bytes, file key: 32 bytes (key + nonce)
+	if (binary_key && length == 16 && result == MEGA_FOLDER)
 		memcpy(plugin->key, binary_key, 16);
-	else if (length == 32)
+	else if (binary_key && length == 32) {
 		xor_n((uint8_t*)plugin->key, binary_key, binary_key+16, 16);
+		memcpy(plugin->iv, binary_key+16, 8);
+	}
 	else {
 		// "Invalid key, please verify your MEGA URL."
 		ug_free(binary_key);
 		return MEGA_INVALID;
 	}
 
-	plugin->iv = ug_malloc(16);
-	memcpy(plugin->iv, binary_key+16, 8);
-	memset(plugin->iv+8, 0, 8);
+	ug_free(binary_key);
 	return result;
 }
 
@@ -473,6 +471,8 @@ static int  mega_parse_attributes(UgetPluginMega* plugin, char* attributes)
 	ug_str_remove_chars(attributes, attributes, ",");
 	ug_str_remove_chars(attributes, attributes, "\n");
 	buffer = (char*)ug_base64_decode(attributes, strlen(attributes), &length);
+	if (buffer == NULL)
+		return FALSE;
 	iv = ug_malloc0(16);
 	attr = NULL;
 
@@ -481,7 +481,7 @@ static int  mega_parse_attributes(UgetPluginMega* plugin, char* attributes)
 		EVP_CIPHER_CTX* ctx;
 		int outlen, tmplen;
 
-		attr = ug_malloc(length);
+		attr = ug_malloc0(length + 1);  // + '\0' for strchr()
 		ctx = EVP_CIPHER_CTX_new();
 		EVP_DecryptInit_ex(ctx, EVP_aes_128_cbc(), NULL,
 		                   (uint8_t*)plugin->key, (uint8_t*)iv);

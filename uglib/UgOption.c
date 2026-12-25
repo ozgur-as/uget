@@ -133,6 +133,8 @@ void ug_option_init (UgOption* option)
 {
 	ug_array_init (&option->others, sizeof (char*), 16);
 	ug_array_init (&option->unaccepted, sizeof (char*), 16);
+	option->short_name = FALSE;
+	option->discard_unaccepted = FALSE;
 }
 
 void ug_option_final (UgOption* option)
@@ -163,6 +165,7 @@ int  ug_option_parse (UgOption* option, const char* string, int length)
 	char* beg;
 	char* cur;
 	char* end;
+	char* sep = NULL;
 
 	if (string == NULL || length == 0)
 		return FALSE;
@@ -192,6 +195,7 @@ int  ug_option_parse (UgOption* option, const char* string, int length)
 	// option value
 	for (cur = beg;  cur < end;  cur++) {
 		if (cur[0] == '=') {
+			sep = cur;
 			*cur++ = 0;
 			break;
 		}
@@ -202,8 +206,13 @@ int  ug_option_parse (UgOption* option, const char* string, int length)
 	if (option->parse.func (option, beg, cur,
 	    option->parse.dest, option->parse.data) == FALSE)
 	{
-		if (option->discard_unaccepted == FALSE)
+		if (option->discard_unaccepted == FALSE) {
+			// restore '=' and keep string
+			if (sep)
+				*sep = '=';
 			*(char**) ug_array_alloc (&option->unaccepted, 1) = (char*) string;
+			return TRUE;
+		}
 	}
 	ug_free ((void*) string);
 	return TRUE;
@@ -220,7 +229,8 @@ int  ug_option_parse_entry (UgOption* option,
 		// compare option name
 		if (entry->long_name[0] != 0) {
 			if (option->short_name) {
-				if (strcmp (entry->short_name, name) != 0)
+				if (entry->short_name == NULL ||
+				    strcmp (entry->short_name, name) != 0)
 					continue;
 			}
 			else {
@@ -230,6 +240,21 @@ int  ug_option_parse_entry (UgOption* option,
 		}
 		// get destination
 		dest = ((char*) dest) + entry->offset;
+
+		// numeric options require a value
+		if (value == NULL) {
+			switch (entry->type) {
+			case UG_ENTRY_INT:
+			case UG_ENTRY_UINT:
+			case UG_ENTRY_INT64:
+			case UG_ENTRY_UINT64:
+			case UG_ENTRY_DOUBLE:
+				return FALSE;
+
+			default:
+				break;
+			}
+		}
 
 		// handle data by UgEntryType
 		switch (entry->type) {

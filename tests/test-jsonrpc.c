@@ -34,6 +34,8 @@
  *
  */
 
+#undef NDEBUG
+#include <assert.h>
 #include <stdio.h>
 #include <UgSocket.h>
 #include <UgJsonrpc.h>
@@ -424,6 +426,49 @@ void test_uget_aria2 (void)
 	ug_sleep (2000);
 }
 
+// queue more requests than batch_len
+void test_uget_aria2_batch (void)
+{
+	UgetAria2*        uaria2;
+	UgJsonrpcObject*  req[10];
+	UgSLink*          prev;
+	int  index, count, retry;
+
+	puts ("----- test_uget_aria2_batch()");
+
+	uaria2 = uget_aria2_new ();
+	// closed port, all responses are NULL
+	uget_aria2_set_uri (uaria2, "http://127.0.0.1:1/jsonrpc");
+	uaria2->batch_len = 3;
+	uaria2->polling_interval = 50;
+	for (index = 0;  index < 10;  index++) {
+		req[index] = uget_aria2_alloc (uaria2, TRUE, TRUE);
+		req[index]->method_static = "aria2.getVersion";
+		uget_aria2_request (uaria2, req[index]);
+	}
+	uget_aria2_start_thread (uaria2);
+
+	for (count = 0, retry = 0;  count < 10 && retry < 100;  retry++) {
+		ug_sleep (50);
+		ug_mutex_lock (&uaria2->completed_mutex);
+		for (count = 0, index = 0;  index < 10;  index++) {
+			if (ug_slinks_find (&uaria2->requested, req[index], &prev))
+				count++;
+		}
+		ug_mutex_unlock (&uaria2->completed_mutex);
+	}
+	printf ("%d of 10 requests completed\n", count);
+	assert (count == 10);
+
+	for (index = 0;  index < 10;  index++) {
+		uget_aria2_recycle (uaria2, uget_aria2_respond (uaria2, req[index]));
+		uget_aria2_recycle (uaria2, req[index]);
+	}
+	uget_aria2_stop_thread (uaria2);
+	uget_aria2_unref (uaria2);
+	ug_sleep (200);
+}
+
 // ----------------------------------------------------------------------------
 // main
 
@@ -442,6 +487,7 @@ int   main (void)
 	test_jsonrpc_socket ();
 	test_jsonrpc_curl ();
 	test_uget_aria2 ();
+	test_uget_aria2_batch ();
 
 	// libcurl
 	curl_global_cleanup ();

@@ -187,7 +187,8 @@ static int  uget_aria2_thread_request (UgetAria2Thread* uathread)
 
 	uaria2 = uathread->uaria2;
 	limit  = uaria2->batch_len + uaria2->batch_additional;
-	for (index = 0;  index < uathread->queuing.length;  index++) {
+	// index is advanced by the inner loop
+	for (index = 0;  index < uathread->queuing.length;  ) {
 		length = uathread->queuing.length - index;
 		if (length > limit)
 			length = limit;

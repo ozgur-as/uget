@@ -34,6 +34,8 @@
  *
  */
 
+#undef NDEBUG
+#include <assert.h>
 #include <stdio.h>
 #include <UgString.h>
 #include <UgetApp.h>
@@ -157,6 +159,34 @@ void  test_download(void)
 //	download_by_plugin(info, UgetPluginAria2Info);
 	download_by_plugin(info, UgetPluginMegaInfo);
 	ug_info_unref(info);
+}
+
+// malformed and folder URLs must be rejected
+void  test_mega_invalid_url(void)
+{
+	static const char* urls[] = {
+		"https://mega.nz/#!abc",
+		"https://mega.nz/#!abc!",
+		"https://mega.nz/#!abc!,",
+		"https://mega.nz/#!abc!A",
+		"https://mega.nz/#!abc!TObpvqxETCq8TbEhFevzpg",
+		"https://mega.nz/#F!i5FXiSoD!TObpvqxETCq8TbEhFevzpg",
+		NULL
+	};
+	UgetPlugin*  plugin;
+	UgetCommon*  common;
+	UgInfo*      info;
+	int          index;
+
+	for (index = 0;  urls[index];  index++) {
+		info = ug_info_new(8, 0);
+		common = ug_info_realloc(info, UgetCommonInfo);
+		common->uri = ug_strdup(urls[index]);
+		plugin = uget_plugin_new(UgetPluginMegaInfo);
+		assert(uget_plugin_accept(plugin, info) == FALSE);
+		uget_plugin_unref(plugin);
+		ug_info_unref(info);
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -380,6 +410,7 @@ int   main (void)
 //	test_setup_plugin_aria2();
 
 	test_download();
+	test_mega_invalid_url();
 //	test_task();
 //	test_app();
 

@@ -34,6 +34,8 @@
  *
  */
 
+#undef NDEBUG
+#include <assert.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -356,6 +358,7 @@ UgOptionEntry opt_entry[] =
 {
 	{"category-index", "ci", offsetof (struct Opt, index), UG_ENTRY_INT, "", "=N", NULL},
 	{"category-name",  "cn", offsetof (struct Opt, name),  UG_ENTRY_STRING, "", "=name", NULL},
+	{"quiet",          NULL, offsetof (struct Opt, index), UG_ENTRY_BOOL, "", NULL, NULL},
 	{NULL}
 };
 
@@ -371,14 +374,30 @@ int  print_option_callback (UgOption* option,
 void  test_option (void)
 {
 	UgOption    option;
-	struct Opt  dest;
+	struct Opt  dest = {0, NULL};
 
 	ug_option_init (&option);
 //	ug_option_set_parser (&option, print_option_callback, NULL, NULL);
 	ug_option_set_parser (&option, ug_option_parse_entry, &dest, opt_entry);
 	ug_option_parse (&option, "--category-index=1", -1);
 	ug_option_parse (&option, "-cn=hhk", -1);
+	assert (dest.index == 1);
+	assert (strcmp (dest.name, "hhk") == 0);
+
+	// unknown option
+	ug_option_parse (&option, "--unknown=1", -1);
+	assert (option.unaccepted.length == 1);
+	assert (strcmp (option.unaccepted.at[0], "--unknown=1") == 0);
+	// numeric option without value
+	ug_option_parse (&option, "--category-index", -1);
+	assert (option.unaccepted.length == 2);
+	assert (dest.index == 1);
+	// entry without short name
+	ug_option_parse (&option, "-q", -1);
+	assert (option.unaccepted.length == 3);
+
 	ug_option_final (&option);
+	ug_free (dest.name);
 }
 
 void test_cmd_arg (void)

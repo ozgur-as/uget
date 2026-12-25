@@ -398,6 +398,10 @@ unsigned char* ug_base64_decode (const char* data,
 	if (decoding_table == NULL)
 		ug_base64_build_decoding_table ();
 
+	// too short to decode
+	if (input_length < 2)
+		return NULL;
+
 #if 1
 	// for removed trailing "==" or "="
 	pad_len = input_length & 3;  // pad_len = input_length % 4;
