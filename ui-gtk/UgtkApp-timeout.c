@@ -474,6 +474,17 @@ static void  on_clipboard_text_received (GObject* source, GAsyncResult* result,
 	g_list_free_full (list, g_free);
 }
 
+static gboolean  on_clipboard_timeout (gpointer user_data)
+{
+	UgtkApp*  app = (UgtkApp*) user_data;
+
+	app->clipboard.timeout_id = 0;
+	app->clipboard.cancellable = g_cancellable_new ();
+	gdk_clipboard_read_text_async (app->clipboard.self,
+			app->clipboard.cancellable, on_clipboard_text_received, app);
+	return G_SOURCE_REMOVE;
+}
+
 static void  on_clipboard_changed (GdkClipboard* clipboard, UgtkApp* app)
 {
 	// cancel reading of the previous content
@@ -484,10 +495,18 @@ static void  on_clipboard_changed (GdkClipboard* clipboard, UgtkApp* app)
 	// skip text copied from uGet itself
 	if (app->setting.clipboard.monitor == FALSE ||
 	    gdk_clipboard_is_local (clipboard))
+	{
+		if (app->clipboard.timeout_id) {
+			g_source_remove (app->clipboard.timeout_id);
+			app->clipboard.timeout_id = 0;
+		}
 		return;
-	app->clipboard.cancellable = g_cancellable_new ();
-	gdk_clipboard_read_text_async (clipboard, app->clipboard.cancellable,
-			on_clipboard_text_received, app);
+	}
+	// The other program may still use the clipboard. On Windows, it can't
+	// finish copying while somebody reads.
+	if (app->clipboard.timeout_id)
+		g_source_remove (app->clipboard.timeout_id);
+	app->clipboard.timeout_id = g_timeout_add (500, on_clipboard_timeout, app);
 }
 
 // ----------------------------------------------------------------------------

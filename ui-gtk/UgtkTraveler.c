@@ -160,6 +160,8 @@ void  ugtk_traveler_select_category (UgtkTraveler* traveler,
 
 void  ugtk_traveler_refresh (UgtkTraveler* traveler)
 {
+	GtkAdjustment*  vadj;
+	gboolean        at_top;
 	guint  selected;
 
 	if (traveler->refresh_id) {
@@ -173,7 +175,15 @@ void  ugtk_traveler_refresh (UgtkTraveler* traveler)
 	if (selected != GTK_INVALID_LIST_POSITION)
 		traveler->category.cursor.pos = selected;
 	ugtk_node_list_refresh (traveler->state.model);
+	// GTK keeps the visible rows, new downloads at the top would be hidden.
+	vadj = gtk_scrolled_window_get_vadjustment (
+			GTK_SCROLLED_WINDOW (traveler->download.self));
+	at_top = gtk_adjustment_get_value (vadj) <= gtk_adjustment_get_lower (vadj);
 	ugtk_node_tree_refresh (traveler->download.model);
+	if (at_top && g_list_model_get_n_items (G_LIST_MODEL (traveler->download.model)) > 0) {
+		gtk_column_view_scroll_to (GTK_COLUMN_VIEW (traveler->download.view),
+				0, NULL, GTK_LIST_SCROLL_NONE, NULL);
+	}
 	traveler_update_cursor (traveler);
 	// ugtk_app_init_callback() has been called
 	if (traveler->app->action_group)

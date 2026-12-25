@@ -116,6 +116,7 @@ struct UgtkApp
 		gchar*         text;
 		GRegex*        regex;
 		GCancellable*  cancellable;  // reading text for monitor
+		guint          timeout_id;   // delay before reading
 		// monitor storage or media website
 		gboolean       website;
 	} clipboard;

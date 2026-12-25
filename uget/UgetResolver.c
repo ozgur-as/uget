@@ -400,6 +400,8 @@ void uget_resolver_resolve_async (const char* url,
 	GSubprocess*  proc;
 	GError*       error = NULL;
 	const char*   exe;
+	const char*   argv[8];
+	int           n_args;
 
 	if (url == NULL || url[0] == 0)
 		return;
@@ -416,17 +418,19 @@ void uget_resolver_resolve_async (const char* url,
 
 	exe = resolver_resolved;
 
-	proc = g_subprocess_new (
+	n_args = 0;
+	argv[n_args++] = exe;
+	argv[n_args++] = "-j";            // dump single JSON line per video
+	argv[n_args++] = "--no-warnings";
+	argv[n_args++] = "--no-playlist"; // for now, only resolve one item
+	if (insecure)
+		argv[n_args++] = "--no-check-certificates";
+	argv[n_args++] = "--";
+	argv[n_args++] = url;
+	argv[n_args]   = NULL;
+	proc = g_subprocess_newv (argv,
 			G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE,
-			&error,
-			exe,
-			"-j",            // dump single JSON line per video
-			"--no-warnings",
-			"--no-playlist", // for now, only resolve one item
-			insecure ? "--no-check-certificates" : "--check-certificates",
-			"--",
-			url,
-			NULL);
+			&error);
 
 	if (proc == NULL) {
 		if (callback) {
