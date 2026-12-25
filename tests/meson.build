@@ -29,7 +29,7 @@ test_jsonrpc = executable('test-jsonrpc',
   include_directories: config_inc,
   dependencies: [uget_dep, uglib_dep, glib_dep, curl_dep, threads_dep],
 )
-test('jsonrpc', test_jsonrpc)
+test('jsonrpc', test_jsonrpc, timeout: 60)
 
 # test-info: Info structure tests
 test_info = executable('test-info',

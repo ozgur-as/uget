@@ -207,12 +207,12 @@ int  uget_rpc_do_request (UgetRpc* urpc, UgJsonrpcObject* jobj)
 		if (cmd->value.input_file)
 			ug_file_get_lines (cmd->value.input_file, &cmd->uris);
 		// check arguments
-		if (cmd->uris.size == 0 && uget_option_value_has_ctrl (&cmd->value)) {
+		if (cmd->uris.size == 0 &&
+		    uget_option_value_has_ctrl (&cmd->value) == FALSE)
+		{
 			set_invalid_request (jobj);
-			if (cmd->uris.size == 0) {
-				jobj->error.data.type = UG_VALUE_STRING;
-				jobj->error.data.c.string = ug_strdup ("No URIs");
-			}
+			jobj->error.data.type = UG_VALUE_STRING;
+			jobj->error.data.c.string = ug_strdup ("No URIs");
 			uget_rpc_cmd_free (cmd);
 			return FALSE;
 		}
@@ -470,37 +470,48 @@ static void set_invalid_request (UgJsonrpcObject* jobj)
 	jobj->error.message = ug_strdup ("Invalid Request");
 }
 
+// return path of new file, or NULL if failed.
+static char* backup_file (const char* path, const char* dir, const char* ext)
+{
+	char* new_path;
+
+	// don't overwrite files of other commands
+	for (;;) {
+		new_path = ug_strdup_printf ("%s" UG_DIR_SEPARATOR_S "%X.%s",
+		                             dir, rand (), ext);
+		if (ug_file_is_exist (new_path) == FALSE)
+			break;
+		ug_free (new_path);
+	}
+
+	if (ug_file_copy (path, new_path) == -1) {
+		ug_free (new_path);
+		return NULL;
+	}
+	return new_path;
+}
+
 static void backup_data_file (UgetOptionValue* uoval, const char* dir)
 {
-	int   num;
 	char* fpath;
 
 	srand ((unsigned int) time(NULL));
-	num = rand ();
 
 	// backup cookie file
 	if (uoval->http.cookie_file) {
-		fpath = ug_strdup_printf ("%s" UG_DIR_SEPARATOR_S "%X.cookie",
-		                          dir, num);
-		if (ug_file_copy (uoval->http.cookie_file, fpath) == -1)
-			ug_free (fpath);
-		else {
+		fpath = backup_file (uoval->http.cookie_file, dir, "cookie");
+		if (fpath) {
 			ug_free (uoval->http.cookie_file);
 			uoval->http.cookie_file = fpath;
-			fpath = NULL;
 		}
 	}
 
 	// backup post file
 	if (uoval->http.post_file) {
-		fpath = ug_strdup_printf ("%s" UG_DIR_SEPARATOR_S "%X.post",
-		                          dir, num);
-		if (ug_file_copy (uoval->http.post_file, fpath) == -1)
-			ug_free (fpath);
-		else {
+		fpath = backup_file (uoval->http.post_file, dir, "post");
+		if (fpath) {
 			ug_free (uoval->http.post_file);
 			uoval->http.post_file = fpath;
-			fpath = NULL;
 		}
 	}
 }

@@ -398,7 +398,7 @@ int  ug_file_copy (const char *src_file_utf8, const char *new_file_utf8)
 //	               O_BINARY | O_WRONLY | O_CREAT,
 //	               S_IREAD | S_IWRITE | S_IRGRP | S_IROTH);
 	new_fd = ug_open (new_file_utf8,
-	                  UG_O_BINARY | UG_O_WRONLY | UG_O_CREAT,
+	                  UG_O_BINARY | UG_O_WRONLY | UG_O_CREAT | UG_O_TRUNC,
 	                  UG_S_IREAD | UG_S_IWRITE | UG_S_IRGRP | UG_S_IROTH);
 	if (new_fd == -1)
 		return -1;

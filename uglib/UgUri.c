@@ -118,10 +118,7 @@ int  ug_uri_init (UgUri* upart, const char* uri)
 		upart->fragment = -1;
 	else {
 		cur = tmp + 1;
-		if (cur - uri <= INT16_MAX)
-			upart->fragment = cur - uri;
-		else
-			upart->fragment = -1;
+		upart->fragment = cur - uri;
 	}
 
 	// host & port
@@ -463,12 +460,8 @@ int   ug_decode_uri (const char* uri, int length, char* dest)
 			}
 		}
 
-		if (dest_beg) {
-			if (uri[0] == '+')
-				*dest = ' ';
-			else
-				*dest = *uri;
-		}
+		if (dest_beg)
+			*dest = *uri;
 	}
 
 	if (dest_beg)

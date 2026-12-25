@@ -81,11 +81,13 @@ struct	UgHtml
 	int          name_beg_pos;
 	int          name_end_pos;
 	int          entity;
+	// parser ignores all tags except the end tag of this element.
+	// e.g. "script"
+	const char*  raw_name;
 
 	uint8_t  error;
 	uint8_t  state;
 	uint8_t  tag_state;
-	uint8_t  equ;
 };
 
 UgHtml* ug_html_new  (void);

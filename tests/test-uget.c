@@ -392,7 +392,77 @@ void test_uget_curl (void)
 }
 
 // ----------------------------------------------------------------------------
+// uget_name_from_uri_str
+
+void test_name_from_uri (void)
+{
+	char*  name;
+
+	name = uget_name_from_uri_str ("http://example.org/a+b%20c.zip?d+e");
+	assert (strcmp (name, "a+b c.zip") == 0);
+	ug_free (name);
+	// '+' is a space in query
+	name = uget_name_from_uri_str ("magnet:?xt=urn:btih:abc&dn=My+File%2B1&tr=x");
+	assert (strcmp (name, "My File+1") == 0);
+	ug_free (name);
+}
+
+// ----------------------------------------------------------------------------
 // UgetRss
+
+extern const UgHtmlParser  ug_html_parser_rss;
+
+static UgetRssFeed*  parse_rss (const char* string)
+{
+	UgetRssFeed*  feed;
+	UgHtml        uhtml;
+
+	feed = uget_rss_feed_new ();
+	ug_html_init (&uhtml);
+	ug_html_push (&uhtml, &ug_html_parser_rss, feed, NULL);
+	ug_html_begin_parse (&uhtml);
+	ug_html_parse (&uhtml, string, -1);
+	ug_html_end_parse (&uhtml);
+	ug_html_final (&uhtml);
+	return feed;
+}
+
+void test_rss_parser (void)
+{
+	UgetRssFeed*  feed;
+	UgetRssItem*  item;
+
+	feed = parse_rss (
+		"<?xml version=\"1.0\"?><rss><channel>"
+		"<!-- <item> --><title>Feed</title>"
+		"<item><title><![CDATA[a <b> & c]]></title>"
+		"<link>http://example.org/1</link>"
+		"<pubDate>Mon, 7 Sep 2026 00:00:01 GMT</pubDate></item>"
+		"<item><title>T<!-- > -->wo</title>"
+		"<link>http://example.org/2</link>"
+		"<pubDate>Mon, 07 Sep 2026 00:00:01 GMT</pubDate></item>"
+		"</channel></rss>");
+	assert (strcmp (feed->title, "Feed") == 0);
+	assert (feed->items.size == 2);
+	item = (UgetRssItem*) feed->items.head;
+	assert (strcmp (item->title, "a <b> & c") == 0);
+	assert (strcmp (item->link, "http://example.org/1") == 0);
+	assert (item->updated != -1);
+	assert (item->updated == item->next->updated);
+	assert (strcmp (item->next->title, "Two") == 0);
+	uget_rss_feed_free (feed);
+
+	feed = parse_rss (
+		"<feed><title>Feed</title>"
+		"<entry><title>One</title><updated>2026-09-12T22:50:20Z</updated></entry>"
+		"<entry><title>Two</title><updated>2026-09-12T22:50:20+00:00</updated></entry>"
+		"</feed>");
+	assert (feed->items.size == 2);
+	item = (UgetRssItem*) feed->items.head;
+	assert (item->updated != -1);
+	assert (item->updated == item->next->updated);
+	uget_rss_feed_free (feed);
+}
 
 void test_uget_rss (void)
 {
@@ -939,6 +1009,8 @@ int main (void)
 //	test_uget_a2cf ();
 //	test_uget_curl ();
 //	test_uget_rss ();
+	test_rss_parser ();
+	test_name_from_uri ();
 //	test_seq ();
 	test_files();
 	test_save_categories ();

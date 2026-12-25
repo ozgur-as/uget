@@ -252,10 +252,14 @@ char*  uget_name_from_uri(UgUri* uuri)
 		if (filename) {
 			filename = filename + 3;
 			length = strcspn(filename, "&");
-			name = ug_malloc(length + 1);
-			ug_decode_uri(filename, length, name);
-			if (ug_utf8_get_invalid(name, NULL) != -1)
+			name = ug_strndup(filename, length);
+			// query is form-encoded, '+' is a space.
+			ug_str_replace_chars(name, "+", ' ');
+			ug_decode_uri(name, -1, name);
+			if (ug_utf8_get_invalid(name, NULL) != -1) {
+				ug_free(name);
 				name = ug_strndup(filename, length);
+			}
 		}
 	}
 	if (name == NULL) {

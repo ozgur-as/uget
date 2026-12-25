@@ -38,6 +38,8 @@
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 
+#undef NDEBUG
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -847,6 +849,179 @@ void  test_array (void)
 }
 
 // ----------------------------------------------------------------------------
+// test parser buffer
+
+// put the end of the value at every offset near the end of the buffer
+static void check_json_buffer (const char* head, const char* tail)
+{
+	UgJson   json;
+	UgValue  value;
+	char*    string;
+	int      head_len;
+	int      len;
+
+	head_len = strlen (head);
+	for (len = 110;  len < 140;  len++) {
+		string = ug_malloc (head_len + len + strlen (tail) + 1);
+		strcpy (string, head);
+		memset (string + head_len, '1', len);
+		strcpy (string + head_len + len, tail);
+
+		ug_value_init (&value);
+		ug_json_init (&json);
+		ug_json_begin_parse (&json);
+		ug_json_push (&json, ug_json_parse_value, &value, NULL);
+		ug_json_parse (&json, string, -1);
+		assert (json.buf.length <= json.buf.allocated);
+		ug_json_end_parse (&json);
+		assert (json.buf.length <= json.buf.allocated);
+		assert (value.type != UG_VALUE_NONE);
+		ug_json_final (&json);
+		ug_value_clear (&value);
+		ug_free (string);
+	}
+}
+
+void  test_json_buffer (void)
+{
+	puts ("\n--- test_json_buffer:");
+
+	check_json_buffer ("{\"", "\":true}");
+	check_json_buffer ("{\"", "\":false}");
+	check_json_buffer ("{\"", "\":null}");
+	check_json_buffer ("", "");
+	check_json_buffer ("\"", "\"null");
+}
+
+// ----------------------------------------------------------------------------
+// test text after the end of the value
+
+static UgJsonError  parse_json_string (const char* string)
+{
+	UgJson       json;
+	UgValue      value;
+	UgJsonError  error;
+
+	ug_value_init (&value);
+	ug_json_init (&json);
+	ug_json_begin_parse (&json);
+	ug_json_push (&json, ug_json_parse_value, &value, NULL);
+	error = ug_json_parse (&json, string, -1);
+	if (error == UG_JSON_ERROR_NONE)
+		error = ug_json_end_parse (&json);
+	ug_json_final (&json);
+	ug_value_clear (&value);
+	return error;
+}
+
+void  test_json_end (void)
+{
+	puts ("\n--- test_json_end:");
+
+	assert (parse_json_string ("{\"a\":[1]}") == UG_JSON_ERROR_NONE);
+	assert (parse_json_string ("{\"a\":[1]}\r\n\r\n\r\n") == UG_JSON_ERROR_NONE);
+	assert (parse_json_string (" \"a\"      ") == UG_JSON_ERROR_NONE);
+	assert (parse_json_string ("12      ") == UG_JSON_ERROR_NONE);
+	assert (parse_json_string ("null      ") == UG_JSON_ERROR_NONE);
+	assert (parse_json_string ("{} x") == UG_JSON_ERROR_INVALID_VALUE);
+	assert (parse_json_string ("x") == UG_JSON_ERROR_INVALID_VALUE);
+}
+
+// ----------------------------------------------------------------------------
+// test nested arrays
+
+static UgJsonError  parse_json_nested (int level)
+{
+	UgJsonError  error;
+	char*        string;
+
+	string = ug_malloc (level * 2 + 1);
+	memset (string, '[', level);
+	memset (string + level, ']', level);
+	string[level * 2] = 0;
+	error = parse_json_string (string);
+	ug_free (string);
+	return error;
+}
+
+void  test_json_nested (void)
+{
+	puts ("\n--- test_json_nested:");
+
+	assert (parse_json_nested (500) == UG_JSON_ERROR_NONE);
+	assert (parse_json_nested (1000) == UG_JSON_ERROR_TOO_DEEP);
+	assert (parse_json_nested (1000000) == UG_JSON_ERROR_TOO_DEEP);
+}
+
+// ----------------------------------------------------------------------------
+// test escaped characters
+
+static void check_json_unescape (const char* string, const char* expected)
+{
+	UgJson   json;
+	UgValue  value;
+
+	ug_value_init (&value);
+	ug_json_init (&json);
+	ug_json_begin_parse (&json);
+	ug_json_push (&json, ug_json_parse_value, &value, NULL);
+	assert (ug_json_parse (&json, string, -1) == UG_JSON_ERROR_NONE);
+	assert (ug_json_end_parse (&json) == UG_JSON_ERROR_NONE);
+	assert (value.type == UG_VALUE_STRING);
+	assert (strcmp (value.c.string, expected) == 0);
+	ug_json_final (&json);
+	ug_value_clear (&value);
+}
+
+static void check_json_escape (const char* string, const char* expected)
+{
+	UgJson    json;
+	UgBuffer  buffer;
+	char*     temp;
+
+	// exact size, reading behind the end can be detected
+	temp = ug_malloc (strlen (string) + 1);
+	strcpy (temp, string);
+
+	ug_json_init (&json);
+	ug_buffer_init (&buffer, 64);
+	ug_json_begin_write (&json, 0, &buffer);
+	ug_json_write_array_head (&json);
+	ug_json_write_string (&json, temp);
+	ug_json_write_array_tail (&json);
+	ug_json_end_write (&json);
+	ug_buffer_write_char (&buffer, '\0');
+	assert (strcmp (buffer.beg, expected) == 0);
+	ug_buffer_clear (&buffer, TRUE);
+	ug_json_final (&json);
+	ug_free (temp);
+}
+
+void  test_json_unicode (void)
+{
+	puts ("\n--- test_json_unicode:");
+
+	check_json_unescape ("\"\\u00e9\\u4E2D\"", "\xC3\xA9\xE4\xB8\xAD");
+	// surrogate pair
+	check_json_unescape ("\"a\\ud83d\\ude00b\"", "a\xF0\x9F\x98\x80" "b");
+	// surrogate without the other one
+	check_json_unescape ("\"\\ud83d\"", "\xEF\xBF\xBD");
+	check_json_unescape ("\"\\ude00\"", "\xEF\xBF\xBD");
+	check_json_unescape ("\"\\ud83dx\\ude00\"", "\xEF\xBF\xBDx\xEF\xBF\xBD");
+	check_json_unescape ("\"\\ud83d\\n\\ude00\"", "\xEF\xBF\xBD\n\xEF\xBF\xBD");
+	check_json_unescape ("\"\\ud83d\\ud83d\\ude00\"", "\xEF\xBF\xBD\xF0\x9F\x98\x80");
+
+	check_json_escape ("\xC3\xA9\xE4\xB8\xAD", "[\"\\u00E9\\u4E2D\"]");
+	check_json_escape ("a\xF0\x9F\x98\x80" "b", "[\"a\\uD83D\\uDE00b\"]");
+	check_json_escape ("\xF4\x8F\xBF\xBF", "[\"\\uDBFF\\uDFFF\"]");
+	// invalid UTF-8
+	check_json_escape ("caf\xC3", "[\"caf\\uFFFD\"]");
+	check_json_escape ("\xE4\xB8x", "[\"\\uFFFDx\"]");
+	check_json_escape ("caf\xE9.txt", "[\"caf\\uFFFD.txt\"]");
+	check_json_escape ("a\x80" "b", "[\"a\\uFFFDb\"]");
+}
+
+// ----------------------------------------------------------------------------
 // test main function
 
 int   main (void)
@@ -856,6 +1031,14 @@ int   main (void)
 
 	// test UgArray
 	test_array ();
+	// test parser buffer
+	test_json_buffer ();
+	// test text after the end of the value
+	test_json_end ();
+	// test nested arrays
+	test_json_nested ();
+	// test escaped characters
+	test_json_unicode ();
 	// test JSON writer
 	test_json_writer ();
 	// test simple JSON value

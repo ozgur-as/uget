@@ -93,10 +93,8 @@ static int  mem_is_zero (char* beg, int len)
 
 int   uget_option_value_has_ctrl (UgetOptionValue* value)
 {
-	if (mem_is_zero ((char*) &value->ctrl, sizeof (value->ctrl)) == FALSE)
-		return TRUE;
-	else
-		return FALSE;
+	// -1 is default value
+	return value->ctrl.offline != -1;
 }
 
 int  uget_option_value_to_info (UgetOptionValue* ivalue, UgInfo* info)

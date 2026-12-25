@@ -35,11 +35,19 @@
  */
 
 #include <string.h>
+#if !(defined _WIN32 || defined _WIN64)
+#include <sys/time.h>       // struct timeval
+#endif
 #include <UgDefine.h>
 #include <UgThread.h>
 #include <UgStdio.h>
 #include <UgSocket.h>
 #include <UgJsonrpcSocket.h>
+
+// seconds to wait for a client that doesn't send its request
+#define RECEIVE_TIMEOUT    3
+// max bytes of a message
+#define RECEIVE_SIZE_MAX   (16 * 1024 * 1024)
 
 #if defined _WIN32 || defined _WIN64
 static int  global_ref_count = 0;
@@ -157,11 +165,19 @@ int   ug_jsonrpc_socket_receive (UgJsonrpcSocket* jrsock)
 		length = recv (jrsock->socket, jrsock->buffer.beg, buffer_size, 0);
 		if (length == -1)
 			return -1;
+		if (length == 0)
+			break;
 		error = ug_json_parse (&jrsock->json, jrsock->buffer.beg, length);
 		if (error < 0 || jrsock->rpc.error == 0)
 			jrsock->rpc.error = error;
 		receive_size += length;
-	} while (length == buffer_size);
+		if (receive_size > RECEIVE_SIZE_MAX)
+			return -1;
+		// parser can't continue. (UgJson.error has errors that were ignored)
+		if (error < 0 && error != jrsock->json.error)
+			break;
+		// message may arrive in several pieces
+	} while (ug_json_is_completed (&jrsock->json) == FALSE);
 
 	return receive_size;
 }
@@ -172,15 +188,31 @@ int   ug_jsonrpc_socket_receive (UgJsonrpcSocket* jrsock)
 // ------------------------------------
 // one thread handle all connection
 
+static void set_receive_timeout (SOCKET fd, int seconds)
+{
+#if defined _WIN32 || defined _WIN64
+	DWORD           timeout = seconds * 1000;
+#else
+	struct timeval  timeout = {seconds, 0};
+#endif
+
+	setsockopt (fd, SOL_SOCKET, SO_RCVTIMEO,
+	            (const char*) &timeout, sizeof (timeout));
+}
+
 static void on_receiving_all (UgSocketServer* server, SOCKET client_fd, void* data)
 {
 	UgJsonrpcSocket*  jrsock;
 	UgJsonrpcServerFunc  callback;
 
+	// a client can't block other clients forever
+	set_receive_timeout (client_fd, RECEIVE_TIMEOUT);
+
 	jrsock = data;
 	jrsock->socket = client_fd;
 	callback = server->user.data3;
 	callback (&jrsock->rpc, server->user.data, server->user.data2);
+	ug_jsonrpc_socket_close (jrsock);
 }
 
 void  ug_jsonrpc_socket_use_server (UgJsonrpcSocket* jrsock,

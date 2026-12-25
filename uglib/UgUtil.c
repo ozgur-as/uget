@@ -79,38 +79,42 @@ uint64_t ug_get_time_count (void)
 
 int  ug_utf8_get_invalid (const char* input, char* ch)
 {
-	int            nb = 0, na;
+	int            nb, n;
 	const uint8_t *c;
 
 	for (c = (uint8_t*) input;  *c;  c += (nb + 1)) {
-		if (!(*c & 0x80))
+		// number of bytes after the first one
+		if (*c < 0x80)
 			nb = 0;
-		else if ((*c & 0xc0) == 0x80) {
-			if (ch)
-				*ch = *c;
-			return (intptr_t)c - (intptr_t)input;
-		}
-		else if ((*c & 0xe0) == 0xc0)
+		else if (*c >= 0xC2 && *c <= 0xDF)
 			nb = 1;
-		else if ((*c & 0xf0) == 0xe0)
+		else if (*c >= 0xE0 && *c <= 0xEF)
 			nb = 2;
-		else if ((*c & 0xf8) == 0xf0)
+		else if (*c >= 0xF0 && *c <= 0xF4)
 			nb = 3;
-		else if ((*c & 0xfc) == 0xf8)
-			nb = 4;
-		else if ((*c & 0xfe) == 0xfc)
-			nb = 5;
+		else
+			goto invalid;
 
-		na = nb;
-		while (na-- > 0) {
-			if ((*(c + nb) & 0xc0) != 0x80) {
-				if (ch)
-					*ch = *(c + nb);
-				return (intptr_t)(c + nb) - (intptr_t)input;
-			}
+		for (n = 1;  n <= nb;  n++) {
+			if ((c[n] & 0xC0) != 0x80)
+				break;
+			// overlong, surrogate, and larger than U+10FFFF
+			if (n == 1 &&
+			    ((c[0] == 0xE0 && c[1] < 0xA0) || (c[0] == 0xED && c[1] > 0x9F) ||
+			     (c[0] == 0xF0 && c[1] < 0x90) || (c[0] == 0xF4 && c[1] > 0x8F)))
+				break;
+		}
+		if (n <= nb) {
+			c += n;
+			goto invalid;
 		}
 	}
 	return -1;
+
+invalid:
+	if (ch)
+		*ch = *c;
+	return (intptr_t)c - (intptr_t)input;
 }
 
 // 0xC0: Start of a 2-byte sequence

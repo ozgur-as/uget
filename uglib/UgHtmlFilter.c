@@ -63,6 +63,7 @@ void  ug_html_filter_free (UgHtmlFilter* filter)
 	ug_free (filter->charset);
 	ug_list_foreach (&filter->tags, (UgForeachFunc) ug_html_filter_tag_unref, NULL);
 	ug_list_clear (&filter->tags, FALSE);
+	ug_html_final ((UgHtml*) filter);
 	ug_free (filter);
 }
 
@@ -133,6 +134,7 @@ static void	cb_start_element (UgHtml*        uhtml,
 
 	if (strcasecmp (element_name, "script") == 0) {
 		ug_html_push (uhtml, &script_parser, NULL, NULL);
+		uhtml->raw_name = "script";
 		return;
 	}
 
@@ -174,8 +176,10 @@ static void	cb_end_script (UgHtml*        uhtml,
                            const char*    element_name,
                            void*          user_data)
 {
-	if (strcasecmp (element_name, "script") == 0)
+	if (strcasecmp (element_name, "script") == 0) {
+		uhtml->raw_name = NULL;
 		ug_html_pop (uhtml);
+	}
 }
 
 static UgHtmlParser	script_parser =
@@ -203,6 +207,7 @@ static void	cb_start_head (UgHtml*        uhtml,
 	// <script>
 	if (strcasecmp (element_name, "script") == 0) {
 		ug_html_push (uhtml, &script_parser, NULL, NULL);
+		uhtml->raw_name = "script";
 		return;
 	}
 

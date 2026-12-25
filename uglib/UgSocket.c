@@ -352,7 +352,7 @@ void  ug_socket_server_stop (UgSocketServer* server)
 static UgThreadResult server_thread (UgSocketServer* server)
 {
 	struct    timeval  timeout;
-	int       client_fd;
+	SOCKET    client_fd;
 	int       result;
 
 	while (server->stopping == FALSE) {
@@ -376,6 +376,11 @@ static UgThreadResult server_thread (UgSocketServer* server)
 		client_fd = accept (server->socket,
 				(struct sockaddr *) &server->client_addr,
 				&server->client_addr_len);
+		// e.g. too many open files
+		if (client_fd == INVALID_SOCKET) {
+			ug_sleep (200);
+			continue;
+		}
 
 		server->receiver.func (server, client_fd,
 		                       server->receiver.data);

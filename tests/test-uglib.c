@@ -48,6 +48,7 @@
 #include <UgSLink.h>
 #include <UgString.h>
 #include <UgHtml.h>
+#include <UgHtmlFilter.h>
 
 #if defined _WIN32 || defined _WIN64
 #include <UgUtil.h>
@@ -126,6 +127,42 @@ void  test_uri (void)
 	index = ug_decode_uri (temp, -1, temp);
 	printf ("ug_decode_uri() return %d, output - '%s'\n", index, temp);
 	ug_free (temp);
+
+	// '+' is not a space in path
+	temp = ug_filename_from_uri ("http://example.org/libstdc++_1.0+dfsg%2B1%20a.deb");
+	assert (strcmp (temp, "libstdc++_1.0+dfsg+1 a.deb") == 0);
+	ug_free (temp);
+}
+
+// offsets must work in URI that longer than 32767 bytes
+void  test_uri_long (void)
+{
+	const char*  head = "http://example.org/";
+	const char*  tail = "/file.zip?name=value#frag";
+	const char*  text;
+	char*  uri;
+	char*  temp;
+	int    length = 40000;
+	UgUri  uuri;
+
+	puts ("\n--- test_uri_long:");
+
+	uri = ug_malloc (strlen (head) + length + strlen (tail) + 1);
+	strcpy (uri, head);
+	memset (uri + strlen (head), 'a', length);
+	strcpy (uri + strlen (head) + length, tail);
+
+	ug_uri_init (&uuri, uri);
+	temp = ug_uri_get_file (&uuri);
+	assert (strcmp (temp, "file.zip") == 0);
+	ug_free (temp);
+	assert (ug_uri_part_file_ext (&uuri, &text) == 3);
+	assert (strncmp (text, "zip", 3) == 0);
+	assert (ug_uri_part_query (&uuri, &text) == 10);
+	assert (strncmp (text, "name=value", 10) == 0);
+	assert (ug_uri_part_fragment (&uuri, &text) == 4);
+	assert (strcmp (text, "frag") == 0);
+	ug_free (uri);
 }
 
 // ----------------------------------------------------------------------------
@@ -467,6 +504,91 @@ void test_html (void)
 	puts("\n");
 }
 
+static void check_html_links (const char* html, const char* expected)
+{
+	UgHtmlFilter*     filter;
+	UgHtmlFilterTag*  tag;
+	UgLink*  link;
+	char     links[256];
+
+	filter = ug_html_filter_new ();
+	tag = ug_html_filter_tag_new ("A", "HREF");
+	ug_html_filter_add_tag (filter, tag);
+	ug_html_begin_parse ((UgHtml*) filter);
+	ug_html_parse ((UgHtml*) filter, html, -1);
+	ug_html_end_parse ((UgHtml*) filter);
+
+	// last link is the first one in list
+	links[0] = 0;
+	for (link = tag->attr_values.head;  link;  link = link->next) {
+		strcat (links, link->data);
+		strcat (links, " ");
+	}
+	printf ("%s\n", links);
+	assert (strcmp (links, expected) == 0);
+
+	ug_html_filter_free (filter);
+	ug_html_filter_tag_unref (tag);
+}
+
+void test_html_filter (void)
+{
+	puts ("\n--- test_html_filter:");
+
+	check_html_links ("<a href=\"1\">a</a><A class='x' HREF='2'>b</A>", "2 1 ");
+	// quotation mark in attribute value
+	check_html_links ("<a title=\"Don't\" href=\"1\">a</a>", "1 ");
+	check_html_links ("<a title='\"x\"' href=\"it's\">a</a>", "it's ");
+	// white space
+	check_html_links ("<a\nhref=\"1\">a</a><a\r\n\thref = \"2\"\n>b</a>", "2 1 ");
+	check_html_links ("<a title=\"\"href=\"a b\">a</a>", "a b ");
+	// value without quotation mark
+	check_html_links ("<a href=http://x/1.zip>a</a><a href=/2/ id=b>b</a>", "/2/ http://x/1.zip ");
+	// attribute without value
+	check_html_links ("<a download href=1>a</a><a href=2 download/>", "2 1 ");
+	check_html_links ("<a =x href=1>a</a><>< ></><a", "1 ");
+	// script
+	check_html_links ("<script>if(a<b && c</d/) x('<a href=\"1\">');</script><a href=2>b</a>", "2 ");
+	check_html_links ("<head><script src=x></script></head><a href=1>a</a>", "1 ");
+	check_html_links ("<script src=x/><<</SCRIPT ><a href=1>a</a>", "1 ");
+}
+
+static int  check_utf8 (const char* string)
+{
+	char*  temp;
+	int    result;
+
+	// exact size, reading behind the end can be detected
+	temp = ug_malloc (strlen (string) + 1);
+	strcpy (temp, string);
+	result = ug_utf8_get_invalid (temp, NULL);
+	ug_free (temp);
+	return result;
+}
+
+void test_utf8_invalid (void)
+{
+	puts ("\n--- test_utf8_invalid:");
+
+	assert (check_utf8 ("abc") == -1);
+	assert (check_utf8 ("\xC3\xA9\xE4\xB8\xAD\xF0\x9F\x98\x80") == -1);
+	assert (check_utf8 ("\xED\x9F\xBF\xEE\x80\x80\xF4\x8F\xBF\xBF") == -1);
+	// incomplete
+	assert (check_utf8 ("\xF0") == 1);
+	assert (check_utf8 ("a\xE4\xB8") == 3);
+	assert (check_utf8 ("\xE2" "A\x80") == 1);
+	// invalid first byte
+	assert (check_utf8 ("a\x80") == 1);
+	assert (check_utf8 ("a\xC0\x80") == 1);
+	assert (check_utf8 ("\xF8\x88\x80\x80\x80") == 0);
+	assert (check_utf8 ("\xFF") == 0);
+	// overlong, surrogate, and too large
+	assert (check_utf8 ("\xE0\x80\x80") == 1);
+	assert (check_utf8 ("\xED\xA0\x80") == 1);
+	assert (check_utf8 ("\xF0\x80\x80\x80") == 1);
+	assert (check_utf8 ("\xF4\x90\x80\x80") == 1);
+}
+
 void test_unicode (void)
 {
 	const char* utf8_name = "\xE9\xBB\x83\xE6\xAD\xA3\xE9\x9B\x84";
@@ -495,12 +617,15 @@ void test_unicode (void)
 int   main (void)
 {
 	test_unicode ();
+	test_utf8_invalid ();
 	test_html ();
+	test_html_filter ();
 	test_cmd_arg ();
 	test_option ();
 	test_list ();
 	test_node ();
 	test_uri ();
+	test_uri_long ();
 	test_buffer ();
 	test_slink ();
 //	test_launch ();

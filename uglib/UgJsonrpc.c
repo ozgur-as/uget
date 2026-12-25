@@ -436,6 +436,18 @@ int  ug_jsonrpc_call_batch(UgJsonrpc* jrpc,
 // ------------------------------------
 // server API
 
+// drop data of the request that can't be handled
+static void clear_failed_request(UgJsonrpcObject* jr_object,
+                                 UgJsonrpcArray*  jr_array)
+{
+	ug_jsonrpc_object_clear(jr_object);
+	if (jr_array) {
+		ug_array_foreach_ptr(jr_array,
+				(UgForeachFunc) ug_jsonrpc_object_free, NULL);
+		jr_array->length = 0;
+	}
+}
+
 int  ug_jsonrpc_receive(UgJsonrpc* jrpc,
                         UgJsonrpcObject* jr_object,
                         UgJsonrpcArray*  jr_array)
@@ -457,6 +469,9 @@ int  ug_jsonrpc_receive(UgJsonrpc* jrpc,
 	n = jrpc->receive.func(jrpc->receive.data);
 	if (n <= 0) {
 		ug_json_end_parse(jrpc->json);
+		// drop parsers of an unfinished request
+		jrpc->json->stack.length = 0;
+		clear_failed_request(jr_object, jr_array);
 		return n;
 	}
 	n = ug_json_end_parse(jrpc->json);
@@ -465,6 +480,7 @@ int  ug_jsonrpc_receive(UgJsonrpc* jrpc,
 	// parser --- end ---
 
 	if (jrpc->error == UG_JSON_ERROR_UNCOMPLETED) {
+		clear_failed_request(jr_object, jr_array);
 		// {"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error"}, "id": null}
 		jres = ug_jsonrpc_object_new();
 		// "id": null
@@ -481,6 +497,7 @@ int  ug_jsonrpc_receive(UgJsonrpc* jrpc,
 		return -1;
 	}
 	if (type < UG_JSON_OBJECT) {
+		clear_failed_request(jr_object, jr_array);
 		// {"jsonrpc": "2.0", "error": {"code": -32600, "message": "Invalid Request"}, "id": null}
 		jres = ug_jsonrpc_object_new();
 		// "id": null

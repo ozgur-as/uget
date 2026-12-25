@@ -80,6 +80,7 @@ typedef enum {
 	UG_JSON_ERROR_IN_SEPARATOR      = -14,  // ','
 
 	UG_JSON_ERROR_UNCOMPLETED       = -15,
+	UG_JSON_ERROR_TOO_DEEP          = -16,  // too many nested objects and arrays
 
 	// --------------------------------
 	// JSON-RPC error code
@@ -118,6 +119,10 @@ void         ug_json_begin_parse (UgJson* json);
 UgJsonError  ug_json_end_parse   (UgJson* json);
 
 UgJsonError  ug_json_parse (UgJson* json, const char* string, int len);
+
+// return TRUE if parser got the end of top level value.
+// It can't find the end of a number, because more digits may follow.
+int          ug_json_is_completed (UgJson* json);
 
 // Don't call ug_json_pop() directly.
 void         ug_json_set  (UgJson* json, UgJsonParseFunc func, void* dest, void* data);
@@ -234,6 +239,7 @@ struct UgJson
 	uint8_t  numberPoint:1;         // boolean, has '.' in number.
 	uint8_t  numberEe:1;            // boolean, has 'E' or 'e' in number.
 	uint8_t  numberPm:1;            // boolean, has '+' or '-' in number.
+	uint16_t surrogate;             // high surrogate, wait for the low one.
 
 	// parser index[0] = index of name
 	//        index[1] = index of value

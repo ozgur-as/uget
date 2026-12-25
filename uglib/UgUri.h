@@ -63,28 +63,28 @@ typedef struct UgUri              UgUri;
 
 #define	UG_URI_MEMBERS  \
 	const char*  uri;       \
-	int16_t  scheme_len;    \
-	int16_t  authority;     \
-	int16_t  host;          \
-	int16_t  port;          \
-	int16_t  path;          \
-	int16_t  file;          \
-	int16_t  query;         \
-	int16_t  fragment
+	int      scheme_len;    \
+	int      authority;     \
+	int      host;          \
+	int      port;          \
+	int      path;          \
+	int      file;          \
+	int      query;         \
+	int      fragment
 
 struct UgUri
 {
 	UG_URI_MEMBERS;
 /*
 	const char*  uri;
-	int16_t  scheme_len;
-	int16_t  authority;
-	int16_t  host;
-	int16_t  port;
-	int16_t  path;
-	int16_t  file;
-	int16_t  query;
-	int16_t  fragment;
+	int      scheme_len;
+	int      authority;
+	int      host;
+	int      port;
+	int      path;
+	int      file;
+	int      query;
+	int      fragment;
  */
 };
 
@@ -159,6 +159,7 @@ int  ug_uri_query_part (UgUriQuery* uuquery, const char* query_field);
 // Other URI functions
 
 // return length of decoded uri. param dest can be param uri or NULL.
+// This doesn't convert '+' to space, only form-encoded query need it.
 int   ug_decode_uri (const char* uri, int uri_length, char* dest);
 
 char* ug_filename_from_uri (const char* uri);

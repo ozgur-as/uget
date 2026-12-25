@@ -51,6 +51,8 @@
 #include <UgJson.h>
 
 #define BUFFER_SIZE             128
+// UgValue is freed recursively, don't let input use up the thread's stack.
+#define MAX_NESTED_LEVEL        512
 
 #define IGNORE_ERROR_IN_SEPARATOR  1
 #define IGNORE_ERROR_IN_OBJECT     1
@@ -86,6 +88,7 @@ enum UgJsonState {
 
 	UG_JSON_VALUE,          // start of value
 	UG_JSON_SEPARATOR,      // ','
+	UG_JSON_END,            // end of top level value, used as top level scope
 };
 
 enum {
@@ -107,11 +110,12 @@ void  ug_json_begin_parse (UgJson* json)
 	json->numberPoint = 0;
 	json->numberPm = 0;
 	json->numberEe = 0;
+	json->surrogate = 0;
 	json->index[0] = 0;
 	json->index[1] = 0;
 	// initialize state
 	json->type = UG_JSON_VALUE;
-	json->scope = 0;
+	json->scope = UG_JSON_END;
 	json->state = UG_JSON_VALUE;
 	json->error = 0;
 	// discard parsers left by an unfinished parse
@@ -142,10 +146,10 @@ UgJsonError  ug_json_end_parse (UgJson* json)
 		}
 		// null-terminated for UG_JSON_NUMBER.
 		else if (json->type == UG_JSON_NUMBER) {
-			if (json->stack.allocated == stack_length) {
-				json->stack.allocated *= 2;
-				json->stack.at = ug_realloc (json->stack.at,
-						json->stack.allocated * sizeof (void*));
+			if (json->buf.allocated == json->buf.length) {
+				json->buf.allocated *= 2;
+				json->buf.at = ug_realloc (json->buf.at,
+						json->buf.allocated * sizeof (char));
 			}
 			json->buf.at[json->buf.length++] = 0;
 		}
@@ -216,7 +220,8 @@ UgJsonError  ug_json_parse (UgJson* json, const char* string, int len)
 		len = strlen (string);
 
 	for (cur = string, end = string + len;  cur < end;  cur++) {
-		if (json->buf.allocated == json->buf.length) {
+		// a character and null-terminated may be written at once
+		if (json->buf.allocated < json->buf.length + 2) {
 			json->buf.allocated *= 2;
 			json->buf.at = ug_realloc (json->buf.at,
 					json->buf.allocated * sizeof (char));
@@ -238,6 +243,8 @@ TopLevelSwitch:
 //				break;
 
 			case '[':
+				if (json->stack.length >= MAX_NESTED_LEVEL * PARSER_STACK_UNIT)
+					return UG_JSON_ERROR_TOO_DEEP;
 				json->type = UG_JSON_ARRAY;
 				ug_json_call_parser (json);
 				json->type = UG_JSON_VALUE;  // for ',' in array
@@ -247,6 +254,8 @@ TopLevelSwitch:
 //				break;
 
 			case '{':
+				if (json->stack.length >= MAX_NESTED_LEVEL * PARSER_STACK_UNIT)
+					return UG_JSON_ERROR_TOO_DEEP;
 				json->type = UG_JSON_OBJECT;
 				ug_json_call_parser (json);
 				json->type = UG_JSON_VALUE;  // for ',' in object
@@ -426,6 +435,8 @@ TopLevelSwitch:
 			break;
 
 		case UG_JSON_STRING:
+			if (vchar != '\\')
+				json->surrogate = 0;
 			switch (vchar) {
 			case '\"':
 				// null-terminated
@@ -448,6 +459,8 @@ TopLevelSwitch:
 
 		case UG_JSON_CONTROL:
 			json->state = UG_JSON_STRING;
+			if (vchar != 'u')
+				json->surrogate = 0;
 			switch (vchar) {
 			case '\"':
 				json->buf.at[json->buf.length++] = '\"';
@@ -514,6 +527,25 @@ TopLevelSwitch:
 						value += vchar - 'A' + 10;
 					else
 						return UG_JSON_ERROR_INVALID_UNICODE;
+				}
+
+				if (value >= 0xDC00 && value <= 0xDFFF && json->surrogate) {
+					// overwrite U+FFFD that was written for high surrogate
+					value = 0x10000 + ((json->surrogate - 0xD800) << 10) +
+							(value - 0xDC00);
+					json->surrogate = 0;
+					json->buf.length -= 3;
+					json->buf.at[json->buf.length++] = 0xF0 | (value >> 18);
+					json->buf.at[json->buf.length++] = 0x80 | ((value >> 12) & 0x3F);
+					json->buf.at[json->buf.length++] = 0x80 | ((value >>  6) & 0x3F);
+					json->buf.at[json->buf.length++] = 0x80 | ((value >>  0) & 0x3F);
+					break;
+				}
+				json->surrogate = 0;
+				if (value >= 0xD800 && value <= 0xDFFF) {
+					if (value <= 0xDBFF)
+						json->surrogate = value;
+					value = 0xFFFD;
 				}
 
 				if (value >= 1 && value <= 0x7F)
@@ -596,6 +628,20 @@ TopLevelSwitch:
 			json->buf.at[json->buf.length++] = vchar;
 			break;
 
+		case UG_JSON_END:
+			switch (vchar) {
+			case ' ':
+			case '\t':
+			case '\n':
+			case '\r':
+				continue;
+//				break;
+
+			default:
+				return UG_JSON_ERROR_INVALID_VALUE;
+			}
+			break;
+
 		default:
 			return UG_JSON_ERROR_UNKNOWN;
 		}
@@ -603,6 +649,11 @@ TopLevelSwitch:
 	}
 
 	return json->error;
+}
+
+int  ug_json_is_completed (UgJson* json)
+{
+	return json->state == UG_JSON_END;
 }
 
 // UgJsonParseFunc for JSON that starting with array.
@@ -955,26 +1006,26 @@ void  ug_json_write_string (UgJson* json, const char* string)
 		}
 
 		// UTF-8 to UTF-16 "\uXXXX"
-		// If first is less than 0xC0? skip it.
 		if (ch < 0xC0)
-			break;
+			value = 0xFFFD;
+		else {
+			for(count = 1; count < 5; ++count)
+				if(ch < utf8Limits[count])
+					break;
+			value = ch - utf8Limits[count - 1];
 
-		for(count = 1; count < 5; ++count)
-			if(ch < utf8Limits[count])
-				break;
-		value = ch - utf8Limits[count - 1];
-
-		do {
-			uint8_t  ch2;
-
-			ch2 = *string++;
-			if (ch2 == 0)
-				break;
-			if (ch2 < 0x80 || ch2 >= 0xC0)
-				break;
-			value <<= 6;
-			value |= (ch2 - 0x80);
-		} while(--count != 0);
+			for (;  count > 0;  count--) {
+				ch = string[0];
+				if (ch < 0x80 || ch >= 0xC0)
+					break;
+				value <<= 6;
+				value |= (ch - 0x80);
+				string++;
+			}
+			// replace invalid character by U+FFFD
+			if (count > 0 || value > 0x10FFFF)
+				value = 0xFFFD;
+		}
 
 		if(value < 0x10000) {
 			ug_buffer_write (buffer, "\\u", 2);
@@ -982,18 +1033,19 @@ void  ug_json_write_string (UgJson* json, const char* string)
 				ug_buffer_write_char (buffer, hexTable[ (value >> count) & 0xF]);
 		}
 		else {
+			uint32_t  surrogate;
+
+			// surrogate pair
 			value -= 0x10000;
-			if(value >= 0x100000)
-				break;
-
+			surrogate = 0xD800 + (value >> 10);
 			ug_buffer_write (buffer, "\\u", 2);
-			for (count = 12 + 10;  count >= 0 + 10;  count -= 4)
-				ug_buffer_write_char (buffer, hexTable[ (value >> count) & 0xF]);
-
-			ug_buffer_write (buffer, "\\u", 2);
-			value &= 0x3FF;
 			for (count = 12;  count >= 0;  count -= 4)
-				ug_buffer_write_char (buffer, hexTable[ (value >> count) & 0xF]);
+				ug_buffer_write_char (buffer, hexTable[ (surrogate >> count) & 0xF]);
+
+			surrogate = 0xDC00 + (value & 0x3FF);
+			ug_buffer_write (buffer, "\\u", 2);
+			for (count = 12;  count >= 0;  count -= 4)
+				ug_buffer_write_char (buffer, hexTable[ (surrogate >> count) & 0xF]);
 		}
 		// End of UTF-8 to UTF-16
 	}

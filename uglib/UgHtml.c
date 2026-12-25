@@ -34,6 +34,7 @@
  *
  */
 
+#include <strings.h>
 #include <UgStdio.h>
 #include <UgString.h>
 #include <UgHtml.h>
@@ -127,6 +128,7 @@ void  ug_html_begin_parse (UgHtml* uhtml)
 	uhtml->name_end_pos = 0;
 	uhtml->error = 0;
 	uhtml->state = UG_HTML_TEXT;
+	uhtml->raw_name = NULL;
 }
 
 UgHtmlError  ug_html_end_parse (UgHtml* uhtml)
@@ -140,116 +142,147 @@ UgHtmlError  ug_html_end_parse (UgHtml* uhtml)
 	return (UgHtmlError) uhtml->error;
 }
 
+static int  is_space (char ch)
+{
+	return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f';
+}
+
 // parse context->tag, separate attribute names and values.
 // output: uhtml->name_beg_pos, uhtml->name_end_pos,
 //         uhtml->attr_names, uhtml->attr_values,
 //         uhtml->tag_state
 static int  ug_html_parse_tag (UgHtml* uhtml)
 {
-	char*   attr_name  = NULL;
-	char*   attr_value = NULL;
-	char    quote_chr = 0;
-	int     quote_level = 0;
+	char*   attr_name;
+	char*   attr_name_end;
+	char*   attr_value;
 	char*   cur;
 	char*   end;
+	char    quote_chr;
+	int     closed = FALSE;    // <tag/>
 
-	uhtml->name_beg_pos = 0;
-	uhtml->name_end_pos = 0;
 	uhtml->attr_names.length = 0;
 	uhtml->attr_values.length = 0;
 	uhtml->tag_state = UG_HTML_TAG_START;
-	uhtml->equ = FALSE;
 
+	cur = uhtml->buf.at;
 	end = uhtml->buf.at + uhtml->buf.length;
-	for (cur = uhtml->buf.at;  cur < end;  cur++) {
-		switch (cur[0]) {
-		case ' ':
-			if (quote_level > 0)
-				continue;
-			// end of attribute
-			cur[0] = 0;
-			if (cur == uhtml->buf.at + uhtml->name_beg_pos)
-				uhtml->name_beg_pos++;
-			else {
-				if (uhtml->name_end_pos == 0)
-					uhtml->name_end_pos = cur - uhtml->buf.at;
-				else if (uhtml->equ) {
-					uhtml->equ = FALSE;
-					*(void**) ug_array_alloc (&uhtml->attr_names, 1)  = attr_name;
-					*(void**) ug_array_alloc (&uhtml->attr_values, 1) = attr_value;
-					attr_value = NULL;
-				}
-				attr_name = cur + 1;
-			}
-			continue;
+	// element name
+	while (cur < end && is_space (cur[0]))
+		cur++;
+	if (cur < end && cur[0] == '/') {
+		uhtml->tag_state = UG_HTML_TAG_END;
+		cur++;
+	}
+	uhtml->name_beg_pos = cur - uhtml->buf.at;
+	while (cur < end && cur[0] != '/' && is_space (cur[0]) == FALSE)
+		cur++;
+	uhtml->name_end_pos = cur - uhtml->buf.at;
+	if (cur < end) {
+		closed = (cur[0] == '/');
+		*cur++ = 0;    // null-terminated
+	}
 
-		case '=':
-			if (quote_level > 0)
-				continue;
-			// new attribute value
-			cur[0] = 0;
-			if (uhtml->equ || attr_name == NULL) {
-				uhtml->error = UG_HTML_ERROR_BAD_ATTRIBUTE;
-//				uhtml->tag_state = 0;
-//				return FALSE;
-			}
-			else {
-				uhtml->equ = TRUE;
-				attr_value = cur + 1;
-			}
+	// attributes
+	while (cur < end) {
+		if (is_space (cur[0])) {
+			cur++;
 			continue;
-
-		case '/':
-			if (quote_level == 0) {
-				cur[0] = 0;
-				if (uhtml->tag_state & UG_HTML_TAG_END)
-					uhtml->error = UG_HTML_ERROR_BAD_ELEMENT;
-				if (cur == uhtml->buf.at + uhtml->name_beg_pos) {
-					uhtml->tag_state =  UG_HTML_TAG_END;
-					uhtml->name_beg_pos++;
-				}
-				else {
-					uhtml->tag_state |= UG_HTML_TAG_END;
-				}
-			}
+		}
+		if (cur[0] == '/') {
+			closed = TRUE;
+			cur++;
 			continue;
+		}
+		closed = FALSE;
 
-		case '\'':
-		case '\"':
-			// handle <tag attr='"'"value"'"'>
-			if (quote_chr == cur[0]) {
-				quote_chr = (quote_chr=='"') ? '\'' : '"';
-				quote_level--;
-			}
-			else {
-				if (quote_level == 0)
-					attr_value = cur + 1;	// ignore first character
-				quote_chr = cur[0];
-				quote_level++;
-			}
-
-			if (quote_level == 0) {
-				quote_chr = 0;
-				cur[0] = 0;	   // null-terminated
-			}
+		// attribute name
+		attr_name = cur;
+		while (cur < end && cur[0] != '=' && cur[0] != '/' &&
+		       is_space (cur[0]) == FALSE)
+			cur++;
+		attr_name_end = cur;
+		while (cur < end && is_space (cur[0]))
+			cur++;
+		// ignore attribute without value
+		if (cur == end || cur[0] != '=')
 			continue;
+		cur++;
+		*attr_name_end = 0;    // null-terminated
 
-		default:
-			continue;
+		// attribute value
+		while (cur < end && is_space (cur[0]))
+			cur++;
+		if (cur < end && (cur[0] == '\"' || cur[0] == '\'')) {
+			quote_chr = *cur++;
+			attr_value = cur;
+			while (cur < end && cur[0] != quote_chr)
+				cur++;
+		}
+		else {
+			attr_value = cur;
+			while (cur < end && is_space (cur[0]) == FALSE)
+				cur++;
+		}
+		if (cur < end)
+			*cur++ = 0;    // null-terminated
+
+		if (attr_name[0] == 0)
+			uhtml->error = UG_HTML_ERROR_BAD_ATTRIBUTE;
+		else {
+			*(void**) ug_array_alloc (&uhtml->attr_names, 1)  = attr_name;
+			*(void**) ug_array_alloc (&uhtml->attr_values, 1) = attr_value;
 		}
 	}
 
-	if (uhtml->equ) {
-		*(void**) ug_array_alloc (&uhtml->attr_names, 1)  = attr_name;
-		*(void**) ug_array_alloc (&uhtml->attr_values, 1) = attr_value;
-	}
-	if (uhtml->name_end_pos == 0)
-		uhtml->name_end_pos = cur - uhtml->buf.at - 1;
+	if (closed)
+		uhtml->tag_state |= UG_HTML_TAG_END;
 
 	// null-terminated
 	*(void**) ug_array_alloc (&uhtml->attr_names, 1)  = NULL;
 	*(void**) ug_array_alloc (&uhtml->attr_values, 1) = NULL;
 
+	return TRUE;
+}
+
+// comment, CDATA section, declaration, and processing instruction
+// return FALSE if it isn't the end of markup.
+static int  ug_html_parse_markup (UgHtml* uhtml)
+{
+	const UgHtmlParser* parser;
+	char*   string = uhtml->buf.at;
+	int     length = uhtml->buf.length;
+
+	if (strncmp (string, "!--", 3) == 0)
+		return strcmp (string + length - 2, "--") == 0;
+
+	if (strncmp (string, "![CDATA[", 8) == 0) {
+		if (length < 10 || strcmp (string + length - 2, "]]") != 0)
+			return FALSE;
+		string[length - 2] = 0;
+		parser = uhtml->stack.at[uhtml->stack.length - PARSER_STACK_TABLE];
+		if (parser->text && length > 10) {
+			uhtml->element_name = string + length - 2;
+			parser->text (uhtml, string + 8, length - 10,
+					uhtml->stack.at[uhtml->stack.length - PARSER_STACK_DATA1],
+					uhtml->stack.at[uhtml->stack.length - PARSER_STACK_DATA2]);
+		}
+	}
+	return TRUE;
+}
+
+// return FALSE if vchar can't be a part of the end tag of raw text element.
+static int  ug_html_match_raw_end (UgHtml* uhtml, char vchar)
+{
+	int  pos = uhtml->buf.length;
+	int  len = strlen (uhtml->raw_name);
+
+	if (pos == 0)
+		return vchar == '/';
+	if (pos <= len)
+		return strncasecmp (&vchar, uhtml->raw_name + pos - 1, 1) == 0;
+	if (pos == len + 1)
+		return vchar == '>' || vchar == '/' || is_space (vchar);
 	return TRUE;
 }
 
@@ -276,12 +309,33 @@ UgHtmlError  ug_html_parse (UgHtml* uhtml, const char* buffer, int buffer_len)
 TopLevelSwitch:
 		switch (uhtml->state) {
 		case UG_HTML_TAG:
+			if (uhtml->raw_name && ug_html_match_raw_end (uhtml, vchar) == FALSE) {
+				// this is not a tag
+				uhtml->buf.at[0] = 0;  // null-terminated
+				uhtml->buf.length = 1;
+				uhtml->name_beg_pos = 0;
+				uhtml->name_end_pos = 0;
+				uhtml->state = UG_HTML_TEXT;
+				goto TopLevelSwitch;
+			}
 			if (vchar != '>') {
 				uhtml->buf.at[uhtml->buf.length++] = vchar;
 				continue;
 			}
 			// End of TAG
 			uhtml->buf.at[uhtml->buf.length] = 0;	 // null-terminated
+			if (uhtml->buf.at[0] == '!' || uhtml->buf.at[0] == '?') {
+				if (ug_html_parse_markup (uhtml) == FALSE) {
+					uhtml->buf.at[uhtml->buf.length++] = vchar;
+					continue;
+				}
+				uhtml->buf.at[0] = 0;  // null-terminated
+				uhtml->buf.length = 1;
+				uhtml->name_beg_pos = 0;
+				uhtml->name_end_pos = 0;
+				uhtml->state = UG_HTML_TEXT;
+				continue;
+			}
 			ug_html_parse_tag (uhtml);
 			uhtml->element_name = uhtml->buf.at + uhtml->name_beg_pos;
 			if (uhtml->tag_state & UG_HTML_TAG_START) {

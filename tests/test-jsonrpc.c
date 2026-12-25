@@ -37,18 +37,25 @@
 #undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
+#include <UgString.h>
+#include <UgStdio.h>
+#include <UgFileUtil.h>
 #include <UgSocket.h>
 #include <UgJsonrpc.h>
 #include <UgJsonrpcCurl.h>
 #include <UgJsonrpcSocket.h>
 
 #include <UgetAria2.h>
+#include <UgetRpc.h>
 #include <curl/curl.h>
 
 #if defined _WIN32 || defined _WIN64
 #include <winsock2.h>
 #else
 #include <unistd.h>    // sleep()
+#include <sys/resource.h>
+#include <sys/time.h>
 #endif
 
 #if defined _WIN32 || defined _WIN64
@@ -266,6 +273,16 @@ void test_jsonrpc_curl (void)
 // ----------------------------------------------------------------------------
 // test UgJsonrpcSocket
 
+// get the port chosen by the system
+static void get_server_port (UgSocketServer* server, char* port, int port_size)
+{
+	struct sockaddr_in  addr;
+	socklen_t           len = sizeof (addr);
+
+	assert (getsockname (server->socket, (struct sockaddr*) &addr, &len) == 0);
+	snprintf (port, port_size, "%d", ntohs (addr.sin_port));
+}
+
 static void jsonrpc_accepted (UgJsonrpc* jrpc, void* data, void* data2)
 {
 	UgJsonrpcObject* request;
@@ -301,17 +318,19 @@ void test_jsonrpc_socket (void)
 	UgJsonrpcObject* response;
 	UgJsonrpcSocket* jclient;
 	UgSocketServer*  server;
+	char             port[8];
 #if 0
 	UgJsonrpcSocket* jserver;
 #endif
 
 	puts ("----- test_jsonrpc_socket()");
 
-	server = ug_socket_server_new_addr ("127.0.0.1", "14777");
+	server = ug_socket_server_new_addr ("127.0.0.1", "0");
 	if (server == NULL) {
 		puts ("failed to create UgJsonrpcSocketServer");
 		return;
 	}
+	get_server_port (server, port, sizeof (port));
 
 #if 0
 	jserver = ug_malloc (sizeof (UgJsonrpcSocket));
@@ -325,7 +344,7 @@ void test_jsonrpc_socket (void)
 
 	jclient = ug_malloc (sizeof (UgJsonrpcSocket));
 	ug_jsonrpc_socket_init (jclient);
-	ug_jsonrpc_socket_connect (jclient, "127.0.0.1", "14777");
+	ug_jsonrpc_socket_connect (jclient, "127.0.0.1", port);
 
 	// ping server
 	request = ug_jsonrpc_object_new ();
@@ -346,6 +365,453 @@ void test_jsonrpc_socket (void)
 #endif
 	ug_socket_server_stop (server);
 	ug_socket_server_unref (server);
+}
+
+// ----------------------------------------------------------------------------
+// test ug_jsonrpc_socket_use_server()
+
+typedef struct
+{
+	UgJsonrpcSocket   jrsock;
+	UgJsonrpcObject   request;
+	UgJsonrpcArray    batch;
+	UgSocketServer*   server;
+	char              port[8];
+} RpcServer;
+
+// same as the one in UgetRpc.c
+static void rpc_server_accepted (UgJsonrpc* jrpc, void* data, void* data2)
+{
+	RpcServer*  rserver = data;
+	int         type;
+	int         index;
+
+	type = ug_jsonrpc_receive (jrpc, &rserver->request, &rserver->batch);
+	if (type == UG_JSON_OBJECT) {
+		rserver->request.result.type = UG_VALUE_BOOL;
+		rserver->request.result.c.boolean = (rserver->request.method != NULL);
+		ug_jsonrpc_response (jrpc, &rserver->request);
+		ug_jsonrpc_object_clear (&rserver->request);
+	}
+	else if (type == UG_JSON_ARRAY) {
+		for (index = 0;  index < rserver->batch.length;  index++) {
+			rserver->batch.at[index]->result.type = UG_VALUE_BOOL;
+			rserver->batch.at[index]->result.c.boolean = TRUE;
+		}
+		ug_jsonrpc_response_batch (jrpc, &rserver->batch);
+		ug_jsonrpc_array_clear (&rserver->batch, TRUE);
+	}
+}
+
+static RpcServer* rpc_server_new (void)
+{
+	RpcServer*  rserver;
+
+	rserver = ug_malloc0 (sizeof (RpcServer));
+	ug_jsonrpc_socket_init (&rserver->jrsock);
+	ug_jsonrpc_object_init (&rserver->request);
+	ug_jsonrpc_array_init (&rserver->batch, 8);
+	rserver->server = ug_socket_server_new_addr ("127.0.0.1", "0");
+	assert (rserver->server != NULL);
+	get_server_port (rserver->server, rserver->port, sizeof (rserver->port));
+	ug_jsonrpc_socket_use_server (&rserver->jrsock, rserver->server,
+	                              rpc_server_accepted, rserver, NULL);
+	ug_socket_server_start (rserver->server);
+	return rserver;
+}
+
+static void rpc_server_free (RpcServer* rserver)
+{
+	ug_socket_server_stop (rserver->server);
+	ug_socket_server_unref (rserver->server);
+	ug_sleep (1500);    // wait for the server thread
+	ug_jsonrpc_socket_final (&rserver->jrsock);
+	ug_jsonrpc_object_clear (&rserver->request);
+	ug_jsonrpc_array_clear (&rserver->batch, TRUE);
+	ug_free (rserver);
+}
+
+static SOCKET rpc_server_connect (RpcServer* rserver)
+{
+	SOCKET  fd;
+#if defined _WIN32 || defined _WIN64
+	DWORD   timeout = 10 * 1000;
+#else
+	struct timeval  timeout = {10, 0};
+#endif
+
+	fd = socket (AF_INET, SOCK_STREAM, 0);
+	assert (fd != INVALID_SOCKET);
+	setsockopt (fd, SOL_SOCKET, SO_RCVTIMEO, (void*) &timeout, sizeof (timeout));
+	assert (ug_socket_connect (fd, "127.0.0.1", rserver->port) != SOCKET_ERROR);
+	return fd;
+}
+
+// return length of reply
+static int  recv_reply (SOCKET fd, char* reply, int reply_size)
+{
+	int  length;
+
+	length = recv (fd, reply, reply_size - 1, 0);
+	assert (length > 0);
+	reply[length] = 0;
+	puts (reply);
+	return length;
+}
+
+static const char*  rpc_ping  = "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1}";
+static const char*  rpc_reply = "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":true}";
+
+void test_rpc_server_close (RpcServer* rserver)
+{
+	SOCKET  fd;
+	char    reply[256];
+	int     count;
+
+	puts ("----- test_rpc_server_close()");
+
+	for (count = 0;  count < 3;  count++) {
+		fd = rpc_server_connect (rserver);
+		send (fd, rpc_ping, strlen (rpc_ping), 0);
+		recv_reply (fd, reply, sizeof (reply));
+		assert (strcmp (reply, rpc_reply) == 0);
+		// server must close the connection
+		assert (recv (fd, reply, sizeof (reply), 0) == 0);
+		closesocket (fd);
+	}
+}
+
+static void check_rpc_reply (SOCKET fd, const char* expected)
+{
+	char  reply[256];
+
+	recv_reply (fd, reply, sizeof (reply));
+	assert (strcmp (reply, expected) == 0);
+	closesocket (fd);
+}
+
+static const char*  rpc_parse_error =
+		"{\"jsonrpc\":\"2.0\",\"id\":null,"
+		"\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}";
+
+// send request that has 'length' bytes, wait after every 'piece' bytes
+static void check_rpc_length (RpcServer* rserver, int length, int piece)
+{
+	const char*  head = "{\"id\":1,\"method\":\"ping\",\"params\":[\"";
+	const char*  tail = "\"]}";
+	char*   string;
+	SOCKET  fd;
+	int     head_len = strlen (head);
+	int     tail_len = strlen (tail);
+	int     pos;
+
+	string = ug_malloc (length + 1);
+	memset (string, 'a', length);
+	memcpy (string, head, head_len);
+	strcpy (string + length - tail_len, tail);
+
+	fd = rpc_server_connect (rserver);
+	for (pos = 0;  pos < length;  pos += piece) {
+		if (piece > length - pos)
+			piece = length - pos;
+		send (fd, string + pos, piece, 0);
+		ug_sleep (20);
+	}
+	check_rpc_reply (fd, rpc_reply);
+	ug_free (string);
+}
+
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL    0
+#endif
+
+// server must drop a client that sends too much
+static void check_rpc_too_long (RpcServer* rserver)
+{
+	char    piece[65536];
+	SOCKET  fd;
+	int     count;
+
+	memset (piece, 'a', sizeof (piece));
+	fd = rpc_server_connect (rserver);
+	send (fd, "[\"", 2, 0);
+	for (count = 0;  count < 1024;  count++) {
+		if (send (fd, piece, sizeof (piece), MSG_NOSIGNAL) <= 0)
+			break;
+	}
+	assert (count < 1024);
+	closesocket (fd);
+
+	fd = rpc_server_connect (rserver);
+	send (fd, rpc_ping, strlen (rpc_ping), 0);
+	check_rpc_reply (fd, rpc_reply);
+}
+
+void test_rpc_server_framing (RpcServer* rserver)
+{
+	SOCKET  fd;
+	SOCKET  fd_idle;
+
+	puts ("----- test_rpc_server_framing()");
+
+	check_rpc_length (rserver, 4095, 4095);
+	check_rpc_length (rserver, 4096, 4096);
+	check_rpc_length (rserver, 8192, 8192);
+	check_rpc_length (rserver, 100, 30);
+	check_rpc_length (rserver, 100000, 5000);
+	check_rpc_too_long (rserver);
+
+	// malformed request
+	fd = rpc_server_connect (rserver);
+	send (fd, "{\"id\":1 \"id\"", 12, 0);
+	check_rpc_reply (fd, rpc_parse_error);
+
+	// client closed its side before the end of request
+	fd = rpc_server_connect (rserver);
+	send (fd, rpc_ping, 10, 0);
+	shutdown (fd, 1);
+	check_rpc_reply (fd, rpc_parse_error);
+
+	// clients that send nothing or stop sending
+	fd_idle = rpc_server_connect (rserver);
+	fd = rpc_server_connect (rserver);
+	send (fd, rpc_ping, strlen (rpc_ping), 0);
+	check_rpc_reply (fd, rpc_reply);
+	closesocket (fd_idle);
+	fd_idle = rpc_server_connect (rserver);
+	send (fd_idle, rpc_ping, 10, 0);
+	fd = rpc_server_connect (rserver);
+	send (fd, rpc_ping, strlen (rpc_ping), 0);
+	check_rpc_reply (fd, rpc_reply);
+	closesocket (fd_idle);
+}
+
+// a request must not use data of the failed one before it
+void test_rpc_server_failed (RpcServer* rserver)
+{
+	const char*  request;
+	SOCKET  fd;
+
+	puts ("----- test_rpc_server_failed()");
+
+	fd = rpc_server_connect (rserver);
+	send (fd, rpc_ping, strlen (rpc_ping) - 1, 0);
+	shutdown (fd, 1);
+	check_rpc_reply (fd, rpc_parse_error);
+	fd = rpc_server_connect (rserver);
+	request = "{\"id\":1}";
+	send (fd, request, strlen (request), 0);
+	check_rpc_reply (fd, "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":false}");
+
+	fd = rpc_server_connect (rserver);
+	request = "[{\"id\":1,\"method\":\"ping\"},{\"id\"";
+	send (fd, request, strlen (request), 0);
+	shutdown (fd, 1);
+	check_rpc_reply (fd, rpc_parse_error);
+	fd = rpc_server_connect (rserver);
+	request = "[{\"id\":2,\"method\":\"ping\"}]";
+	send (fd, request, strlen (request), 0);
+	check_rpc_reply (fd, "[{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":true}]");
+}
+
+#if !(defined _WIN32 || defined _WIN64)
+static int  n_accepted = 0;
+
+static void check_accepted (UgSocketServer* server, SOCKET client_fd, void* data)
+{
+	assert (client_fd != INVALID_SOCKET);
+	closesocket (client_fd);
+	n_accepted++;
+}
+
+// accept() fails if process has no free file descriptor
+void test_accept_failed (void)
+{
+	UgSocketServer*  server;
+	struct rlimit    limit;
+	rlim_t           limit_cur;
+	SOCKET  fd;
+	int     free_fd;
+	char    port[8];
+	char    buf[4];
+
+	puts ("----- test_accept_failed()");
+
+	server = ug_socket_server_new_addr ("127.0.0.1", "0");
+	assert (server != NULL);
+	get_server_port (server, port, sizeof (port));
+	fd = socket (AF_INET, SOCK_STREAM, 0);
+	assert (ug_socket_connect (fd, "127.0.0.1", port) != SOCKET_ERROR);
+
+	free_fd = dup (fd);
+	close (free_fd);
+	getrlimit (RLIMIT_NOFILE, &limit);
+	limit_cur = limit.rlim_cur;
+	limit.rlim_cur = free_fd;
+	setrlimit (RLIMIT_NOFILE, &limit);
+
+	ug_socket_server_set_receiver (server, check_accepted, NULL);
+	ug_socket_server_start (server);
+	ug_sleep (500);
+	assert (n_accepted == 0);
+
+	limit.rlim_cur = limit_cur;
+	setrlimit (RLIMIT_NOFILE, &limit);
+	assert (recv (fd, buf, sizeof (buf), 0) == 0);
+	closesocket (fd);
+
+	ug_socket_server_stop (server);
+	ug_socket_server_unref (server);
+	ug_sleep (1500);
+	assert (n_accepted == 1);
+}
+#endif // ! (_WIN32 || _WIN64)
+
+void test_rpc_server (void)
+{
+	RpcServer*  rserver;
+
+	rserver = rpc_server_new ();
+	test_rpc_server_close (rserver);
+	test_rpc_server_framing (rserver);
+	test_rpc_server_failed (rserver);
+	rpc_server_free (rserver);
+}
+
+// ----------------------------------------------------------------------------
+// test UgetRpc
+
+// return NULL if command was rejected.
+static UgetRpcCmd* do_command (UgetRpc* urpc, const char* arg1, const char* arg2)
+{
+	UgJsonrpcObject*  jobj;
+	UgetRpcCmd*       cmd;
+	UgValue*          value;
+	int               result;
+
+	jobj = ug_jsonrpc_object_new ();
+	jobj->method_static = "uget.sendCommand";
+	ug_value_init_array (&jobj->params, 2);
+	value = ug_value_alloc (&jobj->params, 2);
+	value[0].type = UG_VALUE_STRING;
+	value[0].c.string = ug_strdup (arg1);
+	value[1].type = UG_VALUE_STRING;
+	value[1].c.string = ug_strdup (arg2);
+
+	result = uget_rpc_do_request (urpc, jobj);
+	assert ((jobj->error.code == 0) == result);
+	ug_jsonrpc_object_free (jobj);
+
+	cmd = (UgetRpcCmd*) uget_rpc_get_request (urpc);
+	assert ((cmd != NULL) == result);
+	return cmd;
+}
+
+void test_uget_rpc_offline (void)
+{
+	UgetRpc*     urpc;
+	UgetRpcCmd*  cmd;
+
+	puts ("----- test_uget_rpc_offline()");
+	urpc = uget_rpc_new (NULL);
+
+	// control without URI
+	cmd = do_command (urpc, "--set-offline=1", NULL);
+	assert (cmd != NULL && cmd->value.ctrl.offline == 1);
+	cmd->free (cmd);
+	cmd = do_command (urpc, "--set-offline=0", NULL);
+	assert (cmd != NULL && cmd->value.ctrl.offline == 0);
+	cmd->free (cmd);
+	// no URI and no control
+	assert (do_command (urpc, "--quiet", NULL) == NULL);
+	assert (do_command (urpc, NULL, NULL) == NULL);
+	// URI
+	cmd = do_command (urpc, "--quiet", "http://example.org/");
+	assert (cmd != NULL && cmd->uris.size == 1);
+	assert (cmd->value.ctrl.offline == -1);
+	cmd->free (cmd);
+
+	uget_rpc_free (urpc);
+}
+
+static void write_file (const char* path, const char* string)
+{
+	FILE*  file;
+
+	file = ug_fopen (path, "wb");
+	assert (file != NULL);
+	fputs (string, file);
+	fclose (file);
+}
+
+static void check_file (const char* path, const char* expected)
+{
+	FILE*  file;
+	char   buf[64];
+	int    length;
+
+	file = ug_fopen (path, "rb");
+	assert (file != NULL);
+	length = fread (buf, 1, sizeof (buf) - 1, file);
+	buf[length] = 0;
+	assert (strcmp (buf, expected) == 0);
+	fclose (file);
+}
+
+// commands in the same second must not share backup files
+void test_uget_rpc_backup (void)
+{
+	UgetRpc*     urpc;
+	UgetRpcCmd*  cmd[4];
+	char*  dir;
+	char*  path;
+	char*  arg[2];
+	char   string[16];
+	int    index;
+
+	puts ("----- test_uget_rpc_backup()");
+	dir = g_dir_make_tmp ("test-uget-XXXXXX", NULL);
+	assert (dir != NULL);
+	path = ug_strdup_printf ("%s" UG_DIR_SEPARATOR_S "source", dir);
+	arg[0] = ug_strdup_printf ("--http-cookie-file=%s", path);
+	arg[1] = ug_strdup_printf ("--http-post-file=%s", path);
+	urpc = uget_rpc_new (dir);
+
+	for (index = 0;  index < 4;  index++) {
+		snprintf (string, sizeof (string), "command %d", index);
+		write_file (path, string);
+		cmd[index] = do_command (urpc, arg[index & 1], "http://example.org/");
+		assert (cmd[index] != NULL);
+	}
+	for (index = 0;  index < 4;  index++) {
+		snprintf (string, sizeof (string), "command %d", index);
+		if (index & 1) {
+			check_file (cmd[index]->value.http.post_file, string);
+			ug_unlink (cmd[index]->value.http.post_file);
+		}
+		else {
+			check_file (cmd[index]->value.http.cookie_file, string);
+			ug_unlink (cmd[index]->value.http.cookie_file);
+		}
+		cmd[index]->free (cmd[index]);
+	}
+	uget_rpc_free (urpc);
+
+	// ug_file_copy() must replace old content
+	write_file (path, "new");
+	ug_free (arg[1]);
+	arg[1] = ug_strdup_printf ("%s" UG_DIR_SEPARATOR_S "copy", dir);
+	write_file (arg[1], "old content");
+	assert (ug_file_copy (path, arg[1]) == 0);
+	check_file (arg[1], "new");
+
+	ug_unlink (arg[1]);
+	ug_unlink (path);
+	ug_delete_dir (dir);
+	ug_free (arg[0]);
+	ug_free (arg[1]);
+	ug_free (path);
+	g_free (dir);
 }
 
 // ----------------------------------------------------------------------------
@@ -485,6 +951,12 @@ int   main (void)
 	test_socket ();
 	test_rpc_parser ();
 	test_jsonrpc_socket ();
+	test_rpc_server ();
+#if !(defined _WIN32 || defined _WIN64)
+	test_accept_failed ();
+#endif
+	test_uget_rpc_offline ();
+	test_uget_rpc_backup ();
 	test_jsonrpc_curl ();
 	test_uget_aria2 ();
 	test_uget_aria2_batch ();

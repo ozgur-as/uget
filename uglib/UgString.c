@@ -218,6 +218,7 @@ time_t  ug_str_rfc822_to_time (const char* string)
 	struct tm   timem;
 	const char* cur;
 	const char* end;
+	char*       next;
 	int         idx;
 
 	end = string + strlen (string);
@@ -225,10 +226,10 @@ time_t  ug_str_rfc822_to_time (const char* string)
 	// day
 	if ((cur = string + 5) >= end)
 		return -1;
-	timem.tm_mday = strtoul (cur, NULL, 10);
+	timem.tm_mday = strtoul (cur, &next, 10);
 
-	// month
-	if ((cur += 3) >= end)
+	// month, day may have 1 or 2 digits.
+	if ((cur = next + 1) >= end)
 		return -1;
 	for (idx = 0;  idx < 12;  idx++) {
 		if (strncmp (cur, month_string[idx], 3) == 0)
@@ -318,7 +319,7 @@ time_t  ug_str_rfc3339_to_time (const char* string)
 	timem.tm_sec = strtoul (cur, NULL, 10);
 
 	// zone
-	if ((cur = strpbrk (cur, "+-")) == NULL)
+	if ((cur = strpbrk (cur, "+-Zz")) == NULL)
 		return -1;
 
 	// other

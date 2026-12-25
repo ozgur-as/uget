@@ -228,7 +228,15 @@ static void entry_text_string (UgHtml*        uhtml,
                                void*          dest,
                                void*          data)
 {
-	*(char**) dest = ug_strdup (text);
+	char*  prev = *(char**) dest;
+
+	// text may be separated by comment or CDATA section
+	if (prev == NULL)
+		*(char**) dest = ug_strdup (text);
+	else {
+		*(char**) dest = ug_strdup_printf ("%s%s", prev, text);
+		ug_free (prev);
+	}
 }
 
 const UgHtmlParser  ug_html_parser_string =
