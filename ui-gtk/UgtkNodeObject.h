@@ -50,11 +50,14 @@ extern "C" {
 typedef struct UgtkNodeObject       UgtkNodeObject;
 typedef struct UgtkNodeObjectClass  UgtkNodeObjectClass;
 
-// GObject wrapper for UgetNode*, required by GListModel
+// GObject wrapper for UgetNode*, required by GListModel.
+// Each UgetNode has at most one object. It emits "changed" when the data
+// of node was changed.
 struct UgtkNodeObject
 {
 	GObject    parent;
-	UgetNode*  node;
+	UgetNode*  node;    // NULL if node was removed
+	UgetNode*  key;
 };
 
 struct UgtkNodeObjectClass
@@ -63,7 +66,19 @@ struct UgtkNodeObjectClass
 };
 
 GType            ugtk_node_object_get_type (void);
-UgtkNodeObject*  ugtk_node_object_new (UgetNode* node);
+
+// return new reference to the object of node
+UgtkNodeObject*  ugtk_node_object_get (UgetNode* node);
+
+// functions for UgetNode.notification
+void  ugtk_node_object_inserted (UgetNode* node);
+void  ugtk_node_object_removed (UgetNode* node);
+void  ugtk_node_object_changed (UgetNode* node);
+
+// replace array of UgtkNodeObject in model and emit "items-changed" for the
+// different part. This function takes ownership of new_items.
+void  ugtk_node_object_replace_items (GListModel* model, GPtrArray** items,
+                                      GPtrArray* new_items);
 
 #ifdef __cplusplus
 }

@@ -40,6 +40,7 @@
 
 #include <UgUtil.h>
 #include <UgtkSettingDialog.h>
+#include <UgtkUtil.h>
 
 #include <glib/gi18n.h>
 
@@ -98,6 +99,7 @@ UgtkSettingDialog*  ugtk_setting_dialog_new (const gchar* title, GtkWindow* pare
 	gtk_window_set_transient_for (dialog->self, parent);
 	gtk_window_set_destroy_with_parent (dialog->self, TRUE);
 	gtk_window_set_modal (dialog->self, TRUE);
+	ugtk_window_close_on_escape (dialog->self);
 
 	// main vertical layout
 	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
@@ -204,6 +206,7 @@ UgtkSettingDialog*  ugtk_setting_dialog_new (const gchar* title, GtkWindow* pare
 	ok_button = gtk_button_new_with_mnemonic (_("_OK"));
 	gtk_widget_add_css_class (ok_button, "suggested-action");
 	gtk_box_append (button_box, ok_button);
+	gtk_window_set_default_widget (dialog->self, ok_button);
 	g_signal_connect (ok_button, "clicked",
 			G_CALLBACK (on_setting_ok), dialog);
 	g_signal_connect (cancel_button, "clicked",

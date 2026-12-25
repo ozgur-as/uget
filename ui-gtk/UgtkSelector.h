@@ -111,6 +111,7 @@ struct UgtkSelectorPage
 
 	GtkListBox*    list_box;
 	GPtrArray*     items;     // UgtkSelectorItem*
+	struct UgtkSelector*  selector;
 
 	// total marked count
 	gint    n_marked;

@@ -98,14 +98,14 @@ void  ugtk_summary_show (UgtkSummary* summary, UgetNode* node)
 			if (value == NULL)
 				value = _("unnamed");
 		}
-		ugtk_summary_add_row (summary, "text-x-generic", name, value);
+		ugtk_summary_add_row (summary, "text-x-generic-symbolic", name, value);
 		g_free (name);
 	}
 	// Summary Folder
 	if (summary->visible.folder) {
 		name = g_strconcat (_("Folder"), ":", NULL);
 		value = (temp.common) ? temp.common->folder : NULL;
-		ugtk_summary_add_row (summary, "folder", name, value);
+		ugtk_summary_add_row (summary, "folder-symbolic", name, value);
 		g_free (name);
 	}
 	// Summary Category
@@ -125,7 +125,7 @@ void  ugtk_summary_show (UgtkSummary* summary, UgetNode* node)
 	if (summary->visible.uri) {
 		name = g_strconcat (_("URI"), ":", NULL);
 		value = (temp.common) ? temp.common->uri : NULL;
-		ugtk_summary_add_row (summary, "network-workgroup", name, value);
+		ugtk_summary_add_row (summary, "network-workgroup-symbolic", name, value);
 		g_free (name);
 	}
 	// Summary Message
@@ -134,20 +134,20 @@ void  ugtk_summary_show (UgtkSummary* summary, UgetNode* node)
 		temp.event = (UgetEvent*) temp.log->messages.head;
 	if (summary->visible.message) {
 		if (temp.event == NULL) {
-			stock = "dialog-information";
+			stock = "dialog-information-symbolic";
 			value = NULL;
 		}
 		else {
 			value = temp.event->string;
 			switch (temp.event->type) {
 			case UGET_EVENT_ERROR:
-				stock = "dialog-error";
+				stock = "dialog-error-symbolic";
 				break;
 			case UGET_EVENT_WARNING:
-				stock = "dialog-warning";
+				stock = "dialog-warning-symbolic";
 				break;
 			default:
-				stock = "dialog-information";
+				stock = "dialog-information-symbolic";
 				break;
 			}
 		}

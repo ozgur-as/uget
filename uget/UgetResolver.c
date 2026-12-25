@@ -317,6 +317,7 @@ typedef struct {
 	void*                 user_data;
 	char*                 url;       // copy
 	GMainContext*         context;   // for callback dispatch
+	GCancellable*         cancellable;
 } ResolveTask;
 
 static void task_free (ResolveTask* task)
@@ -326,6 +327,8 @@ static void task_free (ResolveTask* task)
 	g_free (task->url);
 	if (task->context)
 		g_main_context_unref (task->context);
+	if (task->cancellable)
+		g_object_unref (task->cancellable);
 	g_free (task);
 }
 
@@ -340,6 +343,17 @@ static void on_communicate_finished (GObject* source, GAsyncResult* res, gpointe
 	gsize        len;
 
 	g_subprocess_communicate_finish (proc, res, &stdout_bytes, NULL, &error);
+
+	if (g_cancellable_is_cancelled (task->cancellable)) {
+		// user_data may be freed
+		g_subprocess_force_exit (proc);
+		g_clear_error (&error);
+		if (stdout_bytes)
+			g_bytes_unref (stdout_bytes);
+		g_object_unref (proc);
+		task_free (task);
+		return;
+	}
 
 	if (error) {
 		result = g_new0 (UgetResolverResult, 1);
@@ -377,6 +391,8 @@ static void on_communicate_finished (GObject* source, GAsyncResult* res, gpointe
 }
 
 void uget_resolver_resolve_async (const char* url,
+                                  gboolean insecure,
+                                  GCancellable* cancellable,
                                   UgetResolverCallback callback,
                                   void* user_data)
 {
@@ -407,6 +423,7 @@ void uget_resolver_resolve_async (const char* url,
 			"-j",            // dump single JSON line per video
 			"--no-warnings",
 			"--no-playlist", // for now, only resolve one item
+			insecure ? "--no-check-certificates" : "--check-certificates",
 			"--",
 			url,
 			NULL);
@@ -428,7 +445,9 @@ void uget_resolver_resolve_async (const char* url,
 	task->user_data = user_data;
 	task->url = g_strdup (url);
 	task->context = g_main_context_ref_thread_default ();
+	if (cancellable)
+		task->cancellable = g_object_ref (cancellable);
 
-	g_subprocess_communicate_async (proc, NULL, NULL,
+	g_subprocess_communicate_async (proc, NULL, cancellable,
 			on_communicate_finished, task);
 }

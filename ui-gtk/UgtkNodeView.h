@@ -76,6 +76,9 @@ GtkWidget*  ugtk_node_view_new_for_download (void);
 GtkWidget*  ugtk_node_view_new_for_category (void);
 GtkWidget*  ugtk_node_view_new_for_state (void);
 
+// return GTK_INVALID_LIST_POSITION if there is no row at (x, y)
+guint  ugtk_node_view_get_position (GtkWidget* view, double x, double y);
+
 #ifdef __cplusplus
 }
 #endif

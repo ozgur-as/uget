@@ -35,6 +35,7 @@
  */
 
 #include <UgtkConfirmDialog.h>
+#include <UgtkUtil.h>
 
 #include <glib/gi18n.h>
 
@@ -87,6 +88,7 @@ UgtkConfirmDialog*  ugtk_confirm_dialog_new (UgtkConfirmDialogMode mode, UgtkApp
 	gtk_window_set_transient_for (cdialog->self, app->window.self);
 	gtk_window_set_destroy_with_parent (cdialog->self, TRUE);
 	gtk_window_set_modal (cdialog->self, TRUE);
+	ugtk_window_close_on_escape (cdialog->self);
 	g_free (temp);
 
 	// main layout
@@ -100,7 +102,7 @@ UgtkConfirmDialog*  ugtk_confirm_dialog_new (UgtkConfirmDialogMode mode, UgtkApp
 	// image and label
 	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
 	gtk_box_append (hbox,
-			gtk_image_new_from_icon_name ("dialog-question"));
+			gtk_image_new_from_icon_name ("dialog-question-symbolic"));
 	gtk_box_append (hbox,
 			gtk_label_new (label));
 	gtk_box_append (vbox, (GtkWidget*) hbox);

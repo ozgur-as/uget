@@ -115,7 +115,7 @@ struct UgtkApp
 		GdkClipboard*  self;
 		gchar*         text;
 		GRegex*        regex;
-		gboolean       processing;
+		GCancellable*  cancellable;  // reading text for monitor
 		// monitor storage or media website
 		gboolean       website;
 	} clipboard;
@@ -214,8 +214,11 @@ void  ugtk_app_get_window_setting (UgtkApp* app, UgtkSetting* setting);
 void  ugtk_app_set_window_setting (UgtkApp* app, UgtkSetting* setting);
 void  ugtk_app_get_column_setting (UgtkApp* app, UgtkSetting* setting);
 void  ugtk_app_set_column_setting (UgtkApp* app, UgtkSetting* setting);
+void  ugtk_app_set_column_visible (UgtkApp* app);
 void  ugtk_app_set_plugin_setting (UgtkApp* app, UgtkSetting* setting);
 void  ugtk_app_set_other_setting (UgtkApp* app, UgtkSetting* setting);
+void  ugtk_app_set_speed_limit (UgtkApp* app);
+void  ugtk_app_set_offline_mode (UgtkApp* app, gboolean offline);
 void  ugtk_app_set_menu_setting (UgtkApp* app, UgtkSetting* setting);
 void  ugtk_app_set_ui_setting (UgtkApp* app, UgtkSetting* setting);
 
@@ -236,6 +239,7 @@ void  ugtk_app_edit_category (UgtkApp* app);
 void  ugtk_app_edit_download (UgtkApp* app);
 // queue/pause
 void  ugtk_app_queue_download (UgtkApp* app, gboolean keep_active);
+void  ugtk_app_force_download (UgtkApp* app);
 void  ugtk_app_pause_download (UgtkApp* app);
 void  ugtk_app_switch_download_state (UgtkApp* app);
 // move selected node
@@ -258,9 +262,8 @@ void  ugtk_app_sequence_batch (UgtkApp* app);
 void  ugtk_app_clipboard_batch (UgtkApp* app);
 int   ugtk_app_filter_existing (UgtkApp* app, GList* uris);
 
-// emit signal "row-changed" for UgtkNodeTree and UgtkNodeList
-void  ugtk_app_download_changed  (UgtkApp* app, UgetNode* dnode);
-void  ugtk_app_category_changed  (UgtkApp* app, UgetNode* cnode);
+// called by UgtkTraveler
+void  ugtk_app_download_selection_changed (UgtkApp* app);
 
 void  ugtk_app_add_default_category (UgtkApp* app);
 
@@ -274,8 +277,8 @@ void  ugtk_app_open_settings (UgtkApp* app);
 void  ugtk_clipboard_init (struct UgtkClipboard* clipboard, const gchar* pattern);
 void  ugtk_clipboard_set_pattern (struct UgtkClipboard* clipboard, const gchar* pattern);
 void  ugtk_clipboard_set_text (struct UgtkClipboard* clipboard, gchar* text);
-GList* ugtk_clipboard_get_uris (struct UgtkClipboard* clipboard);
-GList* ugtk_clipboard_get_matched (struct UgtkClipboard* clipboard, const gchar* text);
+GList* ugtk_clipboard_get_matched (struct UgtkClipboard* clipboard,
+                                   const gchar* text, gboolean* is_page);
 
 // --------------------------------------------------------
 // UgStatusbar

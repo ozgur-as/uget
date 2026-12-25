@@ -56,8 +56,15 @@ static void ugtk_node_list_list_model_init (GListModelInterface* iface)
 G_DEFINE_TYPE_WITH_CODE (UgtkNodeList, ugtk_node_list, G_TYPE_OBJECT,
 	G_IMPLEMENT_INTERFACE (G_TYPE_LIST_MODEL, ugtk_node_list_list_model_init))
 
+static void ugtk_node_list_finalize (GObject* object)
+{
+	g_ptr_array_unref (UGTK_NODE_LIST (object)->items);
+	G_OBJECT_CLASS (ugtk_node_list_parent_class)->finalize (object);
+}
+
 static void ugtk_node_list_class_init (UgtkNodeListClass* klass)
 {
+	G_OBJECT_CLASS (klass)->finalize = ugtk_node_list_finalize;
 }
 
 static void ugtk_node_list_init (UgtkNodeList* ulist)
@@ -65,42 +72,7 @@ static void ugtk_node_list_init (UgtkNodeList* ulist)
 	ulist->root = NULL;
 	ulist->n_fake = 0;
 	ulist->root_visible = FALSE;
-	ulist->last_count = 0;
-}
-
-// --- GListModel helpers ---
-
-static gint ugtk_node_list_count (UgtkNodeList* ulist)
-{
-	UgetNode* node;
-	gint n;
-
-	if (ulist->root == NULL)
-		return 0;
-
-	for (n = 0, node = ulist->root->fake;  node;  node = node->peer)
-		n++;
-	if (n > ulist->n_fake)
-		n = ulist->n_fake;
-	if (ulist->root_visible)
-		n++;
-	return n;
-}
-
-static UgetNode* ugtk_node_list_nth (UgtkNodeList* ulist, guint position)
-{
-	if (ulist->root == NULL)
-		return NULL;
-
-	if (ulist->root_visible) {
-		if (position == 0)
-			return ulist->root;
-		position--;
-	}
-
-	if ((gint)position >= ulist->n_fake)
-		return NULL;
-	return uget_node_nth_fake (ulist->root, position);
+	ulist->items = g_ptr_array_new_with_free_func (g_object_unref);
 }
 
 // --- GListModel interface ---
@@ -112,18 +84,16 @@ static GType list_model_get_item_type (GListModel* list)
 
 static guint list_model_get_n_items (GListModel* list)
 {
-	return ugtk_node_list_count (UGTK_NODE_LIST (list));
+	return UGTK_NODE_LIST (list)->items->len;
 }
 
 static gpointer list_model_get_item (GListModel* list, guint position)
 {
-	UgtkNodeList* ulist = UGTK_NODE_LIST (list);
-	UgetNode* node;
+	GPtrArray* items = UGTK_NODE_LIST (list)->items;
 
-	node = ugtk_node_list_nth (ulist, position);
-	if (node == NULL)
+	if (position >= items->len)
 		return NULL;
-	return ugtk_node_object_new (node);
+	return g_object_ref (items->pdata[position]);
 }
 
 // --- public API ---
@@ -136,13 +106,23 @@ UgtkNodeList* ugtk_node_list_new (UgetNode* root, gint n_fake, gboolean root_vis
 	ulist->root = root;
 	ulist->n_fake = n_fake;
 	ulist->root_visible = root_visible;
+	ugtk_node_list_refresh (ulist);
 	return ulist;
 }
 
 void ugtk_node_list_refresh (UgtkNodeList* ulist)
 {
-	guint old_n = ulist->last_count;
-	guint new_n = ugtk_node_list_count (ulist);
-	ulist->last_count = new_n;
-	g_list_model_items_changed (G_LIST_MODEL (ulist), 0, old_n, new_n);
+	GPtrArray* items;
+	UgetNode*  node;
+	gint       n;
+
+	items = g_ptr_array_new_with_free_func (g_object_unref);
+	if (ulist->root) {
+		if (ulist->root_visible)
+			g_ptr_array_add (items, ugtk_node_object_get (ulist->root));
+		node = ulist->root->fake;
+		for (n = 0;  node && n < ulist->n_fake;  n++, node = node->peer)
+			g_ptr_array_add (items, ugtk_node_object_get (node));
+	}
+	ugtk_node_object_replace_items (G_LIST_MODEL (ulist), &ulist->items, items);
 }

@@ -92,14 +92,14 @@ static void setup_progress (GtkSignalListItemFactory* factory, GtkListItem* item
 
 static const UgPair state_icon_pair[] =
 {
-	{(void*)(intptr_t) UGET_GROUP_FINISHED,  "go-last"},
-	{(void*)(intptr_t) UGET_GROUP_RECYCLED,  "list-remove"},
-	{(void*)(intptr_t) UGET_GROUP_PAUSED,    "media-playback-pause"},
-	{(void*)(intptr_t) UGET_GROUP_ERROR,     "dialog-error"},
-	{(void*)(intptr_t) UGET_GROUP_UPLOADING, "go-up"},
+	{(void*)(intptr_t) UGET_GROUP_FINISHED,  "go-last-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_RECYCLED,  "list-remove-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_PAUSED,    "media-playback-pause-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_ERROR,     "dialog-error-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_UPLOADING, "go-up-symbolic"},
 	{(void*)(intptr_t) UGET_GROUP_COMPLETED, "object-select-symbolic"},
-	{(void*)(intptr_t) UGET_GROUP_QUEUING,   "text-x-generic"},
-	{(void*)(intptr_t) UGET_GROUP_ACTIVE,    "media-playback-start"},
+	{(void*)(intptr_t) UGET_GROUP_QUEUING,   "text-x-generic-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_ACTIVE,    "media-playback-start-symbolic"},
 };
 static const int state_icon_pair_len = sizeof (state_icon_pair) / sizeof (UgPair);
 
@@ -117,7 +117,7 @@ static void bind_icon (GtkSignalListItemFactory* factory, GtkListItem* item, gpo
 	if (node == NULL)
 		return;
 	node = node->base;
-	icon_name = "text-x-generic";
+	icon_name = "text-x-generic-symbolic";
 	for (index = 0;  index < state_icon_pair_len;  index++) {
 		key = (intptr_t)state_icon_pair[index].key;
 		relation = ug_info_realloc(node->info, UgetRelationInfo);
@@ -505,7 +505,7 @@ static void bind_category_row (GtkSignalListItemFactory* factory, GtkListItem* i
 
 	// icon
 	if (uget_node_get_group(node) & UGET_GROUP_PAUSED)
-		gtk_image_set_from_icon_name (GTK_IMAGE (image), "media-playback-pause");
+		gtk_image_set_from_icon_name (GTK_IMAGE (image), "media-playback-pause-symbolic");
 	else
 		gtk_image_set_from_icon_name (GTK_IMAGE (image), "view-list-symbolic");
 
@@ -585,13 +585,40 @@ static void teardown_item (GtkSignalListItemFactory* factory, GtkListItem* item,
 	gtk_list_item_set_child (item, NULL);
 }
 
+typedef void (*BindFunc) (GtkSignalListItemFactory* factory, GtkListItem* item, gpointer data);
+
+// UgtkNodeObject "changed"
+static void on_node_changed (UgtkNodeObject* obj, GtkListItem* item)
+{
+	BindFunc  bind_fn = (BindFunc) g_object_get_data (G_OBJECT (item), "bind-func");
+
+	bind_fn (NULL, item, NULL);
+}
+
+static void bind_item (GtkSignalListItemFactory* factory, GtkListItem* item, gpointer bind_fn)
+{
+	g_object_set_data (G_OBJECT (item), "bind-func", bind_fn);
+	// used by ugtk_node_view_get_position()
+	g_object_set_data (G_OBJECT (gtk_list_item_get_child (item)), "list-item", item);
+	((BindFunc) bind_fn) (factory, item, NULL);
+	g_signal_connect (gtk_list_item_get_item (item), "changed",
+			G_CALLBACK (on_node_changed), item);
+}
+
+static void unbind_item (GtkSignalListItemFactory* factory, GtkListItem* item, gpointer data)
+{
+	g_signal_handlers_disconnect_by_func (gtk_list_item_get_item (item),
+			on_node_changed, item);
+}
+
 static GtkListItemFactory* make_factory (GCallback setup_fn, GCallback bind_fn)
 {
 	GtkListItemFactory* factory;
 
 	factory = gtk_signal_list_item_factory_new ();
 	g_signal_connect (factory, "setup", setup_fn, NULL);
-	g_signal_connect (factory, "bind",  bind_fn,  NULL);
+	g_signal_connect (factory, "bind",  G_CALLBACK (bind_item), (gpointer) bind_fn);
+	g_signal_connect (factory, "unbind", G_CALLBACK (unbind_item), NULL);
 	g_signal_connect (factory, "teardown", G_CALLBACK (teardown_item), NULL);
 	return factory;
 }
@@ -718,4 +745,24 @@ GtkWidget* ugtk_node_view_new_for_state (void)
 	gtk_list_view_set_show_separators (view, FALSE);
 	gtk_widget_set_visible (GTK_WIDGET (view), TRUE);
 	return GTK_WIDGET (view);
+}
+
+guint  ugtk_node_view_get_position (GtkWidget* view, double x, double y)
+{
+	GtkWidget*    widget;
+	GtkWidget*    child;
+	GtkListItem*  item;
+
+	widget = gtk_widget_pick (view, x, y, GTK_PICK_DEFAULT);
+	// GtkColumnView has an internal GtkListView
+	while (widget && widget != view && !GTK_IS_LIST_VIEW (widget)) {
+		// widget may be the row or the cell that contains the bound widget
+		for (child = widget;  child;  child = gtk_widget_get_first_child (child)) {
+			item = g_object_get_data (G_OBJECT (child), "list-item");
+			if (item)
+				return gtk_list_item_get_position (item);
+		}
+		widget = gtk_widget_get_parent (widget);
+	}
+	return GTK_INVALID_LIST_POSITION;
 }

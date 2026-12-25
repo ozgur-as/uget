@@ -39,6 +39,7 @@
 #include <UgtkMenubar.h>
 #include <UgtkApp.h>
 #include <UgtkAboutDialog.h>
+#include <UgtkConfirmDialog.h>
 #include <UgtkNodeView.h>
 #include <UgtkSummary.h>
 
@@ -334,7 +335,7 @@ void ugtk_menubar_init_ui (UgtkMenubar* menubar, void* accel_group)
 // Action Callbacks
 static void on_action_quit (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
     UgtkApp *app = (UgtkApp*) user_data;
-    ugtk_app_quit (app);
+    ugtk_app_decide_to_quit (app);
 }
 
 static void on_action_settings (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
@@ -359,17 +360,30 @@ static void on_action_delete_download (GSimpleAction *action, GVariant *paramete
 
 static void on_action_delete_download_file (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
     UgtkApp *app = (UgtkApp*) user_data;
-    ugtk_app_delete_download (app, TRUE);
+    if (app->setting.ui.delete_confirmation == FALSE)
+        ugtk_app_delete_download (app, TRUE);
+    else {
+        // confirm to delete
+        UgtkConfirmDialog *cdialog = ugtk_confirm_dialog_new (UGTK_CONFIRM_DIALOG_DELETE, app);
+        ugtk_confirm_dialog_run (cdialog);
+    }
 }
 
 static void on_action_delete_category (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
     UgtkApp *app = (UgtkApp*) user_data;
-    ugtk_app_delete_category (app);
+    // confirm to delete category
+    UgtkConfirmDialog *cdialog = ugtk_confirm_dialog_new (UGTK_CONFIRM_DIALOG_DELETE_CATEGORY, app);
+    ugtk_confirm_dialog_run (cdialog);
 }
 
 static void on_action_start_download (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
     UgtkApp *app = (UgtkApp*) user_data;
     ugtk_app_queue_download (app, TRUE);
+}
+
+static void on_action_force_download (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
+    UgtkApp *app = (UgtkApp*) user_data;
+    ugtk_app_force_download (app);
 }
 
 static void on_action_pause_download (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
@@ -469,7 +483,7 @@ static void on_action_view_category (GSimpleAction *action, GVariant *parameter,
     gboolean new_state = !g_variant_get_boolean (state);
     g_simple_action_set_state (action, g_variant_new_boolean (new_state));
     g_variant_unref (state);
-    gtk_widget_set_visible (GTK_WIDGET(app->traveler.category.self), new_state);
+    gtk_widget_set_visible (gtk_paned_get_start_child (app->window.hpaned), new_state);
     app->setting.window.category = new_state;
 }
 
@@ -491,6 +505,7 @@ static void on_action_offline_mode (GSimpleAction *action, GVariant *parameter, 
     g_simple_action_set_state (action, g_variant_new_boolean (new_state));
     g_variant_unref (state);
     app->setting.offline_mode = new_state;
+    ugtk_tray_icon_sync_menu (&app->trayicon, app);
 }
 
 // Edit menu toggles (stateful - show checkmarks)
@@ -501,6 +516,7 @@ static void on_action_clipboard_monitor (GSimpleAction *action, GVariant *parame
     g_simple_action_set_state (action, g_variant_new_boolean (new_state));
     g_variant_unref (state);
     app->setting.clipboard.monitor = new_state;
+    ugtk_tray_icon_sync_menu (&app->trayicon, app);
 }
 
 static void on_action_clipboard_quiet (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
@@ -510,6 +526,7 @@ static void on_action_clipboard_quiet (GSimpleAction *action, GVariant *paramete
     g_simple_action_set_state (action, g_variant_new_boolean (new_state));
     g_variant_unref (state);
     app->setting.clipboard.quiet = new_state;
+    ugtk_tray_icon_sync_menu (&app->trayicon, app);
 }
 
 static void on_action_commandline_quiet (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
@@ -519,6 +536,7 @@ static void on_action_commandline_quiet (GSimpleAction *action, GVariant *parame
     g_simple_action_set_state (action, g_variant_new_boolean (new_state));
     g_variant_unref (state);
     app->setting.commandline.quiet = new_state;
+    ugtk_tray_icon_sync_menu (&app->trayicon, app);
 }
 
 static void on_action_skip_existing (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
@@ -528,6 +546,7 @@ static void on_action_skip_existing (GSimpleAction *action, GVariant *parameter,
     g_simple_action_set_state (action, g_variant_new_boolean (new_state));
     g_variant_unref (state);
     app->setting.ui.skip_existing = new_state;
+    ugtk_tray_icon_sync_menu (&app->trayicon, app);
 }
 
 static void on_action_apply_recent (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
@@ -537,6 +556,7 @@ static void on_action_apply_recent (GSimpleAction *action, GVariant *parameter, 
     g_simple_action_set_state (action, g_variant_new_boolean (new_state));
     g_variant_unref (state);
     app->setting.ui.apply_recent = new_state;
+    ugtk_tray_icon_sync_menu (&app->trayicon, app);
 }
 
 // Download Open actions
@@ -667,11 +687,8 @@ static void on_action_category_move_up (GSimpleAction *action, GVariant *paramet
     cnode = cnode->base;
     UgetNode *position = cnode->prev;
     if (position) {
-        gint new_pos = app->traveler.category.cursor.pos - 1;
         uget_app_move_category ((UgetApp*) app, cnode, position);
-        gtk_widget_queue_draw ((GtkWidget*) app->traveler.category.view);
-        // Re-select the moved category at its new position
-        ugtk_traveler_select_category (&app->traveler, new_pos, -1);
+        ugtk_traveler_refresh (&app->traveler);
     }
 }
 
@@ -687,11 +704,8 @@ static void on_action_category_move_down (GSimpleAction *action, GVariant *param
     else
         position = NULL;  // Move to end
     if (position || cnode->next) {  // Can only move if there's a next
-        gint new_pos = app->traveler.category.cursor.pos + 1;
         uget_app_move_category ((UgetApp*) app, cnode, position);
-        gtk_widget_queue_draw ((GtkWidget*) app->traveler.category.view);
-        // Re-select the moved category at its new position
-        ugtk_traveler_select_category (&app->traveler, new_pos, -1);
+        ugtk_traveler_refresh (&app->traveler);
     }
 }
 
@@ -725,13 +739,13 @@ static void on_action_priority (GSimpleAction *action, GVariant *parameter, gpoi
     else if (g_str_equal (value, "low"))
         priority = UGET_PRIORITY_LOW;
     
-    UgetNode *node = app->traveler.download.cursor.node;
-    if (node == NULL)
-        return;
-    node = node->base;
-    UgetRelation *relation = ug_info_get (node->info, UgetRelationInfo);
-    if (relation)
+    GList *list = ugtk_traveler_get_selected (&app->traveler);
+    for (GList *link = list; link; link = link->next) {
+        UgetNode *node = ((UgetNode*) link->data)->base;
+        UgetRelation *relation = ug_info_realloc (node->info, UgetRelationInfo);
         relation->priority = priority;
+    }
+    g_list_free (list);
     g_simple_action_set_state (action, parameter);
 }
 
@@ -740,8 +754,8 @@ static void on_action_summary_copy (GSimpleAction *action, GVariant *parameter, 
     UgtkApp *app = (UgtkApp*) user_data;
     gchar *text = ugtk_summary_get_text_selected (&app->summary);
     if (text) {
+        // app->clipboard takes ownership of text
         ugtk_clipboard_set_text (&app->clipboard, text);
-        g_free (text);
     }
 }
 
@@ -749,8 +763,8 @@ static void on_action_summary_copy_all (GSimpleAction *action, GVariant *paramet
     UgtkApp *app = (UgtkApp*) user_data;
     gchar *text = ugtk_summary_get_text_all (&app->summary);
     if (text) {
+        // app->clipboard takes ownership of text
         ugtk_clipboard_set_text (&app->clipboard, text);
-        g_free (text);
     }
 }
 
@@ -793,63 +807,39 @@ static void on_action_column_toggle (GSimpleAction *action, GVariant *parameter,
     gboolean new_state = !g_variant_get_boolean (state);
     g_simple_action_set_state (action, g_variant_new_boolean (new_state));
     g_variant_unref (state);
-    
-    int column_index = -1;
-    
-    // Toggle column visibility in setting and apply to UI
+
+    // Toggle column visibility in setting
     if (g_str_equal (name, "column-complete")) {
         app->setting.download_column.complete = new_state;
-        column_index = UGTK_NODE_COLUMN_COMPLETE;
     } else if (g_str_equal (name, "column-total")) {
         app->setting.download_column.total = new_state;
-        column_index = UGTK_NODE_COLUMN_TOTAL;
     } else if (g_str_equal (name, "column-percent")) {
         app->setting.download_column.percent = new_state;
-        column_index = UGTK_NODE_COLUMN_PERCENT;
     } else if (g_str_equal (name, "column-elapsed")) {
         app->setting.download_column.elapsed = new_state;
-        column_index = UGTK_NODE_COLUMN_ELAPSED;
     } else if (g_str_equal (name, "column-left")) {
         app->setting.download_column.left = new_state;
-        column_index = UGTK_NODE_COLUMN_LEFT;
     } else if (g_str_equal (name, "column-speed")) {
         app->setting.download_column.speed = new_state;
-        column_index = UGTK_NODE_COLUMN_SPEED;
     } else if (g_str_equal (name, "column-upload-speed")) {
         app->setting.download_column.upload_speed = new_state;
-        column_index = UGTK_NODE_COLUMN_UPLOAD_SPEED;
     } else if (g_str_equal (name, "column-uploaded")) {
         app->setting.download_column.uploaded = new_state;
-        column_index = UGTK_NODE_COLUMN_UPLOADED;
     } else if (g_str_equal (name, "column-ratio")) {
         app->setting.download_column.ratio = new_state;
-        column_index = UGTK_NODE_COLUMN_RATIO;
     } else if (g_str_equal (name, "column-retry")) {
         app->setting.download_column.retry = new_state;
-        column_index = UGTK_NODE_COLUMN_RETRY;
     } else if (g_str_equal (name, "column-category")) {
         app->setting.download_column.category = new_state;
-        column_index = UGTK_NODE_COLUMN_CATEGORY;
     } else if (g_str_equal (name, "column-uri")) {
         app->setting.download_column.uri = new_state;
-        column_index = UGTK_NODE_COLUMN_URI;
     } else if (g_str_equal (name, "column-added-on")) {
         app->setting.download_column.added_on = new_state;
-        column_index = UGTK_NODE_COLUMN_ADDED_ON;
     } else if (g_str_equal (name, "column-completed-on")) {
         app->setting.download_column.completed_on = new_state;
-        column_index = UGTK_NODE_COLUMN_COMPLETED_ON;
     }
     
-    // Apply visibility change to column
-    if (column_index >= 0) {
-        GListModel* columns = gtk_column_view_get_columns (app->traveler.download.view);
-        GtkColumnViewColumn* col = g_list_model_get_item (columns, column_index);
-        if (col) {
-            gtk_column_view_column_set_visible (col, new_state);
-            g_object_unref (col);
-        }
-    }
+    ugtk_app_set_column_visible (app);
 }
 
 void ugtk_menubar_register_actions (UgtkApp *app)
@@ -886,7 +876,7 @@ void ugtk_menubar_register_actions (UgtkApp *app)
         { "download-delete-file", on_action_delete_download_file, NULL, NULL, NULL, {0} },
         { "download-open", on_action_download_open, NULL, NULL, NULL, {0} },
         { "download-open-folder", on_action_download_open_folder, NULL, NULL, NULL, {0} },
-        { "download-force-start", on_action_start_download, NULL, NULL, NULL, {0} },
+        { "download-force-start", on_action_force_download, NULL, NULL, NULL, {0} },
         { "download-start", on_action_start_download, NULL, NULL, NULL, {0} },
         { "download-pause", on_action_pause_download, NULL, NULL, NULL, {0} },
         { "download-move-up", on_action_move_up, NULL, NULL, NULL, {0} },
@@ -1546,14 +1536,23 @@ static void ugtk_populate_move_to_menu (GMenu *menu, UgtkApp *app, gint current_
     }
 }
 
+// Select the row under the pointer if it is not selected
+static void select_row_at (GtkWidget *view, GtkSelectionModel *model, double x, double y)
+{
+    guint pos = ugtk_node_view_get_position (view, x, y);
+
+    if (pos != GTK_INVALID_LIST_POSITION && !gtk_selection_model_is_selected (model, pos))
+        gtk_selection_model_select_item (model, pos, TRUE);
+}
+
 // Gesture callback for right-click on Category TreeView
 static void on_category_right_click (GtkGestureClick *gesture, int n_press, double x, double y, gpointer user_data)
 {
     UgtkApp *app = (UgtkApp*) user_data;
     GdkRectangle rect = {(int)x, (int)y, 1, 1};
     
-    // In GtkColumnView, selection is handled by the selection model.
-    // The cursor state is already tracked by UgtkTraveler's selection-changed signal.
+    select_row_at (GTK_WIDGET (app->traveler.category.view),
+                   GTK_SELECTION_MODEL (app->traveler.category.selection), x, y);
     
     // Enable/disable actions based on selection
     // pos == 0 means "All Category" is selected - only New Category should be enabled
@@ -1589,6 +1588,9 @@ static void on_download_right_click (GtkGestureClick *gesture, int n_press, doub
     UgtkApp *app = (UgtkApp*) user_data;
     GdkRectangle rect = {(int)x, (int)y, 1, 1};
     
+    select_row_at (GTK_WIDGET (app->traveler.download.view),
+                   GTK_SELECTION_MODEL (app->traveler.download.selection), x, y);
+
     // Populate Move To submenu with current categories
     GMenuModel *menu_model = gtk_popover_menu_get_menu_model (GTK_POPOVER_MENU (app->download_context_menu));
     GMenu *move_to_menu = g_object_get_data (G_OBJECT (menu_model), "move-to-menu");

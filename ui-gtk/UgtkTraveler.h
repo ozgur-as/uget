@@ -85,6 +85,7 @@ struct UgtkTraveler
 		GtkColumnView*      view;
 		UgtkNodeTree*       model;
 		GtkMultiSelection*  selection;
+		guint               n_selected;
 
 		struct {
 			int       pos;
@@ -93,12 +94,7 @@ struct UgtkTraveler
 		} cursor;
 	} download;
 
-	// ugtk_traveler_reserve_selection()
-	// ugtk_traveler_restore_selection()
-	struct {
-		GList*    list;
-		UgetNode* node;
-	} reserved;
+	guint     refresh_id;    // GSource id of ugtk_traveler_queue_refresh()
 };
 
 
@@ -107,17 +103,16 @@ void  ugtk_traveler_init (UgtkTraveler* traveler, UgtkApp* app);
 void  ugtk_traveler_select_category (UgtkTraveler* traveler,
                                      int nth_category, int nth_state);
 
+// update models after nodes were inserted, removed, or moved.
+// This keeps selection and must be called before freed nodes are accessed.
+void  ugtk_traveler_refresh (UgtkTraveler* traveler);
+void  ugtk_traveler_queue_refresh (UgtkTraveler* traveler);
+
 // get download cursor
-void      ugtk_traveler_set_cursor (UgtkTraveler* traveler, UgetNode* dnode);
 UgetNode* ugtk_traveler_get_cursor (UgtkTraveler* traveler);
 
 // return all selected download nodes (reverse order)
 GList* ugtk_traveler_get_selected (UgtkTraveler* traveler);
-void   ugtk_traveler_set_selected (UgtkTraveler* traveler,
-                                   GList*        nodes);
-
-GList* ugtk_traveler_reserve_selection (UgtkTraveler* traveler);
-void   ugtk_traveler_restore_selection (UgtkTraveler* traveler);
 
 gint  ugtk_traveler_move_selected_up (UgtkTraveler* traveler);
 gint  ugtk_traveler_move_selected_down (UgtkTraveler* traveler);

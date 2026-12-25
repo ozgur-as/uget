@@ -56,14 +56,22 @@ static void ugtk_node_tree_list_model_init (GListModelInterface* iface)
 G_DEFINE_TYPE_WITH_CODE (UgtkNodeTree, ugtk_node_tree, G_TYPE_OBJECT,
 	G_IMPLEMENT_INTERFACE (G_TYPE_LIST_MODEL, ugtk_node_tree_list_model_init))
 
+static void ugtk_node_tree_finalize (GObject* object)
+{
+	g_ptr_array_unref (UGTK_NODE_TREE (object)->items);
+	G_OBJECT_CLASS (ugtk_node_tree_parent_class)->finalize (object);
+}
+
 static void ugtk_node_tree_class_init (UgtkNodeTreeClass* klass)
 {
+	G_OBJECT_CLASS (klass)->finalize = ugtk_node_tree_finalize;
 }
 
 static void ugtk_node_tree_init (UgtkNodeTree* utree)
 {
 	utree->root = NULL;
-	utree->last_count = 0;
+	utree->use_base = FALSE;
+	utree->items = g_ptr_array_new_with_free_func (g_object_unref);
 	utree->prefix.root = NULL;
 	utree->prefix.len = 0;
 }
@@ -82,31 +90,6 @@ static gint ugtk_node_tree_prefix_count (UgtkNodeTree* utree)
 	return n;
 }
 
-static gint ugtk_node_tree_count (UgtkNodeTree* utree)
-{
-	gint n;
-
-	n = ugtk_node_tree_prefix_count (utree);
-	if (utree->root)
-		n += utree->root->n_children;
-	return n;
-}
-
-static UgetNode* ugtk_node_tree_nth (UgtkNodeTree* utree, guint position)
-{
-	gint n_prefix;
-
-	n_prefix = ugtk_node_tree_prefix_count (utree);
-
-	if ((gint)position < n_prefix)
-		return uget_node_nth_child (utree->prefix.root, position);
-
-	position -= n_prefix;
-	if (utree->root == NULL)
-		return NULL;
-	return uget_node_nth_child (utree->root, position);
-}
-
 // --- GListModel interface ---
 
 static GType list_model_get_item_type (GListModel* list)
@@ -116,29 +99,28 @@ static GType list_model_get_item_type (GListModel* list)
 
 static guint list_model_get_n_items (GListModel* list)
 {
-	return ugtk_node_tree_count (UGTK_NODE_TREE (list));
+	return UGTK_NODE_TREE (list)->items->len;
 }
 
 static gpointer list_model_get_item (GListModel* list, guint position)
 {
-	UgtkNodeTree* utree = UGTK_NODE_TREE (list);
-	UgetNode* node;
+	GPtrArray* items = UGTK_NODE_TREE (list)->items;
 
-	node = ugtk_node_tree_nth (utree, position);
-	if (node == NULL)
+	if (position >= items->len)
 		return NULL;
-	return ugtk_node_object_new (node);
+	return g_object_ref (items->pdata[position]);
 }
 
 // --- public API ---
 
-UgtkNodeTree* ugtk_node_tree_new (UgetNode* root, gboolean list_only)
+UgtkNodeTree* ugtk_node_tree_new (UgetNode* root, gboolean use_base)
 {
 	UgtkNodeTree* utree;
 
 	utree = g_object_new (UGTK_TYPE_NODE_TREE, NULL);
 	utree->root = root;
-	// list_only was for GtkTreeModel flags; no longer needed for GListModel
+	utree->use_base = use_base;
+	ugtk_node_tree_refresh (utree);
 	return utree;
 }
 
@@ -146,12 +128,26 @@ void ugtk_node_tree_set_prefix (UgtkNodeTree* utree, UgetNode* prefix_root, gint
 {
 	utree->prefix.root = prefix_root;
 	utree->prefix.len = prefix_len;
+	ugtk_node_tree_refresh (utree);
 }
 
 void ugtk_node_tree_refresh (UgtkNodeTree* utree)
 {
-	guint old_n = utree->last_count;
-	guint new_n = ugtk_node_tree_count (utree);
-	utree->last_count = new_n;
-	g_list_model_items_changed (G_LIST_MODEL (utree), 0, old_n, new_n);
+	GPtrArray* items;
+	UgetNode*  node;
+	gint       n;
+
+	items = g_ptr_array_new_with_free_func (g_object_unref);
+	n = ugtk_node_tree_prefix_count (utree);
+	if (n > 0) {
+		for (node = utree->prefix.root->children;  node && n > 0;  node = node->next, n--)
+			g_ptr_array_add (items, ugtk_node_object_get (node));
+	}
+	if (utree->root) {
+		for (node = utree->root->children;  node;  node = node->next) {
+			g_ptr_array_add (items, ugtk_node_object_get (
+					(utree->use_base) ? node->base : node));
+		}
+	}
+	ugtk_node_object_replace_items (G_LIST_MODEL (utree), &utree->items, items);
 }

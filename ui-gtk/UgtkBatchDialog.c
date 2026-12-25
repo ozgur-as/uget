@@ -73,6 +73,7 @@ UgtkBatchDialog*  ugtk_batch_dialog_new (const char* title,
 	bdialog->ok_button = gtk_button_new_with_mnemonic (_("_OK"));
 	gtk_widget_add_css_class (bdialog->ok_button, "suggested-action");
 	gtk_box_append (bdialog->button_box, bdialog->ok_button);
+	gtk_window_set_default_widget (bdialog->self, bdialog->ok_button);
 
 	// set button sensitive
 	gtk_widget_set_sensitive (bdialog->ok_button, FALSE);
@@ -304,6 +305,8 @@ static void on_batch_cancel (GtkWidget* button, UgtkBatchDialog* bdialog)
 
 static gboolean on_batch_close_request (GtkWindow* window, UgtkBatchDialog* bdialog)
 {
+	if (bdialog->asking)
+		return TRUE;
 	ugtk_batch_dialog_free (bdialog);
 	return TRUE;
 }

@@ -328,7 +328,7 @@ static void ugtk_toolbar_init_ui (struct UgtkToolbar* ugt, gpointer accel_group)
 
 	// New button (Menu Button)
 	ugt->create = gtk_menu_button_new ();
-    gtk_menu_button_set_icon_name (GTK_MENU_BUTTON (ugt->create), "document-new");
+    gtk_menu_button_set_icon_name (GTK_MENU_BUTTON (ugt->create), "document-new-symbolic");
 	gtk_widget_set_tooltip_text (ugt->create, _("Create new download"));
 	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->create);
 
@@ -367,7 +367,7 @@ static void ugtk_toolbar_init_ui (struct UgtkToolbar* ugt, gpointer accel_group)
     gtk_box_append (GTK_BOX (menu_box), ugt->create_metalink);
 
 	// Save
-	ugt->save = gtk_button_new_from_icon_name ("document-save");
+	ugt->save = gtk_button_new_from_icon_name ("document-save-symbolic");
 	gtk_widget_set_tooltip_text (ugt->save, _("Save all settings"));
 	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->save);
 
@@ -375,17 +375,17 @@ static void ugtk_toolbar_init_ui (struct UgtkToolbar* ugt, gpointer accel_group)
 	gtk_box_append (GTK_BOX (ugt->toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL));
 
 	// Runnable (Start)
-	ugt->runnable = gtk_button_new_from_icon_name ("media-playback-start");
+	ugt->runnable = gtk_button_new_from_icon_name ("media-playback-start-symbolic");
 	gtk_widget_set_tooltip_text (ugt->runnable, _("Start"));
 	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->runnable);
 
 	// Pause
-	ugt->pause = gtk_button_new_from_icon_name ("media-playback-pause");
+	ugt->pause = gtk_button_new_from_icon_name ("media-playback-pause-symbolic");
 	gtk_widget_set_tooltip_text (ugt->pause, _("Pause"));
 	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->pause);
 
 	// Properties
-	ugt->properties = gtk_button_new_from_icon_name ("document-properties");
+	ugt->properties = gtk_button_new_from_icon_name ("document-properties-symbolic");
 	gtk_widget_set_tooltip_text (ugt->properties, _("Properties"));
 	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->properties);
 
@@ -393,22 +393,22 @@ static void ugtk_toolbar_init_ui (struct UgtkToolbar* ugt, gpointer accel_group)
 	gtk_box_append (GTK_BOX (ugt->toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL));
 
 	// Move Up
-	ugt->move_up = gtk_button_new_from_icon_name ("go-up");
+	ugt->move_up = gtk_button_new_from_icon_name ("go-up-symbolic");
 	gtk_widget_set_tooltip_text (ugt->move_up, _("Move Up"));
 	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->move_up);
 
 	// Move Down
-	ugt->move_down = gtk_button_new_from_icon_name ("go-down");
+	ugt->move_down = gtk_button_new_from_icon_name ("go-down-symbolic");
 	gtk_widget_set_tooltip_text (ugt->move_down, _("Move Down"));
 	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->move_down);
 
 	// Move Top
-	ugt->move_top = gtk_button_new_from_icon_name ("go-top");
+	ugt->move_top = gtk_button_new_from_icon_name ("go-top-symbolic");
 	gtk_widget_set_tooltip_text (ugt->move_top, _("Move Top"));
 	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->move_top);
 
 	// Move Bottom
-	ugt->move_bottom = gtk_button_new_from_icon_name ("go-bottom");
+	ugt->move_bottom = gtk_button_new_from_icon_name ("go-bottom-symbolic");
 	gtk_widget_set_tooltip_text (ugt->move_bottom, _("Move Bottom"));
 	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->move_bottom);
 }

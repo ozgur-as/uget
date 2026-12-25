@@ -37,6 +37,7 @@
 #include <UgtkApp.h>
 #include <UgtkTrayIcon.h>
 #include <UgtkConfirmDialog.h>
+#include <UgtkNodeObject.h>
 
 // static functions
 static void  ugtk_window_init_callback   (struct UgtkWindow*  window,  UgtkApp* app);
@@ -81,7 +82,7 @@ static gboolean on_shortcut_new (GtkWidget *widget, GVariant *args, gpointer use
 
 static gboolean on_shortcut_quit (GtkWidget *widget, GVariant *args, gpointer user_data) {
     UgtkApp *app = (UgtkApp *)user_data;
-    ugtk_app_quit (app);
+    ugtk_app_decide_to_quit (app);
     return TRUE;
 }
 
@@ -100,6 +101,8 @@ void  ugtk_app_init_callback (UgtkApp* app)
 	// node notification
 	uget_app_set_notification ((UgetApp*) app, app,
 			node_inserted, node_removed, (UgNotifyFunc) node_updated);
+	// nothing is selected at startup
+	ugtk_app_decide_category_sensitive (app);
 }
 
 // ----------------------------------------------------------------------------
@@ -118,33 +121,21 @@ static void  on_set_download_runnable (GtkWidget* widget, UgtkApp* app)
 // ----------------------------------------------------------------------------
 // UgtkWindow
 
-// UgtkTraveler.download.selection "selection-changed"
-static void  on_download_selection_changed (GtkSelectionModel* model, guint pos, guint n_items, UgtkApp* app)
-{
-	GtkBitset* bitset;
-	guint64    n_selected;
-
-	bitset = gtk_selection_model_get_selection (model);
-	n_selected = gtk_bitset_get_size (bitset);
-	gtk_bitset_unref (bitset);
-
-	if (n_selected == 0)
-		ugtk_summary_show (&app->summary, NULL);
-
-	ugtk_statusbar_set_info (&app->statusbar, (gint) n_selected);
-	ugtk_app_decide_download_sensitive (app);
-}
-
-// UgtkTraveler.download.selection "selection-changed" (cursor tracking)
-static void  on_download_cursor_changed (GtkSelectionModel* model, guint pos, guint n_items, UgtkApp* app)
+// called by UgtkTraveler after changing cursor or number of selected downloads
+void  ugtk_app_download_selection_changed (UgtkApp* app)
 {
 	UgetNode*     node;
 	UgetRelation* relation;
 	UgetPriority  priority;
 
+	// ugtk_app_init_callback() is not called
+	if (app->action_group == NULL)
+		return;
+
+	ugtk_statusbar_set_info (&app->statusbar, app->traveler.download.n_selected);
+	ugtk_app_decide_download_sensitive (app);
+
 	node = app->traveler.download.cursor.node;
-	if (node)
-		node = node->base;
 	ugtk_summary_show (&app->summary, node);
 
 	// UgtkMenubar.download.priority
@@ -172,46 +163,9 @@ static void  on_download_cursor_changed (GtkSelectionModel* model, guint pos, gu
 		}
 	}
 	
-	// Update download action sensitivity - disable all except New when no download selected
-	gboolean has_download = (app->traveler.download.cursor.node != NULL);
+	gboolean has_download = (node != NULL);
 	GAction *action;
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-delete");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-delete-file");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-open");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-open-folder");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-force-start");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-start");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-pause");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-move-up");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-move-down");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-move-top");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-move-bottom");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
-	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "download-properties");
-	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
-	
+
 	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "priority");
 	if (action) g_simple_action_set_enabled (G_SIMPLE_ACTION (action), has_download);
 	
@@ -234,57 +188,9 @@ static void  on_category_cursor_changed (GtkSelectionModel* model, guint pos, gu
 				app->setting.download_column.sort.type);
 	}
 
-	// show/hide download column and setup items in UgtkViewMenu
-	if (traveler->state.cursor.pos != traveler->state.cursor.pos_last) {
-		struct UgtkDownloadColumnSetting*  setting;
-		GtkColumnView*       view;
-		GtkColumnViewColumn* column;
-		GListModel*          columns;
-		gboolean             sensitive;
-
-		view = traveler->download.view;
-		columns = gtk_column_view_get_columns (view);
-		setting = &app->setting.download_column;
-		// Finished
-		if (traveler->state.cursor.pos == 3)
-			sensitive = FALSE;
-		else
-			sensitive = TRUE;
-		column = g_list_model_get_item (columns, UGTK_NODE_COLUMN_COMPLETE);
-		gtk_column_view_column_set_visible (column, sensitive && setting->complete);
-		g_object_unref (column);
-		column = g_list_model_get_item (columns, UGTK_NODE_COLUMN_PERCENT);
-		gtk_column_view_column_set_visible (column, sensitive && setting->percent);
-		g_object_unref (column);
-		// Recycled
-		if (traveler->state.cursor.pos == 4)
-			sensitive = FALSE;
-		else
-			sensitive = TRUE;
-		column = g_list_model_get_item (columns, UGTK_NODE_COLUMN_ELAPSED);
-		gtk_column_view_column_set_visible (column, sensitive && setting->elapsed);
-		g_object_unref (column);
-		// Finished & Recycled
-		if (traveler->state.cursor.pos == 3  ||  traveler->state.cursor.pos == 4)
-			sensitive = FALSE;
-		else
-			sensitive = TRUE;
-		column = g_list_model_get_item (columns, UGTK_NODE_COLUMN_LEFT);
-		gtk_column_view_column_set_visible (column, sensitive && setting->left);
-		g_object_unref (column);
-		column = g_list_model_get_item (columns, UGTK_NODE_COLUMN_SPEED);
-		gtk_column_view_column_set_visible (column, sensitive && setting->speed);
-		g_object_unref (column);
-		column = g_list_model_get_item (columns, UGTK_NODE_COLUMN_UPLOAD_SPEED);
-		gtk_column_view_column_set_visible (column, sensitive && setting->upload_speed);
-		g_object_unref (column);
-		column = g_list_model_get_item (columns, UGTK_NODE_COLUMN_UPLOADED);
-		gtk_column_view_column_set_visible (column, sensitive && setting->uploaded);
-		g_object_unref (column);
-		column = g_list_model_get_item (columns, UGTK_NODE_COLUMN_RATIO);
-		gtk_column_view_column_set_visible (column, sensitive && setting->ratio);
-		g_object_unref (column);
-	}
+	// show/hide download column
+	if (traveler->state.cursor.pos != traveler->state.cursor.pos_last)
+		ugtk_app_set_column_visible (app);
 
 	if (model == GTK_SELECTION_MODEL (app->traveler.category.selection)) {
 		ugtk_app_decide_category_sensitive (app);
@@ -349,10 +255,6 @@ static gboolean  on_traveler_key_press_event  (GtkWidget* widget, GdkEventKey* e
 static void ugtk_window_init_callback (struct UgtkWindow* window, UgtkApp* app)
 {
 	// UgtkTraveler - connect to selection model signals
-	g_signal_connect (app->traveler.download.selection, "selection-changed",
-			G_CALLBACK (on_download_selection_changed), app);
-	g_signal_connect (app->traveler.download.selection, "selection-changed",
-			G_CALLBACK (on_download_cursor_changed), app);
 	g_signal_connect_after (app->traveler.category.selection, "selection-changed",
 			G_CALLBACK (on_category_cursor_changed), app);
 	g_signal_connect_after (app->traveler.state.selection, "selection-changed",
@@ -422,76 +324,50 @@ static void ugtk_toolbar_init_callback (struct UgtkToolbar* toolbar, UgtkApp* ap
 static void node_inserted (UgetNode* node, UgetNode* sibling, UgetNode* child)
 {
 	UgtkApp*  app;
-	int       pos;
 
 	app = node->control->notifier->data;
-	if (node == (UgetNode*) app->traveler.category.model->root) {
-		// category inserted
-		pos = uget_node_child_position (node, child) + 1; // +1 for "All Category"
-		g_list_model_items_changed (
-				G_LIST_MODEL (app->traveler.category.model), pos, 0, 1);
+	ugtk_node_object_inserted (child);
+	// number of children changed
+	ugtk_node_object_changed (node);
+
+	if (node == app->traveler.category.model->root) {
+		ugtk_traveler_queue_refresh (&app->traveler);
 		// sync UgtkMenubar.download.move_to
 		ugtk_menubar_sync_category (&app->menubar, app, TRUE);
 	}
-	else if (node == (UgetNode*) app->traveler.download.model->root) {
-		// download inserted
-		pos = uget_node_child_position (node, child);
-		g_list_model_items_changed (
-				G_LIST_MODEL (app->traveler.download.model), pos, 0, 1);
-	}
+	else if (node == app->traveler.download.model->root)
+		ugtk_traveler_queue_refresh (&app->traveler);
 }
 
 static void node_removed (UgetNode* node, UgetNode* sibling, UgetNode* child)
 {
 	UgtkApp*  app;
-	int       pos;
 
 	app = node->control->notifier->data;
-	if (node == (UgetNode*) app->traveler.category.model->root) {
-		// category removed
-		if (sibling)
-			pos = uget_node_child_position (node, sibling);
-		else
-			pos = app->traveler.category.model->root->n_children;
-		pos += 1;  // +1 for "All Category"
-		g_list_model_items_changed (
-				G_LIST_MODEL (app->traveler.category.model), pos, 1, 0);
+	ugtk_node_object_removed (child);
+	// number of children changed
+	ugtk_node_object_changed (node);
+
+	if (node == app->traveler.category.model->root) {
+		ugtk_traveler_queue_refresh (&app->traveler);
 		// sync UgtkMenubar.download.move_to
 		ugtk_menubar_sync_category (&app->menubar, app, TRUE);
 	}
-	else if (node == (UgetNode*) app->traveler.download.model->root) {
-		// download removed
-		if (sibling)
-			pos = uget_node_child_position (node, sibling);
-		else
-			pos = app->traveler.download.model->root->n_children;
-		g_list_model_items_changed (
-				G_LIST_MODEL (app->traveler.download.model), pos, 1, 0);
-	}
+	else if (node == app->traveler.download.model->root)
+		ugtk_traveler_queue_refresh (&app->traveler);
 }
 
 static void node_updated (UgetNode* child)
 {
 	UgetNode*  node;
 	UgtkApp*   app;
-	int        pos;
 
 	node = child->parent;
 	if (node == NULL)
 		return;
 	app = node->control->notifier->data;
-	if (node == (UgetNode*) app->traveler.category.model->root) {
-		// category changed
-		pos = uget_node_child_position (node, child) + 1;  // +1 for "All Category"
-		g_list_model_items_changed (
-				G_LIST_MODEL (app->traveler.category.model), pos, 1, 1);
-		// sync UgtkMenubar.download.move_to
+	ugtk_node_object_changed (child);
+	// sync UgtkMenubar.download.move_to
+	if (node == app->traveler.category.model->root)
 		ugtk_menubar_sync_category (&app->menubar, app, TRUE);
-	}
-	else if (node == (UgetNode*) app->traveler.download.model->root) {
-		// download changed
-		pos = uget_node_child_position (node, child);
-		g_list_model_items_changed (
-				G_LIST_MODEL (app->traveler.download.model), pos, 1, 1);
-	}
 }

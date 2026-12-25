@@ -379,7 +379,7 @@ static void
 on_about (DbusmenuMenuitem* item, guint timestamp, gpointer user_data)
 {
 	UgtkApp* app = (UgtkApp*) user_data;
-	GAction* menubar_action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "about");
+	GAction* menubar_action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), "help-about");
 	if (menubar_action)
 		g_action_activate (menubar_action, NULL);
 }

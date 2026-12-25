@@ -284,3 +284,13 @@ const char* ugtk_io_channel_decide_encoding (GIOChannel* channel)
 	return encoding;
 }
 
+void  ugtk_window_close_on_escape (GtkWindow* window)
+{
+	GtkEventController*  controller;
+
+	controller = gtk_shortcut_controller_new ();
+	gtk_shortcut_controller_add_shortcut (GTK_SHORTCUT_CONTROLLER (controller),
+			gtk_shortcut_new (gtk_keyval_trigger_new (GDK_KEY_Escape, 0),
+			                  gtk_named_action_new ("window.close")));
+	gtk_widget_add_controller (GTK_WIDGET (window), controller);
+}

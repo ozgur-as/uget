@@ -42,6 +42,7 @@
 static void on_state_selection_changed (GtkSelectionModel* model, guint pos, guint n_items, UgtkTraveler* traveler);
 static void on_category_selection_changed (GtkSelectionModel* model, guint pos, guint n_items, UgtkTraveler* traveler);
 static void on_download_selection_changed (GtkSelectionModel* model, guint pos, guint n_items, UgtkTraveler* traveler);
+static void on_sorter_changed (GtkSorter* sorter, GtkSorterChange change, UgtkTraveler* traveler);
 
 // static data
 const static UgCompareFunc  compare_funcs[UGTK_NODE_N_COLUMNS];
@@ -60,23 +61,9 @@ static UgetNode* get_node_at (GListModel* model, guint pos)
 	return node;
 }
 
-// helper: find position of a UgetNode in a GListModel
-static int find_node_position (GListModel* model, UgetNode* target)
-{
-	guint n = g_list_model_get_n_items (model);
-	guint i;
-
-	for (i = 0; i < n; i++) {
-		UgtkNodeObject* obj = g_list_model_get_item (model, i);
-		if (obj) {
-			UgetNode* node = obj->node;
-			g_object_unref (obj);
-			if (node == target)
-				return (int) i;
-		}
-	}
-	return -1;
-}
+static void traveler_set_state (UgtkTraveler* traveler, guint selected);
+static void traveler_update_cursor (UgtkTraveler* traveler);
+static void traveler_init_sorter (UgtkTraveler* traveler);
 
 void  ugtk_traveler_init (UgtkTraveler* traveler, UgtkApp* app)
 {
@@ -97,7 +84,7 @@ void  ugtk_traveler_init (UgtkTraveler* traveler, UgtkApp* app)
 			GTK_SELECTION_MODEL (traveler->state.selection));
 
 	// --- category ---
-	traveler->category.model = ugtk_node_tree_new (&app->sorted, TRUE);
+	traveler->category.model = ugtk_node_tree_new (&app->sorted, FALSE);
 	ugtk_node_tree_set_prefix (traveler->category.model, &app->mix, 1);
 	traveler->category.selection = gtk_single_selection_new (
 			G_LIST_MODEL (g_object_ref (traveler->category.model)));
@@ -126,6 +113,7 @@ void  ugtk_traveler_init (UgtkTraveler* traveler, UgtkApp* app)
 	gtk_widget_add_css_class (dl_view_widget, "uget-download-list");
 	gtk_column_view_set_model (traveler->download.view,
 			GTK_SELECTION_MODEL (traveler->download.selection));
+	traveler_init_sorter (traveler);
 	scroll = GTK_SCROLLED_WINDOW (traveler->download.self);
 	gtk_scrolled_window_set_policy (scroll,
 			GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
@@ -170,22 +158,42 @@ void  ugtk_traveler_select_category (UgtkTraveler* traveler,
 		gtk_single_selection_set_selected (traveler->state.selection, nth_state);
 }
 
-void  ugtk_traveler_set_cursor (UgtkTraveler* traveler, UgetNode* node)
+void  ugtk_traveler_refresh (UgtkTraveler* traveler)
 {
-	int pos;
+	guint  selected;
 
-	if (node == NULL)
-		return;
+	if (traveler->refresh_id) {
+		g_source_remove (traveler->refresh_id);
+		traveler->refresh_id = 0;
+	}
 
-	pos = find_node_position (G_LIST_MODEL (traveler->download.model), node);
-	if (pos >= 0) {
-		// Select just this item
-		GtkBitset* bitset = gtk_bitset_new_empty ();
-		gtk_bitset_add (bitset, pos);
-		gtk_selection_model_set_selection (
-				GTK_SELECTION_MODEL (traveler->download.selection),
-				bitset, bitset);
-		gtk_bitset_unref (bitset);
+	ugtk_node_tree_refresh (traveler->category.model);
+	// position is changed if other category was inserted, removed, or moved
+	selected = gtk_single_selection_get_selected (traveler->category.selection);
+	if (selected != GTK_INVALID_LIST_POSITION)
+		traveler->category.cursor.pos = selected;
+	ugtk_node_list_refresh (traveler->state.model);
+	ugtk_node_tree_refresh (traveler->download.model);
+	traveler_update_cursor (traveler);
+	// ugtk_app_init_callback() has been called
+	if (traveler->app->action_group)
+		ugtk_app_decide_category_sensitive (traveler->app);
+}
+
+static gboolean on_refresh_idle (gpointer user_data)
+{
+	UgtkTraveler* traveler = user_data;
+
+	traveler->refresh_id = 0;
+	ugtk_traveler_refresh (traveler);
+	return G_SOURCE_REMOVE;
+}
+
+void  ugtk_traveler_queue_refresh (UgtkTraveler* traveler)
+{
+	if (traveler->refresh_id == 0) {
+		traveler->refresh_id = g_idle_add_full (G_PRIORITY_HIGH_IDLE,
+				on_refresh_idle, traveler, NULL);
 	}
 }
 
@@ -199,76 +207,28 @@ GList* ugtk_traveler_get_selected (UgtkTraveler* traveler)
 	GtkBitset*    bitset;
 	GtkBitsetIter iter;
 	guint         pos;
+	guint         nth = 0;
+	UgetNode*     node;
 	GList*        nodes = NULL;
+
+	if (traveler->refresh_id)
+		ugtk_traveler_refresh (traveler);
+	if (traveler->download.model->root == NULL)
+		return NULL;
 
 	bitset = gtk_selection_model_get_selection (
 			GTK_SELECTION_MODEL (traveler->download.selection));
-
+	node = traveler->download.model->root->children;
 	if (gtk_bitset_iter_init_first (&iter, bitset, &pos)) {
 		do {
-			UgetNode* node = get_node_at (
-					G_LIST_MODEL (traveler->download.model), pos);
+			for (;  node && nth < pos;  node = node->next)
+				nth++;
 			if (node)
 				nodes = g_list_prepend (nodes, node);
 		} while (gtk_bitset_iter_next (&iter, &pos));
 	}
 	gtk_bitset_unref (bitset);
 	return nodes;
-}
-
-void  ugtk_traveler_set_selected (UgtkTraveler* traveler, GList* nodes)
-{
-	GtkBitset* select_bitset;
-	GtkBitset* mask_bitset;
-	guint n_items;
-
-	n_items = g_list_model_get_n_items (G_LIST_MODEL (traveler->download.model));
-	select_bitset = gtk_bitset_new_empty ();
-	mask_bitset = gtk_bitset_new_range (0, n_items);
-
-	for (; nodes; nodes = nodes->next) {
-		if (nodes->data == NULL)
-			continue;
-		int pos = find_node_position (
-				G_LIST_MODEL (traveler->download.model), nodes->data);
-		if (pos >= 0)
-			gtk_bitset_add (select_bitset, pos);
-	}
-
-	gtk_selection_model_set_selection (
-			GTK_SELECTION_MODEL (traveler->download.selection),
-			select_bitset, mask_bitset);
-	gtk_bitset_unref (select_bitset);
-	gtk_bitset_unref (mask_bitset);
-}
-
-GList*  ugtk_traveler_reserve_selection (UgtkTraveler* traveler)
-{
-	GList*    list;
-	GList*    link;
-
-	list = ugtk_traveler_get_selected (traveler);
-	for (link = list;  link;  link = link->next)
-		link->data = ((UgetNode*)link->data)->base;
-
-	traveler->reserved.list = list;
-	traveler->reserved.node = traveler->download.cursor.node;
-	if (traveler->reserved.node)
-		traveler->reserved.node = traveler->reserved.node->base;
-	return list;
-}
-
-void  ugtk_traveler_restore_selection (UgtkTraveler* traveler)
-{
-	GList*    list;
-	UgetNode* node;
-
-	list = traveler->reserved.list;
-	node = traveler->reserved.node;
-	ugtk_traveler_set_cursor (traveler, node);
-	ugtk_traveler_set_selected (traveler, list);
-	traveler->reserved.list = NULL;
-	traveler->reserved.node = NULL;
 }
 
 gint  ugtk_traveler_move_selected_up (UgtkTraveler* traveler)
@@ -309,10 +269,8 @@ gint  ugtk_traveler_move_selected_up (UgtkTraveler* traveler)
 		counts++;
 	}
 
-	if (counts > 0) {
-		ugtk_node_tree_refresh (traveler->download.model);
-		ugtk_traveler_set_selected (traveler, list);
-	}
+	if (counts > 0)
+		ugtk_traveler_refresh (traveler);
 	g_list_free (list);
 	return counts;
 }
@@ -354,10 +312,8 @@ gint  ugtk_traveler_move_selected_down (UgtkTraveler* traveler)
 		counts++;
 	}
 
-	if (counts > 0) {
-		ugtk_node_tree_refresh (traveler->download.model);
-		ugtk_traveler_set_selected (traveler, list);
-	}
+	if (counts > 0)
+		ugtk_traveler_refresh (traveler);
 	g_list_free (list);
 	return counts;
 }
@@ -401,10 +357,8 @@ gint  ugtk_traveler_move_selected_top (UgtkTraveler* traveler)
 		counts++;
 	}
 
-	if (counts > 0) {
-		ugtk_node_tree_refresh (traveler->download.model);
-		ugtk_traveler_set_selected (traveler, list);
-	}
+	if (counts > 0)
+		ugtk_traveler_refresh (traveler);
 	g_list_free (list);
 	return counts;
 }
@@ -449,10 +403,8 @@ gint  ugtk_traveler_move_selected_bottom (UgtkTraveler* traveler)
 		counts++;
 	}
 
-	if (counts > 0) {
-		ugtk_node_tree_refresh (traveler->download.model);
-		ugtk_traveler_set_selected (traveler, list);
-	}
+	if (counts > 0)
+		ugtk_traveler_refresh (traveler);
 	g_list_free (list);
 	return counts;
 }
@@ -462,21 +414,31 @@ void  ugtk_traveler_set_sorting (UgtkTraveler*  traveler,
                                  UgtkNodeColumn nth_col,
                                  GtkSortType    type)
 {
-	GList*  selected;
+	GListModel*          columns;
+	GtkColumnViewColumn* column = NULL;
+	GtkSorter*           sorter;
 
 	if (nth_col >= UGTK_NODE_N_COLUMNS)
 		return;
 
-	selected = ugtk_traveler_get_selected (traveler);
 	if (nth_col <= 0)
 		uget_app_set_sorting ((UgetApp*) traveler->app, NULL, FALSE);
 	else {
 		uget_app_set_sorting ((UgetApp*) traveler->app, compare_funcs[nth_col],
 				(type == GTK_SORT_DESCENDING) ? TRUE : FALSE);
 	}
-	ugtk_traveler_set_selected (traveler, selected);
-	g_list_free (selected);
-	gtk_widget_queue_draw (GTK_WIDGET (traveler->download.view));
+	ugtk_traveler_refresh (traveler);
+
+	// show sort indicator, UGTK_NODE_COLUMN_STATE is used for manual order
+	columns = gtk_column_view_get_columns (traveler->download.view);
+	if (nth_col > UGTK_NODE_COLUMN_STATE)
+		column = g_list_model_get_item (columns, nth_col);
+	sorter = gtk_column_view_get_sorter (traveler->download.view);
+	g_signal_handlers_block_by_func (sorter, on_sorter_changed, traveler);
+	gtk_column_view_sort_by_column (traveler->download.view, column, type);
+	g_signal_handlers_unblock_by_func (sorter, on_sorter_changed, traveler);
+	if (column)
+		g_object_unref (column);
 }
 
 // ----------------------------------------------------------------------------
@@ -486,28 +448,9 @@ static void on_state_selection_changed (GtkSelectionModel* model, guint pos, gui
 {
 	guint selected;
 
-	// clear download cursor
-	traveler->download.cursor.node = NULL;
-
-	traveler->state.cursor.pos_last = traveler->state.cursor.pos;
 	selected = gtk_single_selection_get_selected (traveler->state.selection);
-	if (selected == GTK_INVALID_LIST_POSITION) {
-		traveler->state.cursor.pos = -1;
-		traveler->state.cursor.node = NULL;
-		return;
-	}
-	if (traveler->state.cursor.pos == (int)selected)
-		return;
-
-	traveler->state.cursor.pos = selected;
-	traveler->state.cursor.node = get_node_at (
-			G_LIST_MODEL (traveler->state.model), selected);
-
-	// change download.model root and refresh
-	if (traveler->state.cursor.node) {
-		traveler->download.model->root = traveler->state.cursor.node;
-		ugtk_node_tree_refresh (traveler->download.model);
-	}
+	if (selected != GTK_INVALID_LIST_POSITION)
+		traveler_set_state (traveler, selected);
 }
 
 static void on_category_selection_changed (GtkSelectionModel* model, guint pos, guint n_items, UgtkTraveler* traveler)
@@ -515,54 +458,112 @@ static void on_category_selection_changed (GtkSelectionModel* model, guint pos, 
 	guint selected;
 	UgetNode* node;
 
-	// clear download cursor
-	traveler->download.cursor.node = NULL;
-
 	traveler->category.cursor.pos_last = traveler->category.cursor.pos;
 	selected = gtk_single_selection_get_selected (traveler->category.selection);
-	if (selected == GTK_INVALID_LIST_POSITION) {
-		traveler->category.cursor.pos = -1;
-		traveler->category.cursor.node = NULL;
-		return;
-	}
-	if (traveler->category.cursor.pos == (int)selected)
+	if (selected == GTK_INVALID_LIST_POSITION)
 		return;
 
 	traveler->category.cursor.pos = selected;
 	node = get_node_at (G_LIST_MODEL (traveler->category.model), selected);
+	if (node == NULL || traveler->category.cursor.node == node)
+		return;
 	traveler->category.cursor.node = node;
 
-	// change state.model root and refresh
-	if (node) {
-		traveler->state.model->root = node;
-		ugtk_node_list_refresh (traveler->state.model);
-		// re-select the same state position
-		if (traveler->state.cursor.pos >= 0)
-			gtk_single_selection_set_selected (traveler->state.selection,
-					traveler->state.cursor.pos);
+	// change state.model root and re-select the same state position
+	traveler->state.model->root = node;
+	ugtk_node_list_refresh (traveler->state.model);
+	if (traveler->state.cursor.pos >= 0) {
+		gtk_single_selection_set_selected (traveler->state.selection,
+				traveler->state.cursor.pos);
 	}
 }
 
 static void on_download_selection_changed (GtkSelectionModel* model, guint pos, guint n_items, UgtkTraveler* traveler)
 {
-	GtkBitset*    bitset;
-	guint         first;
+	traveler_update_cursor (traveler);
+}
+
+// user clicked title of column
+static void on_sorter_changed (GtkSorter* sorter, GtkSorterChange change, UgtkTraveler* traveler)
+{
+	struct UgtkDownloadColumnSetting* setting = &traveler->app->setting.download_column;
+	GtkColumnViewSorter* cv_sorter = GTK_COLUMN_VIEW_SORTER (sorter);
+	GtkColumnViewColumn* column;
+	int    nth = UGTK_NODE_COLUMN_STATE;
+
+	column = gtk_column_view_sorter_get_primary_sort_column (cv_sorter);
+	if (column)
+		nth = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (column), "nth-column"));
+	setting->sort.nth = nth;
+	setting->sort.type = gtk_column_view_sorter_get_primary_sort_order (cv_sorter);
+	ugtk_traveler_set_sorting (traveler, TRUE, nth, setting->sort.type);
+}
+
+// Nodes are sorted by UgetApp, sorter only makes title of column clickable.
+static void traveler_init_sorter (UgtkTraveler* traveler)
+{
+	GListModel*          columns;
+	GtkColumnViewColumn* column;
+	GtkSorter*           sorter;
+	guint                nth;
+
+	columns = gtk_column_view_get_columns (traveler->download.view);
+	sorter = GTK_SORTER (gtk_custom_sorter_new (NULL, NULL, NULL));
+	for (nth = 0;  nth < UGTK_NODE_N_COLUMNS;  nth++) {
+		column = g_list_model_get_item (columns, nth);
+		gtk_column_view_column_set_sorter (column, sorter);
+		g_object_set_data (G_OBJECT (column), "nth-column", GINT_TO_POINTER (nth));
+		g_object_unref (column);
+	}
+	g_object_unref (sorter);
+	g_signal_connect (gtk_column_view_get_sorter (traveler->download.view), "changed",
+			G_CALLBACK (on_sorter_changed), traveler);
+}
+
+static void traveler_set_state (UgtkTraveler* traveler, guint selected)
+{
+	UgetNode* node;
+
+	traveler->state.cursor.pos_last = traveler->state.cursor.pos;
+	traveler->state.cursor.pos = selected;
+	node = get_node_at (G_LIST_MODEL (traveler->state.model), selected);
+	if (node == NULL || traveler->state.cursor.node == node)
+		return;
+	traveler->state.cursor.node = node;
+
+	// change download.model root and refresh
+	gtk_selection_model_unselect_all (
+			GTK_SELECTION_MODEL (traveler->download.selection));
+	traveler->download.model->root = node;
+	ugtk_traveler_refresh (traveler);
+}
+
+// GtkMultiSelection doesn't emit "selection-changed" when selected items
+// were removed, so this is also called after updating download.model.
+static void traveler_update_cursor (UgtkTraveler* traveler)
+{
+	GtkBitset*  bitset;
+	UgetNode*   node = NULL;
+	guint       n_selected;
+	int         pos = -1;
+
+	bitset = gtk_selection_model_get_selection (
+			GTK_SELECTION_MODEL (traveler->download.selection));
+	n_selected = gtk_bitset_get_size (bitset);
+	if (n_selected > 0) {
+		pos = gtk_bitset_get_nth (bitset, 0);
+		node = get_node_at (G_LIST_MODEL (traveler->download.model), pos);
+	}
+	gtk_bitset_unref (bitset);
 
 	traveler->download.cursor.pos_last = traveler->download.cursor.pos;
-
-	bitset = gtk_selection_model_get_selection (model);
-	if (gtk_bitset_is_empty (bitset)) {
-		traveler->download.cursor.pos = -1;
-		traveler->download.cursor.node = NULL;
-		gtk_bitset_unref (bitset);
+	traveler->download.cursor.pos = pos;
+	if (traveler->download.cursor.node == node &&
+	    traveler->download.n_selected == n_selected)
 		return;
-	}
-
-	first = gtk_bitset_get_nth (bitset, 0);
-	traveler->download.cursor.pos = first;
-	traveler->download.cursor.node = get_node_at (
-			G_LIST_MODEL (traveler->download.model), first);
-	gtk_bitset_unref (bitset);
+	traveler->download.cursor.node = node;
+	traveler->download.n_selected = n_selected;
+	ugtk_app_download_selection_changed (traveler->app);
 }
 
 // ----------------------------------------------------------------------------

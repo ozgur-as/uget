@@ -21,6 +21,7 @@
 
 #include <UgString.h>
 #include <UgtkFormatPicker.h>
+#include <UgtkUtil.h>
 
 typedef struct {
 	GtkWindow*                self;
@@ -150,10 +151,10 @@ static void on_row_activated (GtkListBox* box, GtkListBoxRow* row, FormatPicker*
 // ----------------------------------------------------------------------------
 // Public entry point
 
-void ugtk_format_picker_show (GtkWindow*               parent,
-                              UgetResolverResult*      result,
-                              UgtkFormatPickerCallback callback,
-                              void*                    user_data)
+GtkWindow* ugtk_format_picker_show (GtkWindow*               parent,
+                                    UgetResolverResult*      result,
+                                    UgtkFormatPickerCallback callback,
+                                    void*                    user_data)
 {
 	FormatPicker* picker;
 	GtkWidget*    vbox;
@@ -176,6 +177,7 @@ void ugtk_format_picker_show (GtkWindow*               parent,
 			result->title ? result->title : _("Select media format"));
 	gtk_window_set_default_size (picker->self, 560, 420);
 	gtk_window_set_modal (picker->self, TRUE);
+	ugtk_window_close_on_escape (picker->self);
 	if (parent)
 		gtk_window_set_transient_for (picker->self, parent);
 	g_signal_connect (picker->self, "close-request",
@@ -258,4 +260,5 @@ void ugtk_format_picker_show (GtkWindow*               parent,
 			G_CALLBACK (on_ok_clicked), picker);
 
 	gtk_window_present (picker->self);
+	return picker->self;
 }

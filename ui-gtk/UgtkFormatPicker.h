@@ -34,11 +34,12 @@ extern "C" {
 typedef void (*UgtkFormatPickerCallback)(UgetFormat* picked, void* user_data);
 
 // Show the picker. The result is read-only — caller retains ownership and
-// must keep it alive until callback fires.
-void  ugtk_format_picker_show (GtkWindow*               parent,
-                               UgetResolverResult*      result,
-                               UgtkFormatPickerCallback callback,
-                               void*                    user_data);
+// must keep it alive until callback fires. The returned window is destroyed
+// before the callback runs.
+GtkWindow*  ugtk_format_picker_show (GtkWindow*               parent,
+                                     UgetResolverResult*      result,
+                                     UgtkFormatPickerCallback callback,
+                                     void*                    user_data);
 
 #ifdef __cplusplus
 }

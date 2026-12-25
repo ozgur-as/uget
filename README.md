@@ -17,8 +17,8 @@ A lightweight, full-featured download manager for Linux and Windows. Built with 
 - **Pause, resume, and schedule** — full control over when and how downloads run
 - **aria2 integration** — BitTorrent, metalink, and advanced protocol support via aria2 plugin
 - **System tray** — StatusNotifierItem integration for background operation
-- **Clipboard monitoring** — automatically detect downloadable links
-- **36 languages** — broad internationalization support
+- **Clipboard monitoring** — automatically detect downloadable links (on Wayland, when you switch to the uGet window)
+- **33 languages** — broad internationalization support
 - **Desktop notifications** — with optional notification sounds via GStreamer
 
 ## Building from Source

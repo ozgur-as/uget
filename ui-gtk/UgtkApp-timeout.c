@@ -72,7 +72,7 @@ static gboolean  ugtk_app_timeout_rss (UgtkApp* app);
 #endif
 static gboolean  ugtk_app_timeout_rpc (UgtkApp* app);
 static gboolean  ugtk_app_timeout_queuing (UgtkApp* app);
-static gboolean  ugtk_app_timeout_clipboard (UgtkApp* app);
+static void  on_clipboard_changed (GdkClipboard* clipboard, UgtkApp* app);
 static gboolean  ugtk_app_timeout_autosave (UgtkApp* app);
 
 void  ugtk_app_init_timeout (UgtkApp* app)
@@ -83,9 +83,9 @@ void  ugtk_app_init_timeout (UgtkApp* app)
 	// 0.5 seconds
 	g_timeout_add_full (G_PRIORITY_DEFAULT_IDLE, 500,
 			(GSourceFunc) ugtk_app_timeout_queuing, app, NULL);
-	// 2 seconds
-	g_timeout_add_seconds_full (G_PRIORITY_DEFAULT_IDLE, 2,
-			(GSourceFunc) ugtk_app_timeout_clipboard, app, NULL);
+	// clipboard monitor
+	g_signal_connect (app->clipboard.self, "changed",
+			G_CALLBACK (on_clipboard_changed), app);
 #ifdef HAVE_RSS_NOTIFY
 	// 3 seconds
 	g_timeout_add_seconds_full (G_PRIORITY_DEFAULT_IDLE, 3,
@@ -154,23 +154,14 @@ static gboolean  ugtk_app_decide_schedule_state (UgtkApp* app)
 			break;
 
 		case UGTK_SCHEDULE_LIMITED_SPEED:
-//			ug_running_set_speed (&app->running,
-//					app->setting.speed_limit.scheduler.download, 0);
-			break;
-
 		default:
-			// no speed limit
-			uget_task_set_speed (&app->task, 0, 0);
+			ugtk_app_set_speed_limit (app);
 			break;
 		}
 	}
 
-	if (changed) {
-		// refresh other data & status
-		gtk_widget_queue_draw ((GtkWidget*) app->traveler.download.view);
-		gtk_widget_queue_draw ((GtkWidget*) app->traveler.category.view);
-		gtk_widget_queue_draw ((GtkWidget*) app->traveler.state.view);
-	}
+	if (changed)
+		ugtk_traveler_refresh (&app->traveler);
 	return changed;
 }
 
@@ -189,14 +180,9 @@ static gboolean  ugtk_app_timeout_queuing (UgtkApp* app)
 		no_queuing = TRUE;
 	}
 
-	// if current status is "All" or "Active"
-	if (app->traveler.state.cursor.pos == 0 ||
-	    app->traveler.state.cursor.pos == 1)
-	{
-		ugtk_traveler_reserve_selection (&app->traveler);
-	}
-
 	n_active = uget_app_grow ((UgetApp*) app, no_queuing);
+	if (app->n_moved > 0)
+		ugtk_traveler_refresh (&app->traveler);
 	if (n_active != n_active_last) {
 		// start downloading
 		if (n_active > 0 && n_active_last == 0) {
@@ -280,21 +266,8 @@ static gboolean  ugtk_app_timeout_queuing (UgtkApp* app)
 				app->task.speed.download, app->task.speed.upload);
 	}
 
-	// if current status is "All" or "Active"
-	if (app->traveler.state.cursor.pos == 0 ||
-	    app->traveler.state.cursor.pos == 1)
-	{
-		if (app->n_moved > 0)
-			ugtk_traveler_restore_selection (&app->traveler);
-	}
-
-	uget_app_trim((UgetApp*) app, NULL);
-	if (app->n_moved > 0) {
-		// refresh other data & status
-		gtk_widget_queue_draw ((GtkWidget*) app->traveler.download.view);
-		gtk_widget_queue_draw ((GtkWidget*) app->traveler.category.view);
-		gtk_widget_queue_draw ((GtkWidget*) app->traveler.state.view);
-	}
+	if (uget_app_trim((UgetApp*) app, NULL) > 0)
+		ugtk_traveler_refresh (&app->traveler);
 
 	app->user_action = FALSE;
 	app->n_moved = 0;   // reset counter
@@ -378,8 +351,9 @@ static void  ugtk_app_add_uris_quietly (UgtkApp* app,       GList* list,
 	}
 }
 
-static void  ugtk_app_add_uris_selected (UgtkApp* app,       GList* list,
-                                         UgInfo*  node_info, int  nth_category)
+static UgtkBatchDialog*  ugtk_app_add_uris_selected (UgtkApp* app, GList* list,
+                                                     UgInfo*  node_info,
+                                                     int  nth_category)
 {
 	UgtkBatchDialog*    bdialog;
 	UgtkSelectorPage*   page;
@@ -391,7 +365,7 @@ static void  ugtk_app_add_uris_selected (UgtkApp* app,       GList* list,
 	// filter existing
 	if (app->setting.ui.skip_existing) {
 		if (ugtk_app_filter_existing (app, list) == 0)
-			return;
+			return NULL;
 	}
 
 	// choose title for clipboard or command-line
@@ -464,20 +438,56 @@ static void  ugtk_app_add_uris_selected (UgtkApp* app,       GList* list,
 	// uget_on_keep_above_window_show ()  will set keep_above = FALSE
 	// gtk_window_set_keep_above ((GtkWindow*) bdialog->self, TRUE);
 	ugtk_batch_dialog_run (bdialog);
+	return bdialog;
 }
 
-static gboolean  ugtk_app_timeout_clipboard (UgtkApp* app)
+static void  on_clipboard_text_received (GObject* source, GAsyncResult* result,
+                                         gpointer user_data)
 {
-#if 0
-	if (app->setting.clipboard.monitor && app->clipboard.processing == FALSE) {
-		// set FALSE in on_clipboard_text_received()
-		app->clipboard.processing = TRUE;
-		gtk_clipboard_request_text (app->clipboard.self,
-				on_clipboard_text_received, app);
+	UgtkApp*          app = (UgtkApp*) user_data;
+	UgtkBatchDialog*  bdialog;
+	GError*           error = NULL;
+	GList*            list;
+	gchar*            text;
+	gboolean          is_page;
+
+	text = gdk_clipboard_read_text_finish (GDK_CLIPBOARD (source), result, &error);
+	if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+		g_error_free (error);
+		return;
 	}
-#endif
-	// return FALSE if the source should be removed.
-	return TRUE;
+	g_clear_error (&error);
+	g_clear_object (&app->clipboard.cancellable);
+
+	list = ugtk_clipboard_get_matched (&app->clipboard, text, &is_page);
+	g_free (text);
+	if (list == NULL)
+		return;
+	// the user must select the format if URI is a page
+	if (app->setting.clipboard.quiet && is_page == FALSE)
+		ugtk_app_add_uris_quietly (app, list, NULL, -1);
+	else {
+		bdialog = ugtk_app_add_uris_selected (app, list, NULL, -1);
+		if (bdialog && is_page)
+			ugtk_download_form_trigger_resolve (&bdialog->download);
+	}
+	g_list_free_full (list, g_free);
+}
+
+static void  on_clipboard_changed (GdkClipboard* clipboard, UgtkApp* app)
+{
+	// cancel reading of the previous content
+	if (app->clipboard.cancellable) {
+		g_cancellable_cancel (app->clipboard.cancellable);
+		g_clear_object (&app->clipboard.cancellable);
+	}
+	// skip text copied from uGet itself
+	if (app->setting.clipboard.monitor == FALSE ||
+	    gdk_clipboard_is_local (clipboard))
+		return;
+	app->clipboard.cancellable = g_cancellable_new ();
+	gdk_clipboard_read_text_async (clipboard, app->clipboard.cancellable,
+			on_clipboard_text_received, app);
 }
 
 // ----------------------------------------------------------------------------
@@ -513,21 +523,11 @@ static gboolean  ugtk_app_timeout_rpc (UgtkApp* app)
 			// control online/offline
 			switch (cmd->value.ctrl.offline) {
 			case 0:
-				app->setting.offline_mode = FALSE;
-				/*
-				gtk_check_menu_item_set_active (
-						(GtkCheckMenuItem*) app->menubar.file.offline_mode,
-						FALSE);
-				*/
+				ugtk_app_set_offline_mode (app, FALSE);
 				break;
 
 			case 1:
-				app->setting.offline_mode = TRUE;
-				/*
-				gtk_check_menu_item_set_active (
-						(GtkCheckMenuItem*) app->menubar.file.offline_mode,
-						TRUE);
-				*/
+				ugtk_app_set_offline_mode (app, TRUE);
 				break;
 
 			default:

@@ -61,7 +61,7 @@ struct UgtkNodeList
 	UgetNode*   root;
 	gint        n_fake;
 	gboolean    root_visible;
-	guint       last_count;
+	GPtrArray*  items;      // UgtkNodeObject
 };
 
 struct UgtkNodeListClass
@@ -73,7 +73,7 @@ UgtkNodeList*  ugtk_node_list_new (UgetNode* root, gint n_fake, gboolean root_vi
 
 GType  ugtk_node_list_get_type (void);
 
-// Notify the model that items changed (call after root/data changes)
+// Update items (call after root/nodes changes)
 void  ugtk_node_list_refresh (UgtkNodeList* ulist);
 
 #ifdef __cplusplus

@@ -59,7 +59,8 @@ struct UgtkNodeTree
 	GObject     parent;
 
 	UgetNode*   root;
-	guint       last_count;
+	gboolean    use_base;   // items are UgetNode.base of children
+	GPtrArray*  items;      // UgtkNodeObject
 
 	struct {
 		UgetNode* root;
@@ -72,12 +73,12 @@ struct UgtkNodeTreeClass
 	GObjectClass  parent_class;
 };
 
-UgtkNodeTree*  ugtk_node_tree_new (UgetNode* root, gboolean list_only);
+UgtkNodeTree*  ugtk_node_tree_new (UgetNode* root, gboolean use_base);
 
 GType  ugtk_node_tree_get_type (void);
 void   ugtk_node_tree_set_prefix (UgtkNodeTree* utree, UgetNode* prefix_root, gint prefix_len);
 
-// Notify the model that items changed
+// Update items (call after root/nodes changes)
 void  ugtk_node_tree_refresh (UgtkNodeTree* utree);
 
 #ifdef __cplusplus

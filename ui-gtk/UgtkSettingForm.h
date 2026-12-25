@@ -84,7 +84,6 @@ struct UgtkUserInterfaceForm
 	GtkCheckButton*     sound_notification;
 	GtkCheckButton*     apply_recent;
 	GtkCheckButton*     skip_existing;
-	GtkCheckButton*     large_icon;
 };
 
 void  ugtk_user_interface_form_init (struct UgtkUserInterfaceForm* uiform);

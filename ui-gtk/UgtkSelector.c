@@ -37,6 +37,7 @@
 #include <UgetNode.h>
 #include <UgetData.h>
 #include <UgtkSelector.h>
+#include <UgtkUtil.h>
 #include <UgUri.h>
 #include <UgtkApp.h>        // UGTK_APP_NAME
 
@@ -203,6 +204,7 @@ UgtkSelectorPage*  ugtk_selector_add_page (UgtkSelector* selector, const gchar* 
 	g_array_set_size (array, array->len + 1);
 	page = &g_array_index (array, UgtkSelectorPage, array->len - 1);
 	ugtk_selector_page_init (page);
+	page->selector = selector;
 
 	gtk_notebook_append_page (selector->notebook, page->self, gtk_label_new (title));
 	return page;
@@ -292,6 +294,7 @@ static void ugtk_selector_filter_init (struct UgtkSelectorFilter* filter, UgtkSe
 	gtk_window_set_title (window, title);
 	g_free (title);
 	gtk_window_set_modal (window, FALSE);
+	ugtk_window_close_on_escape (window);
 	gtk_window_set_destroy_with_parent (window, TRUE);
 	gtk_window_set_transient_for (window, selector->parent);
 	gtk_window_set_default_size (window, 480, 330);
@@ -567,6 +570,7 @@ void  ugtk_selector_page_init (UgtkSelectorPage* page)
 	gtk_widget_set_visible(page->self, TRUE);
 
 	page->n_marked = 0;
+	page->selector = NULL;
 
 	// UgtkSelectorFilterData initialize
 	page->filter.hash = g_hash_table_new_full (g_str_hash, g_str_equal,
@@ -605,6 +609,7 @@ int  ugtk_selector_page_add_uris (UgtkSelectorPage* page, GList* uris)
 		g_ptr_array_add (page->items, item);
 		page->n_marked++;
 	}
+	ugtk_selector_page_rebuild_list (page, page->selector);
 	return counts;
 }
 
@@ -766,6 +771,7 @@ static void ugtk_selector_init_ui (UgtkSelector* selector)
 	gtk_box_append (vbox, selector->href_separator);
 
 	selector->notebook = (GtkNotebook*) gtk_notebook_new ();
+	gtk_widget_set_vexpand ((GtkWidget*) selector->notebook, TRUE);
 	gtk_box_append (vbox, (GtkWidget*) selector->notebook);
 
 	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);

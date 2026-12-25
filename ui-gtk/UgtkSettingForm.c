@@ -224,9 +224,6 @@ void  ugtk_user_interface_form_init (struct UgtkUserInterfaceForm* uiform)
 //	widget = gtk_check_button_new_with_label (_("Skip existing URI from clipboard and command-line"));
 //	uiform->skip_existing = (GtkCheckButton*) widget;
 //	gtk_box_append (vbox, widget);
-	widget = gtk_check_button_new_with_label (_("Display large icon"));
-	uiform->large_icon = (GtkCheckButton*) widget;
-	gtk_box_append (vbox, widget);
 }
 
 void  ugtk_user_interface_form_set (struct UgtkUserInterfaceForm* uiform, UgtkSetting* setting)
@@ -251,8 +248,6 @@ void  ugtk_user_interface_form_set (struct UgtkUserInterfaceForm* uiform, UgtkSe
 			setting->ui.apply_recent);
 //	gtk_check_button_set_active (uiform->skip_existing,
 //			setting->ui.skip_existing);
-	gtk_check_button_set_active (uiform->large_icon,
-			setting->ui.large_icon);
 }
 
 void  ugtk_user_interface_form_get (struct UgtkUserInterfaceForm* uiform, UgtkSetting* setting)
@@ -267,7 +262,6 @@ void  ugtk_user_interface_form_get (struct UgtkUserInterfaceForm* uiform, UgtkSe
 	setting->ui.sound_notification = gtk_check_button_get_active (uiform->sound_notification);
 	setting->ui.apply_recent = gtk_check_button_get_active (uiform->apply_recent);
 //	setting->ui.skip_existing = gtk_check_button_get_active (uiform->skip_existing);
-	setting->ui.large_icon = gtk_check_button_get_active (uiform->large_icon);
 }
 
 // ----------------------------------------------------------------------------

@@ -55,6 +55,8 @@ struct UgtkDownloadForm
 	GtkWindow*  parent;			// parent window of UgtkDownloadForm.self
 	UgtkApp*    app;			// for accessing runtime settings
 	gboolean    resolve_auto;	// TRUE if current resolve was auto-triggered
+	GCancellable*  cancellable;	// cancelled by ugtk_download_form_final()
+	GtkWindow*     picker;		// format picker or NULL
 
 	// ----------------------------------------------------
 	// Page 1
@@ -116,6 +118,8 @@ struct UgtkDownloadForm
 	GtkWidget*  spin_delay;		// seconds
 
 	GtkCheckButton*   timestamp;
+	GtkCheckButton*   insecure;
+	GtkWidget*        insecure_warning;
 
 	// ----------------------------------------------------
 	// User changed entry
@@ -139,12 +143,16 @@ struct UgtkDownloadForm
 		gboolean  max_upload_speed:1;   // spin_upload_speed
 		gboolean  max_download_speed:1; // spin_download_speed
 		gboolean  timestamp:1;
+		gboolean  insecure:1;
 	} changed;
 
 	gboolean  completed:1;
 };
 
 void  ugtk_download_form_init (UgtkDownloadForm* dform, UgtkProxyForm* proxy, GtkWindow* parent, UgtkApp* app);
+
+// stop pending operations. Call this before destroying the parent window.
+void  ugtk_download_form_final (UgtkDownloadForm* dform);
 
 // Kick off the external resolver on the current URI text (same as clicking
 // the resolve icon). Safe to call even if the resolver is unavailable or

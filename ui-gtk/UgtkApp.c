@@ -107,7 +107,7 @@ void  ugtk_app_init (UgtkApp* app, UgetRpc* rpc)
 		gtk_widget_set_visible((GtkWidget*) app->window.self, TRUE);
 	// offline
 	if (app->setting.ui.start_in_offline_mode)
-		g_signal_emit_by_name (app->menubar.file.offline_mode, "activate");
+		ugtk_app_set_offline_mode (app, TRUE);
 	// damaged files were renamed to *.bad
 	if (app->n_damaged > 0)
 		ugtk_app_show_message (app, TRUE, _("Failed to load category file."));
@@ -439,6 +439,47 @@ void  ugtk_app_set_column_setting (UgtkApp* app, UgtkSetting* setting)
 	set_cv_column_width (view, UGTK_NODE_COLUMN_URI, setting->download_column.width.uri);
 	set_cv_column_width (view, UGTK_NODE_COLUMN_ADDED_ON, setting->download_column.width.added_on);
 	set_cv_column_width (view, UGTK_NODE_COLUMN_COMPLETED_ON, setting->download_column.width.completed_on);
+
+	ugtk_app_set_column_visible (app);
+	ugtk_traveler_set_sorting (&app->traveler, TRUE,
+			setting->download_column.sort.nth,
+			setting->download_column.sort.type);
+}
+
+// show/hide download columns by setting and current status
+void  ugtk_app_set_column_visible (UgtkApp* app)
+{
+	struct UgtkDownloadColumnSetting* setting = &app->setting.download_column;
+	GtkColumnViewColumn* column;
+	gboolean  finished = (app->traveler.state.cursor.pos == 3);
+	gboolean  recycled = (app->traveler.state.cursor.pos == 4);
+	gboolean  stopped = finished || recycled;
+	int       nth;
+	gboolean  visible[UGTK_NODE_N_COLUMNS] =
+	{
+		[UGTK_NODE_COLUMN_STATE]        = TRUE,
+		[UGTK_NODE_COLUMN_NAME]         = TRUE,
+		[UGTK_NODE_COLUMN_COMPLETE]     = setting->complete && !finished,
+		[UGTK_NODE_COLUMN_TOTAL]        = setting->total,
+		[UGTK_NODE_COLUMN_PERCENT]      = setting->percent && !finished,
+		[UGTK_NODE_COLUMN_ELAPSED]      = setting->elapsed && !recycled,
+		[UGTK_NODE_COLUMN_LEFT]         = setting->left && !stopped,
+		[UGTK_NODE_COLUMN_SPEED]        = setting->speed && !stopped,
+		[UGTK_NODE_COLUMN_UPLOAD_SPEED] = setting->upload_speed && !stopped,
+		[UGTK_NODE_COLUMN_UPLOADED]     = setting->uploaded && !stopped,
+		[UGTK_NODE_COLUMN_RATIO]        = setting->ratio && !stopped,
+		[UGTK_NODE_COLUMN_RETRY]        = setting->retry,
+		[UGTK_NODE_COLUMN_CATEGORY]     = setting->category,
+		[UGTK_NODE_COLUMN_URI]          = setting->uri,
+		[UGTK_NODE_COLUMN_ADDED_ON]     = setting->added_on,
+		[UGTK_NODE_COLUMN_COMPLETED_ON] = setting->completed_on,
+	};
+
+	for (nth = 0;  nth < UGTK_NODE_N_COLUMNS;  nth++) {
+		column = get_cv_column (app->traveler.download.view, nth);
+		gtk_column_view_column_set_visible (column, visible[nth]);
+		g_object_unref (column);
+	}
 }
 
 void  ugtk_app_set_plugin_setting (UgtkApp* app, UgtkSetting* setting)
@@ -523,143 +564,52 @@ void  ugtk_app_set_other_setting (UgtkApp* app, UgtkSetting* setting)
 {
 	// clipboard & commandline
 	ugtk_clipboard_set_pattern (&app->clipboard, setting->clipboard.pattern);
-	app->clipboard.website = app->setting.clipboard.website;
-	// global speed limit
-	uget_task_set_speed (&app->task,
-			setting->bandwidth.normal.download * 1024,
-			setting->bandwidth.normal.upload   * 1024);
+	// pages can not be opened without the resolver
+	app->clipboard.website = app->setting.clipboard.website &&
+	                         app->setting.resolver.enable;
+	ugtk_app_set_speed_limit (app);
 }
 
+// global speed limit
+void  ugtk_app_set_speed_limit (UgtkApp* app)
+{
+	int  download;
+
+	// unit of scheduler.download is byte, others are KiB
+	if (app->setting.scheduler.enable &&
+	    app->schedule_state == UGTK_SCHEDULE_LIMITED_SPEED)
+		download = app->setting.bandwidth.scheduler.download;
+	else
+		download = app->setting.bandwidth.normal.download * 1024;
+	uget_task_set_speed (&app->task, download,
+			app->setting.bandwidth.normal.upload * 1024);
+}
+
+void  ugtk_app_set_offline_mode (UgtkApp* app, gboolean offline)
+{
+	app->setting.offline_mode = offline;
+	ugtk_app_set_menu_setting (app, &app->setting);
+	ugtk_tray_icon_sync_menu (&app->trayicon, app);
+}
+
+static void set_action_state (UgtkApp* app, const char* name, gboolean active)
+{
+	GAction*  action;
+
+	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), name);
+	if (action)
+		g_simple_action_set_state (G_SIMPLE_ACTION (action), g_variant_new_boolean (active));
+}
+
+// update check marks of menu items that can be changed by other ways
 void  ugtk_app_set_menu_setting (UgtkApp* app, UgtkSetting* setting)
 {
-#if 0
-	// ----------------------------------------------------
-	// UgtkEditMenu
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.edit.clipboard_monitor,
-			setting->clipboard.monitor);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.edit.clipboard_quiet,
-			setting->clipboard.quiet);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.edit.commandline_quiet,
-			setting->commandline.quiet);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.edit.skip_existing,
-			setting->ui.skip_existing);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.edit.apply_recent,
-			setting->ui.apply_recent);
-
-	switch (app->setting.completion.action) {
-	default:
-	case 0:
-		gtk_check_menu_item_set_active (
-				(GtkCheckMenuItem*)app->menubar.edit.completion.disable, TRUE);
-		break;
-
-	case 1:
-		gtk_check_menu_item_set_active (
-				(GtkCheckMenuItem*)app->menubar.edit.completion.hibernate, TRUE);
-		break;
-
-	case 2:
-		gtk_check_menu_item_set_active (
-				(GtkCheckMenuItem*)app->menubar.edit.completion.suspend, TRUE);
-		break;
-
-	case 3:
-		gtk_check_menu_item_set_active (
-				(GtkCheckMenuItem*)app->menubar.edit.completion.shutdown, TRUE);
-		break;
-
-	case 4:
-		gtk_check_menu_item_set_active (
-				(GtkCheckMenuItem*)app->menubar.edit.completion.reboot, TRUE);
-		break;
-
-	case 5:
-		gtk_check_menu_item_set_active (
-				(GtkCheckMenuItem*)app->menubar.edit.completion.custom, TRUE);
-		break;
-	}
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.edit.completion.remember,
-			setting->completion.remember);
-	// ----------------------------------------------------
-	// UgtkViewMenu
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.toolbar,
-			setting->window.toolbar);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.statusbar,
-			setting->window.statusbar);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.category,
-			setting->window.category);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.summary,
-			setting->window.summary);
-	// summary items
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.summary_items.name,
-			setting->summary.name);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.summary_items.folder,
-			setting->summary.folder);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.summary_items.category,
-			setting->summary.category);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.summary_items.uri,
-			setting->summary.uri);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.summary_items.message,
-			setting->summary.message);
-	// download column
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.complete,
-			setting->download_column.complete);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.total,
-			setting->download_column.total);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.percent,
-			setting->download_column.percent);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.elapsed,
-			setting->download_column.elapsed);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.left,
-			setting->download_column.left);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.speed,
-			setting->download_column.speed);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.upload_speed,
-			setting->download_column.upload_speed);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.uploaded,
-			setting->download_column.uploaded);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.ratio,
-			setting->download_column.ratio);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.retry,
-			setting->download_column.retry);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.category,
-			setting->download_column.category);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.uri,
-			setting->download_column.uri);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.added_on,
-			setting->download_column.added_on);
-	gtk_check_menu_item_set_active (
-			(GtkCheckMenuItem*) app->menubar.view.columns.completed_on,
-			setting->download_column.completed_on);
-#endif
+	set_action_state (app, "offline-mode", setting->offline_mode);
+	set_action_state (app, "clipboard-monitor", setting->clipboard.monitor);
+	set_action_state (app, "clipboard-quiet", setting->clipboard.quiet);
+	set_action_state (app, "commandline-quiet", setting->commandline.quiet);
+	set_action_state (app, "skip-existing", setting->ui.skip_existing);
+	set_action_state (app, "apply-recent", setting->ui.apply_recent);
 }
 
 void  ugtk_app_set_ui_setting (UgtkApp* app, UgtkSetting* setting)
@@ -870,6 +820,7 @@ static void on_paste_url_received (GObject *source_object, GAsyncResult *res, gp
     char *text;
     GError *error = NULL;
 
+    // ndialog is freed if this was cancelled, text is NULL in this case
     text = gdk_clipboard_read_text_finish (clipboard, res, &error);
     if (text) {
         GList *list;
@@ -886,7 +837,8 @@ static void on_paste_url_received (GObject *source_object, GAsyncResult *res, gp
             UgetNode *temp_cnode;
             ug_uri_init (&uuri, (const char*)list->data);
             temp_cnode = uget_app_match_category ((UgetApp*) ndialog->app, &uuri, NULL);
-            if (temp_cnode) {
+            // recent settings were applied by ugtk_node_dialog_run()
+            if (temp_cnode && !(ndialog->app->recent.saved && ndialog->app->setting.ui.apply_recent)) {
                  ugtk_node_dialog_set_category (ndialog, temp_cnode->base);
             }
             g_list_free_full (list, g_free);
@@ -942,25 +894,9 @@ void  ugtk_app_create_download (UgtkApp* app, const char* sub_title, const char*
         // GTK4 Async Clipboard Read
         GdkClipboard *clipboard = gdk_display_get_clipboard (gdk_display_get_default ());
         if (clipboard) {
-            gdk_clipboard_read_text_async (clipboard, NULL, on_paste_url_received, ndialog);
+            gdk_clipboard_read_text_async (clipboard, ndialog->download.cancellable, on_paste_url_received, ndialog);
         }
     }
-    
-#if 0
-	else if ( (list = ugtk_clipboard_get_uris (&app->clipboard)) != NULL ) {
-		// use first URI from clipboard to set URI entry
-		gtk_editable_set_text (GTK_EDITABLE (ndialog->download.uri_entry), list->data);
-		ndialog->download.changed.uri = TRUE;
-		// match category by URI from clipboard
-		ug_uri_init (&uuri, list->data);
-		temp.cnode = uget_app_match_category ((UgetApp*) app, &uuri, NULL);
-		if (temp.cnode)
-			cnode = temp.cnode;
-		//
-		g_list_free_full (list, g_free);
-		ugtk_download_form_complete_entry (&ndialog->download);
-	}
-#endif
 
 	if (cnode)
 		cnode = cnode->base;
@@ -992,18 +928,19 @@ void  ugtk_app_delete_category (UgtkApp* app)
 		else {
 			// The last category will be deleted.
 			ugtk_app_add_default_category (app);
+			ugtk_traveler_refresh (&app->traveler);
 			ugtk_traveler_select_category (&app->traveler, pos + 1, -1);
 		}
 	}
 	// remove category
 	uget_app_delete_category ((UgetApp*) app, cnode);
+	ugtk_traveler_refresh (&app->traveler);
 	// sync UgtkMenubar.download.move_to
 	ugtk_menubar_sync_category (&app->menubar, app, TRUE);
 }
 
 void  ugtk_app_delete_download (UgtkApp* app, gboolean delete_files)
 {
-	UgetNode* cursor;
 	UgetNode* node;
 	GList*    link;
 	GList*    list = NULL;
@@ -1021,33 +958,17 @@ void  ugtk_app_delete_download (UgtkApp* app, gboolean delete_files)
 	gdk_window_get_device_position (gdk_win, dev_pointer, NULL, NULL, &mask);
 #endif
 
-	cursor = app->traveler.download.cursor.node;
-	if (cursor)
-		cursor = cursor->base;
 	list = ugtk_traveler_get_selected (&app->traveler);
 	for (link = list;  link;  link = link->next) {
 		node = link->data;
 		node = node->base;
-		link->data = node;
 		if (delete_files /* || mask & GDK_SHIFT_MASK */)
 			uget_app_delete_download ((UgetApp*) app, node, delete_files);
-		else {
-			if (uget_app_recycle_download ((UgetApp*) app, node))
-				continue;
-		}
-		// if current node has been deleted
-		if (cursor == node)
-			cursor = NULL;
-		link->data = NULL;
-	}
-	if (delete_files == FALSE /* && (mask & GDK_SHIFT_MASK) == 0 */) {
-		ugtk_traveler_set_cursor (&app->traveler, cursor);
-		ugtk_traveler_set_selected (&app->traveler, list);
+		else
+			uget_app_recycle_download ((UgetApp*) app, node);
 	}
 	g_list_free (list);
-	// refresh
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.category.view);
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.state.view);
+	ugtk_traveler_refresh (&app->traveler);
 
 	app->user_action = TRUE;
 }
@@ -1102,63 +1023,57 @@ void  ugtk_app_queue_download (UgtkApp* app, gboolean keep_active)
 {
 	UgetRelation* relation;
 	UgetNode*  node;
-	UgetNode*  cursor;
 	GList*     list;
 	GList*     link;
-
-	cursor = app->traveler.download.cursor.node;
-	if (cursor)
-		cursor = cursor->base;
 
 	list = ugtk_traveler_get_selected (&app->traveler);
 	for (link = list;  link;  link = link->next) {
 		node = link->data;
 		node = node->base;
-		link->data = node;
 		relation = ug_info_realloc(node->info, UgetRelationInfo);
 		if (keep_active && relation->group & UGET_GROUP_ACTIVE)
 			continue;
 		uget_app_queue_download ((UgetApp*) app, node);
-	}
-	if (app->traveler.state.cursor.pos == 0) {
-		ugtk_traveler_set_cursor (&app->traveler, cursor);
-		ugtk_traveler_set_selected (&app->traveler, list);
+		uget_node_updated (node);
 	}
 	g_list_free (list);
-	// refresh other data & status
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.download.view);
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.category.view);
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.state.view);
+	ugtk_traveler_refresh (&app->traveler);
 //	ugtk_summary_show (&app->summary, app->traveler.download.cursor.node);
+}
+
+// start selected downloads immediately, ignore limit of active downloads
+void  ugtk_app_force_download (UgtkApp* app)
+{
+	UgetNode*  node;
+	GList*     list;
+	GList*     link;
+
+	list = ugtk_traveler_get_selected (&app->traveler);
+	for (link = list;  link;  link = link->next) {
+		node = link->data;
+		node = node->base;
+		uget_app_activate_download ((UgetApp*) app, node);
+		uget_node_updated (node);
+	}
+	g_list_free (list);
+	ugtk_traveler_refresh (&app->traveler);
 }
 
 void  ugtk_app_pause_download (UgtkApp* app)
 {
 	UgetNode*  node;
-	UgetNode*  cursor;
 	GList*     list;
 	GList*     link;
-
-	cursor = app->traveler.download.cursor.node;
-	if (cursor)
-		cursor = cursor->base;
 
 	list = ugtk_traveler_get_selected (&app->traveler);
 	for (link = list;  link;  link = link->next) {
 		node = link->data;
 		node = node->base;
-		link->data = node;
 		uget_app_pause_download ((UgetApp*) app, node);
-	}
-	if (app->traveler.state.cursor.pos == 0) {
-		ugtk_traveler_set_cursor (&app->traveler, cursor);
-		ugtk_traveler_set_selected (&app->traveler, list);
+		uget_node_updated (node);
 	}
 	g_list_free (list);
-	// refresh other data & status
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.download.view);
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.category.view);
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.state.view);
+	ugtk_traveler_refresh (&app->traveler);
 //	ugtk_summary_show (&app->summary, app->traveler.download.cursor.node);
 
 	app->user_action = TRUE;
@@ -1168,34 +1083,22 @@ void  ugtk_app_switch_download_state (UgtkApp* app)
 {
 	UgetRelation* relation;
 	UgetNode*  node;
-	UgetNode*  cursor;
 	GList*     list;
 	GList*     link;
-
-	cursor = app->traveler.download.cursor.node;
-	if (cursor)
-		cursor = cursor->base;
 
 	list = ugtk_traveler_get_selected (&app->traveler);
 	for (link = list;  link;  link = link->next) {
 		node = link->data;
 		node = node->base;
-		link->data = node;
 		relation = ug_info_realloc(node->info, UgetRelationInfo);
 		if (relation->group & UGET_GROUP_PAUSED)
 			uget_app_queue_download ((UgetApp*) app, node);
 		else if (relation->group & UGET_GROUP_ACTIVE)
 			uget_app_pause_download ((UgetApp*) app, node);
-	}
-	if (app->traveler.state.cursor.pos == 0) {
-		ugtk_traveler_set_cursor (&app->traveler, cursor);
-		ugtk_traveler_set_selected (&app->traveler, list);
+		uget_node_updated (node);
 	}
 	g_list_free (list);
-	// refresh other data & status
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.download.view);
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.category.view);
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.state.view);
+	ugtk_traveler_refresh (&app->traveler);
 //	ugtk_summary_show (&app->summary, app->traveler.download.cursor.node);
 
 	app->user_action = TRUE;
@@ -1262,16 +1165,11 @@ void  ugtk_app_move_download_to (UgtkApp* app, UgetNode* cnode)
 	for (link = list;  link;  link = link->next) {
 		node = link->data;
 		node = node->base;
-		if (node->parent == cnode)
-			continue;
-		uget_node_remove (node->parent, node);
-		uget_node_clear_fake (node);
-		uget_node_append (cnode, node);
+		// this keeps the order of active, queuing, finished and recycled
+		uget_app_move_download_to ((UgetApp*) app, node, cnode);
 	}
 	g_list_free (list);
-	// refresh
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.category.view);
-	gtk_widget_queue_draw ((GtkWidget*) app->traveler.state.view);
+	ugtk_traveler_refresh (&app->traveler);
 }
 
 // ------------------------------------
@@ -1706,15 +1604,24 @@ void  ugtk_app_sequence_batch (UgtkApp* app)
 	ugtk_batch_dialog_run (bdialog);
 }
 
-void  ugtk_app_clipboard_batch (UgtkApp* app)
+static void on_clipboard_batch_received (GObject* source, GAsyncResult* result,
+                                         gpointer user_data)
 {
+	UgtkApp*   app = (UgtkApp*) user_data;
 	UgtkBatchDialog*  bdialog;
 	UgtkSelectorPage* page;
 	UgetNode*  cnode;
-	GList*     list;
+	GList*     list = NULL;
 	gchar*     title;
+	gchar*     text;
 
-	list = ugtk_clipboard_get_uris (&app->clipboard);
+	text = gdk_clipboard_read_text_finish (GDK_CLIPBOARD (source), result, NULL);
+	if (text) {
+		// get URIs that scheme is not "file" from text
+		list = ugtk_text_get_uris (text);
+		list = ugtk_uri_list_remove_scheme (list, "file");
+		g_free (text);
+	}
 	if (list == NULL) {
 		ugtk_app_show_message (app, TRUE,
 				_("No URLs found in clipboard."));
@@ -1754,6 +1661,12 @@ void  ugtk_app_clipboard_batch (UgtkApp* app)
 	ugtk_batch_dialog_run (bdialog);
 }
 
+void  ugtk_app_clipboard_batch (UgtkApp* app)
+{
+	gdk_clipboard_read_text_async (app->clipboard.self, NULL,
+			on_clipboard_batch_received, app);
+}
+
 int   ugtk_app_filter_existing (UgtkApp* app, GList* uris)
 {
 	int  counts;
@@ -1769,21 +1682,6 @@ int   ugtk_app_filter_existing (UgtkApp* app, GList* uris)
 		}
 	}
 	return counts;
-}
-
-// ------------------------------------
-// Refresh GListModel for UgtkNodeTree and UgtkNodeList
-
-void  ugtk_app_download_changed (UgtkApp* app, UgetNode* dnode)
-{
-	ugtk_node_tree_refresh (app->traveler.download.model);
-}
-
-void  ugtk_app_category_changed (UgtkApp* app, UgetNode* cnode)
-{
-	ugtk_node_tree_refresh (app->traveler.category.model);
-	// refresh status list
-	ugtk_node_list_refresh (app->traveler.state.model);
 }
 
 void  ugtk_app_add_default_category (UgtkApp* app)
@@ -1868,45 +1766,46 @@ void  ugtk_clipboard_set_text (struct UgtkClipboard* clipboard, gchar* text)
 		gdk_clipboard_set_text (clipboard->self, text);
 }
 
-GList* ugtk_clipboard_get_uris (struct UgtkClipboard* clipboard)
+// Page of a video. Its media must be found by the resolver.
+static gboolean  uri_is_video_page (const char* uri)
 {
-#if 0
-	// GTK4: gtk_clipboard_wait_is_text_available and gtk_clipboard_wait_for_text removed
-	// Needs rewrite using GdkClipboard async API: gdk_clipboard_read_text_async
-	GList*		list;
-	gchar*		text;
+	UgUri        uuri;
+	const char*  host;
+	const char*  path;
+	int          length;
 
-	if (gtk_clipboard_wait_is_text_available (clipboard->self) == FALSE)
-		return NULL;
-	text = gtk_clipboard_wait_for_text (clipboard->self);
-	if (text == NULL)
-		return NULL;
-	// get URIs that scheme is not "file" from text
-	list = ugtk_text_get_uris (text);
-	list = ugtk_uri_list_remove_scheme (list, "file");
-	g_free (text);
-	return list;
-#else
-	// Temporary stub: clipboard monitoring disabled
-	(void)clipboard;
-	return NULL;
-#endif
+	if (uget_resolver_should_handle (uri) == 0)
+		return FALSE;
+	ug_uri_init (&uuri, uri);
+	length = ug_uri_host (&uuri, &host);
+	if (uuri.path < 0)
+		return FALSE;
+	path = uri + uuri.path;
+	if (path[0] == '/')
+		path++;
+
+	if (length == 8 && g_ascii_strncasecmp (host, "youtu.be", 8) == 0)
+		return path[0] != 0;
+	if ((length == 11 || (length > 11 && host[length - 12] == '.')) &&
+	    g_ascii_strncasecmp (host + length - 11, "youtube.com", 11) == 0)
+	{
+		return g_str_has_prefix (path, "watch?") ||
+		       g_str_has_prefix (path, "shorts/") ||
+		       g_str_has_prefix (path, "live/");
+	}
+	return FALSE;
 }
 
-GList* ugtk_clipboard_get_matched (struct UgtkClipboard* clipboard, const gchar* text)
+GList* ugtk_clipboard_get_matched (struct UgtkClipboard* clipboard,
+                                   const gchar* text, gboolean* is_page)
 {
 	GList*		link;
 	GList*		list;
 	gchar*		temp;
 
-	if (text == NULL) {
-		g_free (clipboard->text);
-		clipboard->text = NULL;
-		return NULL;
-	}
-	// compare
-	temp = (clipboard->text) ? clipboard->text : "";
-	if (g_ascii_strcasecmp (text, temp) == 0)
+	*is_page = FALSE;
+	// Keep the last text if there is none, the same text may be offered again.
+	if (text == NULL || g_strcmp0 (text, clipboard->text) == 0)
 		return NULL;
 	// replace text
 	g_free (clipboard->text);
@@ -1914,6 +1813,13 @@ GList* ugtk_clipboard_get_matched (struct UgtkClipboard* clipboard, const gchar*
 	// get and filter list
 	list = ugtk_text_get_uris (text);
 	list = ugtk_uri_list_remove_scheme (list, "file");
+	// a single page can be opened in the download dialog
+	if (list && list->next == NULL && clipboard->website &&
+	    uri_is_video_page (list->data) && uget_resolver_available ())
+	{
+		*is_page = TRUE;
+		return list;
+	}
 	// filter by filename extension
 	for (link = list;  link;  link = link->next) {
 		temp = ug_filename_from_uri (link->data);
@@ -1924,15 +1830,8 @@ GList* ugtk_clipboard_get_matched (struct UgtkClipboard* clipboard, const gchar*
 			text = NULL;
 		// free URIs if not matched
 		if (text == NULL || g_regex_match (clipboard->regex, text+1, 0, NULL) == FALSE) {
-			// Keep URIs that look extractor-resolvable (page URLs without
-			// a known file extension) so the user can fetch them via the
-			// resolver. clipboard->website is the user-visible toggle.
-			if (clipboard->website == FALSE ||
-			    uget_resolver_should_handle (link->data) == 0)
-			{
-				g_free (link->data);
-				link->data = NULL;
-			}
+			g_free (link->data);
+			link->data = NULL;
 		}
 		ug_free (temp);
 	}

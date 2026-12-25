@@ -37,7 +37,7 @@
 #ifndef UGTK_UTIL_H
 #define UGTK_UTIL_H
 
-#include <glib.h>
+#include <gtk/gtk.h>
 //#include <glib/gstdio.h>
 
 #ifdef __cplusplus
@@ -64,6 +64,8 @@ const char* ugtk_io_channel_decide_encoding (GIOChannel* channel);
 //
 gboolean  ugtk_launch_uri (const gchar* uri);
 gboolean  ugtk_launch_default_app (const gchar* folder, const gchar* file);
+// close dialog when user press Escape
+void  ugtk_window_close_on_escape (GtkWindow* window);
 
 #ifdef __cplusplus
 }

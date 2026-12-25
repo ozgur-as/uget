@@ -58,6 +58,7 @@ static void on_spin_changed (GtkEditable *editable, UgtkDownloadForm* dform);
 static void on_entry_changed (GtkEditable *editable, UgtkDownloadForm* dform);
 static void on_uri_entry_changed (GtkEditable *editable, UgtkDownloadForm* dform);
 static void on_http_entry_changed (GtkEditable *editable, UgtkDownloadForm* dform);
+static void on_insecure_toggled (GtkCheckButton* button, UgtkDownloadForm* dform);
 static void on_select_folder (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform);
 static void on_select_cookie (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform);
 static void on_select_post   (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform);
@@ -78,11 +79,23 @@ void  ugtk_download_form_init (UgtkDownloadForm* dform, UgtkProxyForm* proxy, Gt
 	dform->changed.retry    = FALSE;
 	dform->changed.delay    = FALSE;
 	dform->changed.timestamp= FALSE;
+	dform->changed.insecure = FALSE;
 	dform->parent = parent;
 	dform->app = app;
+	dform->cancellable = g_cancellable_new ();
+	dform->picker = NULL;
 
 	ugtk_download_form_init_page1 (dform, proxy);
 	ugtk_download_form_init_page2 (dform);
+}
+
+void  ugtk_download_form_final (UgtkDownloadForm* dform)
+{
+	g_cancellable_cancel (dform->cancellable);
+	g_clear_object (&dform->cancellable);
+	// this calls on_format_picked() with NULL
+	if (dform->picker)
+		gtk_window_close (dform->picker);
 }
 
 static void ugtk_download_form_init_page1 (UgtkDownloadForm* dform, UgtkProxyForm* proxy)
@@ -176,7 +189,7 @@ static void ugtk_download_form_init_page1 (UgtkDownloadForm* dform, UgtkProxyFor
 	dform->folder_entry = widget;
 	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
 	gtk_entry_set_icon_from_icon_name (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, "folder");
+			GTK_ENTRY_ICON_SECONDARY, "folder-symbolic");
 	gtk_entry_set_icon_tooltip_text (GTK_ENTRY (widget),
 			GTK_ENTRY_ICON_SECONDARY, _("Select Folder"));
 	set_margin_all (widget, 1);
@@ -317,7 +330,7 @@ static void ugtk_download_form_init_page2 (UgtkDownloadForm* dform)
 	widget = gtk_entry_new ();
 	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
 	gtk_entry_set_icon_from_icon_name (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, "text-x-generic");
+			GTK_ENTRY_ICON_SECONDARY, "text-x-generic-symbolic");
 	gtk_entry_set_icon_tooltip_text (GTK_ENTRY (widget),
 			GTK_ENTRY_ICON_SECONDARY, _("Select Cookie File"));
 	set_margin_all (widget, 1);
@@ -340,7 +353,7 @@ static void ugtk_download_form_init_page2 (UgtkDownloadForm* dform)
 	widget = gtk_entry_new ();
 	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
 	gtk_entry_set_icon_from_icon_name (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, "text-x-generic");
+			GTK_ENTRY_ICON_SECONDARY, "text-x-generic-symbolic");
 	gtk_entry_set_icon_tooltip_text (GTK_ENTRY (widget),
 			GTK_ENTRY_ICON_SECONDARY, _("Select Post File"));
 	set_margin_all (widget, 1);
@@ -459,6 +472,28 @@ static void ugtk_download_form_init_page2 (UgtkDownloadForm* dform)
 	g_object_set (widget, "margin-top", 3, "margin-bottom", 1, NULL);
 	gtk_grid_attach (grid, widget, 0, 7, 3, 1);
 	dform->timestamp = (GtkCheckButton*) widget;
+
+	// Skip certificate check
+	widget = gtk_check_button_new_with_label (_("Do not check the server certificate"));
+	g_object_set (widget, "margin-top", 3, "margin-bottom", 1, NULL);
+	gtk_grid_attach (grid, widget, 0, 8, 4, 1);
+	g_signal_connect (widget, "toggled",
+			G_CALLBACK (on_insecure_toggled), dform);
+	dform->insecure = (GtkCheckButton*) widget;
+	// warning
+	widget = gtk_label_new (_("Warning: other people may be able to read or change "
+			"the downloaded file and see your password. "
+			"Use this only for servers you trust."));
+	gtk_label_set_wrap (GTK_LABEL (widget), TRUE);
+	gtk_label_set_max_width_chars (GTK_LABEL (widget), 40);
+	gtk_label_set_xalign (GTK_LABEL (widget), 0.0);
+	dform->insecure_warning = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+	gtk_box_append (GTK_BOX (dform->insecure_warning),
+			gtk_image_new_from_icon_name ("dialog-warning-symbolic"));
+	gtk_box_append (GTK_BOX (dform->insecure_warning), widget);
+	set_margin_all (dform->insecure_warning, 4);
+	gtk_widget_set_visible (dform->insecure_warning, FALSE);
+	gtk_grid_attach (grid, dform->insecure_warning, 0, 9, 4, 1);
 }
 
 void  ugtk_download_form_get (UgtkDownloadForm* dform, UgInfo* node_info)
@@ -509,6 +544,8 @@ void  ugtk_download_form_get (UgtkDownloadForm* dform, UgInfo* node_info)
 	temp.common->max_connections = number;
 	// timestamp
 	temp.common->timestamp = gtk_check_button_get_active (GTK_CHECK_BUTTON (dform->timestamp));
+	// certificate
+	temp.common->insecure = gtk_check_button_get_active (dform->insecure);
 
 	// format id (stashed by the format picker for split streams)
 	{
@@ -605,11 +642,14 @@ void  ugtk_download_form_set (UgtkDownloadForm* dform, UgInfo* node_info, gboole
 	http   = ug_info_get(node_info, UgetHttpInfo);
 
 	// Restore format id stash (so edit dialogs don't lose the yt-dlp routing).
-	g_object_set_data_full (G_OBJECT (dform->uri_entry),
-			"uget-format-id",
-			(common->format_id && common->format_id[0])
-				? g_strdup (common->format_id) : NULL,
-			g_free);
+	// Keep the picked format if this only applies settings of category.
+	if (keep_changed == FALSE) {
+		g_object_set_data_full (G_OBJECT (dform->uri_entry),
+				"uget-format-id",
+				(common->format_id && common->format_id[0])
+					? g_strdup (common->format_id) : NULL,
+				g_free);
+	}
 
 	// disable changed flags
 	dform->changed.enable = FALSE;
@@ -628,6 +668,7 @@ void  ugtk_download_form_set (UgtkDownloadForm* dform, UgInfo* node_info, gboole
 		dform->changed.max_upload_speed   = common->keeping.max_upload_speed;
 		dform->changed.max_download_speed = common->keeping.max_download_speed;
 		dform->changed.timestamp = common->keeping.timestamp;
+		dform->changed.insecure = common->keeping.insecure;
 	}
 	// set data
 	if (keep_changed==FALSE || dform->changed.uri==FALSE) {
@@ -691,6 +732,8 @@ void  ugtk_download_form_set (UgtkDownloadForm* dform, UgInfo* node_info, gboole
 	}
 	if (keep_changed==FALSE || dform->changed.timestamp==FALSE)
 		gtk_check_button_set_active (GTK_CHECK_BUTTON (dform->timestamp), common->timestamp);
+	if (keep_changed==FALSE || dform->changed.insecure==FALSE)
+		gtk_check_button_set_active (dform->insecure, common->insecure);
 
 	// ------------------------------------------
 	// UgetHttp
@@ -921,7 +964,7 @@ static void dform_restore_resolve_icon (UgtkDownloadForm* dform)
 	// so the user can see that auto-pick applied a format selector.
 	fid = g_object_get_data (G_OBJECT (dform->uri_entry), "uget-format-id");
 	if (fid && fid[0]) {
-		icon = "emblem-ok-symbolic";
+		icon = "object-select-symbolic";
 		tip  = _("Media format selected. Click to choose a different one.");
 	}
 	else {
@@ -1124,6 +1167,7 @@ static void on_format_picked (UgetFormat* picked, void* user_data)
 	UgtkDownloadForm* dform = user_data;
 	UgetResolverResult* result;
 
+	dform->picker = NULL;
 	result = g_object_get_data (G_OBJECT (dform->uri_entry), "uget-resolver-result");
 
 	dform_apply_format (dform, picked, result ? result->title : NULL);
@@ -1177,7 +1221,7 @@ static void on_resolve_finished (UgetResolverResult* result, void* user_data)
 
 	// Stash result on the entry so the picker callback can free it.
 	g_object_set_data (G_OBJECT (dform->uri_entry), "uget-resolver-result", result);
-	ugtk_format_picker_show (parent, result, on_format_picked, dform);
+	dform->picker = ugtk_format_picker_show (parent, result, on_format_picked, dform);
 }
 
 // Internal: actually kicks off the resolver. auto_mode is TRUE when called
@@ -1212,7 +1256,9 @@ static void dform_kick_resolver (UgtkDownloadForm* dform, gboolean auto_mode)
 	gtk_entry_set_icon_from_icon_name (GTK_ENTRY (dform->uri_entry),
 			GTK_ENTRY_ICON_SECONDARY, "content-loading-symbolic");
 
-	uget_resolver_resolve_async (url, on_resolve_finished, dform);
+	uget_resolver_resolve_async (url,
+			gtk_check_button_get_active (dform->insecure),
+			dform->cancellable, on_resolve_finished, dform);
 }
 
 void ugtk_download_form_trigger_resolve (UgtkDownloadForm* dform)
@@ -1225,6 +1271,14 @@ static void on_uri_resolve_pressed (GtkEntry* entry, GtkEntryIconPosition icon_p
 	if (icon_pos != GTK_ENTRY_ICON_SECONDARY)
 		return;
 	dform_kick_resolver (dform, FALSE);
+}
+
+static void on_insecure_toggled (GtkCheckButton* button, UgtkDownloadForm* dform)
+{
+	gtk_widget_set_visible (dform->insecure_warning,
+			gtk_check_button_get_active (button));
+	if (dform->changed.enable)
+		dform->changed.insecure = TRUE;
 }
 
 static void on_http_entry_changed (GtkEditable* editable, UgtkDownloadForm* dform)
@@ -1241,10 +1295,23 @@ static void on_http_entry_changed (GtkEditable* editable, UgtkDownloadForm* dfor
 	}
 }
 
+// dform is freed if the file dialog was cancelled by ugtk_download_form_final()
+static gboolean file_dialog_is_cancelled (GError* error)
+{
+	return g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_CANCELLED) ||
+	       g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+}
+
 static void on_select_folder_done (GObject* source, GAsyncResult* result, gpointer user_data)
 {
 	UgtkDownloadForm* dform = (UgtkDownloadForm*) user_data;
-	GFile* gfile = gtk_file_dialog_select_folder_finish (GTK_FILE_DIALOG (source), result, NULL);
+	GError* error = NULL;
+	GFile* gfile = gtk_file_dialog_select_folder_finish (GTK_FILE_DIALOG (source), result, &error);
+	gboolean cancelled = file_dialog_is_cancelled (error);
+
+	g_clear_error (&error);
+	if (cancelled)
+		return;
 
 	if (gfile) {
 		gchar* path = g_file_get_path (gfile);
@@ -1277,7 +1344,7 @@ static void on_select_folder (GtkEntry* entry, GtkEntryIconPosition icon_pos, Gd
 		g_object_unref (gfile);
 	}
 
-	gtk_file_dialog_select_folder (dialog, dform->parent, NULL,
+	gtk_file_dialog_select_folder (dialog, dform->parent, dform->cancellable,
 			on_select_folder_done, dform);
 	g_object_unref (dialog);
 }
@@ -1285,7 +1352,13 @@ static void on_select_folder (GtkEntry* entry, GtkEntryIconPosition icon_pos, Gd
 static void on_select_cookie_done (GObject* source, GAsyncResult* result, gpointer user_data)
 {
 	UgtkDownloadForm* dform = (UgtkDownloadForm*) user_data;
-	GFile* gfile = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, NULL);
+	GError* error = NULL;
+	GFile* gfile = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, &error);
+	gboolean cancelled = file_dialog_is_cancelled (error);
+
+	g_clear_error (&error);
+	if (cancelled)
+		return;
 
 	if (gfile) {
 		gchar* path = g_file_get_path (gfile);
@@ -1318,7 +1391,7 @@ static void on_select_cookie (GtkEntry* entry, GtkEntryIconPosition icon_pos, Gd
 		g_object_unref (gfile);
 	}
 
-	gtk_file_dialog_open (dialog, dform->parent, NULL,
+	gtk_file_dialog_open (dialog, dform->parent, dform->cancellable,
 			on_select_cookie_done, dform);
 	g_object_unref (dialog);
 }
@@ -1326,7 +1399,13 @@ static void on_select_cookie (GtkEntry* entry, GtkEntryIconPosition icon_pos, Gd
 static void on_select_post_done (GObject* source, GAsyncResult* result, gpointer user_data)
 {
 	UgtkDownloadForm* dform = (UgtkDownloadForm*) user_data;
-	GFile* gfile = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, NULL);
+	GError* error = NULL;
+	GFile* gfile = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, &error);
+	gboolean cancelled = file_dialog_is_cancelled (error);
+
+	g_clear_error (&error);
+	if (cancelled)
+		return;
 
 	if (gfile) {
 		gchar* path = g_file_get_path (gfile);
@@ -1359,7 +1438,7 @@ static void on_select_post (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkE
 		g_object_unref (gfile);
 	}
 
-	gtk_file_dialog_open (dialog, dform->parent, NULL,
+	gtk_file_dialog_open (dialog, dform->parent, dform->cancellable,
 			on_select_post_done, dform);
 	g_object_unref (dialog);
 }

@@ -37,6 +37,7 @@
 #include <UgtkNodeView.h>
 #include <UgtkNodeObject.h>
 #include <UgtkNodeDialog.h>
+#include <UgtkUtil.h>
 
 #include <glib/gi18n.h>
 
@@ -109,6 +110,9 @@ void  ugtk_node_dialog_init (UgtkNodeDialog* ndialog,
 	gtk_widget_set_sensitive ((GtkWidget*) ndialog->download.cookie_entry, sensitive);
 	gtk_widget_set_sensitive ((GtkWidget*) ndialog->download.post_label, sensitive);
 	gtk_widget_set_sensitive ((GtkWidget*) ndialog->download.post_entry, sensitive);
+	// aria2 has no such option for a single download
+	gtk_widget_set_sensitive ((GtkWidget*) ndialog->download.insecure,
+			app->setting.plugin_order != UGTK_PLUGIN_ORDER_ARIA2);
 }
 
 UgtkNodeDialog*  ugtk_node_dialog_new (const char* title,
@@ -125,6 +129,7 @@ UgtkNodeDialog*  ugtk_node_dialog_new (const char* title,
 	ndialog->ok_button = gtk_button_new_with_mnemonic (_("_OK"));
 	gtk_widget_add_css_class (ndialog->ok_button, "suggested-action");
 	gtk_box_append (ndialog->button_box, ndialog->ok_button);
+	gtk_window_set_default_widget (ndialog->self, ndialog->ok_button);
 
 	return ndialog;
 }
@@ -132,6 +137,7 @@ UgtkNodeDialog*  ugtk_node_dialog_new (const char* title,
 void  ugtk_node_dialog_free (UgtkNodeDialog* ndialog)
 {
 	ugtk_node_dialog_set_category (ndialog, NULL);
+	ugtk_download_form_final (&ndialog->download);
 	gtk_window_destroy (GTK_WINDOW (ndialog->self));
 	g_free (ndialog);
 }
@@ -216,8 +222,11 @@ gboolean  ugtk_node_dialog_confirm_existing (UgtkNodeDialog* ndialog, const char
 		gtk_alert_dialog_set_default_button (alert, 1);
 		gtk_alert_dialog_choose (alert, (GtkWindow*) ndialog->self, NULL,
 				on_confirm_existing_response, &choice);
+		// ndialog must not be freed by "close-request" here
+		ndialog->asking = TRUE;
 		while (choice == -1)
 			g_main_context_iteration (NULL, TRUE);
+		ndialog->asking = FALSE;
 		g_object_unref (alert);
 		if (choice != 1)
 			return FALSE;
@@ -230,6 +239,7 @@ void  ugtk_node_dialog_store_recent (UgtkNodeDialog* ndialog, UgtkApp* app)
 	GtkListView* lv;
 	GtkSelectionModel* sel;
 	GtkBitset* bitset;
+	UgetCommon* common;
 
 	app->recent.saved = TRUE;
 	lv = GTK_LIST_VIEW (ndialog->node_view);
@@ -241,12 +251,24 @@ void  ugtk_node_dialog_store_recent (UgtkNodeDialog* ndialog, UgtkApp* app)
 		gtk_bitset_unref (bitset);
 	}
 	ugtk_download_form_get(&ndialog->download, app->recent.info);
+	// don't apply these to next download
+	common = ug_info_realloc (app->recent.info, UgetCommonInfo);
+	ug_free (common->uri);
+	ug_free (common->mirrors);
+	ug_free (common->file);
+	ug_free (common->format_id);
+	common->uri = NULL;
+	common->mirrors = NULL;
+	common->file = NULL;
+	common->format_id = NULL;
+	common->insecure = FALSE;
 }
 
 void  ugtk_node_dialog_apply_recent (UgtkNodeDialog* ndialog, UgtkApp* app)
 {
 	GtkListView* lv;
 	GtkSelectionModel* sel;
+	gboolean insecure;
 
 	if (app->recent.saved && app->setting.ui.apply_recent) {
 		lv = GTK_LIST_VIEW (ndialog->node_view);
@@ -255,8 +277,12 @@ void  ugtk_node_dialog_apply_recent (UgtkNodeDialog* ndialog, UgtkApp* app)
 			gtk_single_selection_set_selected (GTK_SINGLE_SELECTION (sel),
 					app->recent.category_index);
 		ndialog->download.changed.uri = TRUE;
+		// keep certificate setting of the category
+		insecure = ndialog->download.changed.insecure;
+		ndialog->download.changed.insecure = TRUE;
 		ugtk_download_form_set(&ndialog->download,
 		                       app->recent.info, TRUE);
+		ndialog->download.changed.insecure = insecure;
 	}
 }
 
@@ -274,6 +300,12 @@ void  ugtk_node_dialog_set_category (UgtkNodeDialog* ndialog, UgetNode* cnode)
 	}
 
 	nth = uget_node_child_position (cnode->parent, cnode);
+	if (ndialog->node_tree) {
+		// list and signal handlers are ready
+		gtk_single_selection_set_selected (GTK_SINGLE_SELECTION (
+				gtk_list_view_get_model (GTK_LIST_VIEW (ndialog->node_view))), nth);
+		return;
+	}
 	ugtk_node_dialog_init_list_ui (ndialog, cnode->parent);
 
 	// Set selection
@@ -283,6 +315,9 @@ void  ugtk_node_dialog_set_category (UgtkNodeDialog* ndialog, UgetNode* cnode)
 		gtk_single_selection_set_selected (GTK_SINGLE_SELECTION (sel), nth);
 		g_signal_connect (sel, "notify::selected",
 				G_CALLBACK (on_selection_changed), ndialog);
+		// The first item is selected by default, so "notify::selected" may
+		// not be emitted for it. Apply settings of category here.
+		on_selection_changed (GTK_SINGLE_SELECTION (sel), NULL, ndialog);
 	}
 
 	// Connect to main window's category model for sync
@@ -335,6 +370,7 @@ static void ugtk_node_dialog_init_ui (UgtkNodeDialog* ndialog,
 	GtkBox*       vbox;
 
 	ndialog->self = (GtkWindow*) gtk_window_new ();
+	ugtk_window_close_on_escape (ndialog->self);
 
 	// main vertical layout
 	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
@@ -405,7 +441,7 @@ static void ugtk_node_dialog_init_list_ui (UgtkNodeDialog* ndialog,
 	else
 		width = 165;
 
-	ndialog->node_tree = ugtk_node_tree_new (root, TRUE);
+	ndialog->node_tree = ugtk_node_tree_new (root, FALSE);
 	ndialog->node_view = ugtk_node_view_new_for_category ();
 
 	sel = gtk_single_selection_new (G_LIST_MODEL (ndialog->node_tree));
@@ -501,7 +537,7 @@ static void on_ok_edit_category (GtkWidget* button, UgtkNodeDialog* ndialog)
 		ugtk_node_dialog_get(ndialog, ndialog->node_info);
 		// if ndialog->node_info->ref_count == 1, ndialog->node is freed by App
 		if (ndialog->node_info->ref_count > 1)
-			ugtk_app_category_changed(app, ndialog->node);
+			uget_node_updated (ndialog->node);
 		ug_info_unref(ndialog->node_info);
 		ugtk_download_form_get_folders (&ndialog->download,
 		                                &app->setting);
@@ -520,9 +556,9 @@ static void on_ok_edit_download (GtkWidget* button, UgtkNodeDialog* ndialog)
 		uget_uri_hash_add_download(app->uri_hash, ndialog->node_info);
 		// if ndialog->node_info->ref_count == 1, ndialog->node is freed by App
 		if (ndialog->node_info->ref_count > 1) {
-			ugtk_traveler_reserve_selection (&app->traveler);
 			uget_app_reset_download_name((UgetApp*) app, ndialog->node);
-			ugtk_traveler_restore_selection (&app->traveler);
+			uget_node_updated (ndialog->node);
+			ugtk_traveler_refresh (&app->traveler);
 		}
 		ug_info_unref(ndialog->node_info);
 		ugtk_download_form_get_folders (&ndialog->download,
@@ -540,6 +576,8 @@ static void on_cancel_node_dialog (GtkWidget* button, UgtkNodeDialog* ndialog)
 
 static gboolean on_close_node_dialog (GtkWindow* window, UgtkNodeDialog* ndialog)
 {
+	if (ndialog->asking)
+		return TRUE;
 	if (ndialog->node_info)
 		ug_info_unref(ndialog->node_info);
 	ugtk_node_dialog_free (ndialog);

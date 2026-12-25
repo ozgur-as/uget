@@ -24,6 +24,7 @@
 #define UGET_RESOLVER_H
 
 #include <stdint.h>
+#include <gio/gio.h>
 #include <UgList.h>
 
 #ifdef __cplusplus
@@ -84,7 +85,12 @@ int          uget_resolver_should_handle (const char* url);
 // Spawn the extractor on the given URL and call back with the result.
 // The callback always runs on the same GLib main context as the caller.
 // Caller retains ownership of `url` (it is copied internally).
+// If cancellable is cancelled, the extractor is stopped and the callback is
+// not called. cancellable can be NULL.
+// insecure: don't verify certificate of the server.
 void         uget_resolver_resolve_async (const char* url,
+                                          gboolean insecure,
+                                          GCancellable* cancellable,
                                           UgetResolverCallback callback,
                                           void* user_data);
 
