@@ -3,7 +3,7 @@
 project('uget', 'c',
   version: '2.3.0',
   license: 'LGPL-2.1-or-later',
-  meson_version: '>= 1.1.0',
+  meson_version: '>= 1.7.0',
   default_options: [
     'c_std=c17',
     'warning_level=1',
@@ -18,10 +18,11 @@ host_system = host_machine.system()
 # Required Dependencies
 # ============================================================================
 
-glib_dep = dependency('glib-2.0', version: '>= 2.86.0', required: true)
-gio_dep  = dependency('gio-2.0',  version: '>= 2.86.0', required: true)
-gtk_dep = dependency('gtk4', version: '>= 4.20.0', required: true)
-curl_dep = dependency('libcurl', version: '>= 8.11.0', required: true)
+# Minimum versions follow Debian 13
+glib_dep = dependency('glib-2.0', version: '>= 2.84.0', required: true)
+gio_dep  = dependency('gio-2.0',  version: '>= 2.84.0', required: true)
+gtk_dep = dependency('gtk4', version: '>= 4.18.0', required: true)
+curl_dep = dependency('libcurl', version: '>= 8.14.0', required: true)
 threads_dep = dependency('threads', required: true)
 
 # ============================================================================

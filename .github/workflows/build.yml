@@ -1,0 +1,61 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEB_PACKAGES: >-
+    build-essential pkg-config meson ninja-build gettext
+    libglib2.0-dev libgtk-4-dev libcurl4-openssl-dev libnotify-dev
+    libgstreamer1.0-dev libdbusmenu-glib-dev libssl-dev
+  RPM_PACKAGES: >-
+    gcc meson ninja-build gettext-devel glib2-devel gtk4-devel
+    libcurl-devel libnotify-devel gstreamer1-devel
+    libdbusmenu-devel openssl-devel
+
+jobs:
+  linux:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian 13
+            image: debian:13
+          - name: Ubuntu 26.04
+            image: ubuntu:26.04
+          - name: Ubuntu 26.04 (sanitizers)
+            image: ubuntu:26.04
+            options: -Db_sanitize=address,undefined
+          - name: Fedora 45
+            image: fedora:45
+    steps:
+      - name: Install dependencies (apt)
+        if: ${{ !startsWith(matrix.image, 'fedora') }}
+        run: apt-get update && apt-get install -y $DEB_PACKAGES
+        env:
+          DEBIAN_FRONTEND: noninteractive
+
+      - name: Install dependencies (dnf)
+        if: ${{ startsWith(matrix.image, 'fedora') }}
+        run: dnf install -y $RPM_PACKAGES
+
+      - uses: actions/checkout@v7
+
+      - name: Configure
+        run: meson setup build ${{ matrix.options }}
+
+      - name: Build
+        run: meson compile -C build
+
+      - name: Test
+        run: meson test -C build --print-errorlogs
+        env:
+          ASAN_OPTIONS: detect_leaks=0

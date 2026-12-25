@@ -1,25 +1,21 @@
 # Building uGet from Source
 
-> **Note:** Build instructions have only been tested on Ubuntu so far. Other distributions and platforms may need adjustments.
-
 ## Linux
 
 ### Dependencies
 
-> **Distro note:** GTK4 >= 4.20 and GLib >= 2.86 ship with GNOME 49
-> (September 2025). Older stable releases are too old to build — notably
-> Ubuntu 24.04 LTS (GTK 4.14, libcurl 8.5) and Debian 13 "Trixie"
-> (GTK 4.18). Use Fedora 43+, Ubuntu 25.10+, Arch Linux, or openSUSE
-> Tumbleweed.
+Supported distributions: Ubuntu 26.04 LTS, Debian 13 and Fedora 45. Other
+distributions work if they provide the versions below. Ubuntu 24.04 LTS
+(GTK 4.14) is too old.
 
 **Required:**
 - A C17-capable compiler (GCC 8+ or Clang 6+)
-- GLib >= 2.86.0
-- GTK4 >= 4.20.0
-- libcurl >= 8.11.0
+- GLib >= 2.84.0
+- GTK4 >= 4.18.0
+- libcurl >= 8.14.0
 - OpenSSL (crypto for the MEGA plugin; required unless disabled with `-Dopenssl=false`)
 - gettext
-- Meson >= 1.1.0
+- Meson >= 1.7.0
 - Ninja
 
 **Optional:**
@@ -35,15 +31,15 @@
 #### Debian / Ubuntu
 
 ```bash
-sudo apt install meson ninja-build gettext libglib2.0-dev libgtk-4-dev \
-  libcurl4-openssl-dev libnotify-dev libgstreamer1.0-dev \
-  libdbusmenu-glib-dev libssl-dev
+sudo apt install build-essential pkg-config meson ninja-build gettext \
+  libglib2.0-dev libgtk-4-dev libcurl4-openssl-dev libnotify-dev \
+  libgstreamer1.0-dev libdbusmenu-glib-dev libssl-dev
 ```
 
 #### Fedora
 
 ```bash
-sudo dnf install meson ninja-build gettext-devel glib2-devel gtk4-devel \
+sudo dnf install gcc meson ninja-build gettext-devel glib2-devel gtk4-devel \
   libcurl-devel libnotify-devel gstreamer1-devel \
   libdbusmenu-devel openssl-devel
 ```
