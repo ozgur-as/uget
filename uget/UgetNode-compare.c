@@ -42,6 +42,9 @@
 // ----------------------------------------------------------------------------
 // compare functions for sorting
 
+// difference of 64-bit integer or double doesn't fit in int.
+#define COMPARE(a, b)    (((a) > (b)) - ((a) < (b)))
+
 int   uget_node_compare_name (UgetNode* node1, UgetNode* node2)
 {
 	UgetCommon* common1;
@@ -88,7 +91,7 @@ int   uget_node_compare_complete (UgetNode* node1, UgetNode* node2)
 		return uget_node_compare_name (node1, node2);
 	// return diff of complete
 	else
-		return (int)(progress1->complete - progress2->complete);
+		return COMPARE (progress1->complete, progress2->complete);
 }
 
 int   uget_node_compare_size (UgetNode* node1, UgetNode* node2)
@@ -116,7 +119,7 @@ int   uget_node_compare_size (UgetNode* node1, UgetNode* node2)
 		return uget_node_compare_name (node1, node2);
 	// return diff of total
 	else
-		return (int)(progress1->total - progress2->total);
+		return COMPARE (progress1->total, progress2->total);
 }
 
 int   uget_node_compare_percent (UgetNode* node1, UgetNode* node2)
@@ -172,7 +175,7 @@ int   uget_node_compare_elapsed (UgetNode* node1, UgetNode* node2)
 		return uget_node_compare_name (node1, node2);
 	// return diff of elapsed (consume time)
 	else
-		return (int)(progress1->elapsed - progress2->elapsed);
+		return COMPARE (progress1->elapsed, progress2->elapsed);
 }
 
 int   uget_node_compare_left (UgetNode* node1, UgetNode* node2)
@@ -200,7 +203,7 @@ int   uget_node_compare_left (UgetNode* node1, UgetNode* node2)
 		return uget_node_compare_name (node1, node2);
 	// return diff of left (remain time)
 	else
-		return (int)(progress1->left - progress2->left);
+		return COMPARE (progress1->left, progress2->left);
 }
 
 int   uget_node_compare_speed (UgetNode* node1, UgetNode* node2)
@@ -228,7 +231,7 @@ int   uget_node_compare_speed (UgetNode* node1, UgetNode* node2)
 		return uget_node_compare_name (node1, node2);
 	// return diff of download_speed
 	else
-		return (int)(progress1->download_speed - progress2->download_speed);
+		return COMPARE (progress1->download_speed, progress2->download_speed);
 }
 
 int   uget_node_compare_upload_speed (UgetNode* node1, UgetNode* node2)
@@ -256,7 +259,7 @@ int   uget_node_compare_upload_speed (UgetNode* node1, UgetNode* node2)
 		return uget_node_compare_name (node1, node2);
 	// return diff of upload_speed
 	else
-		return (int)(progress1->upload_speed - progress2->upload_speed);
+		return COMPARE (progress1->upload_speed, progress2->upload_speed);
 }
 
 int   uget_node_compare_uploaded (UgetNode* node1, UgetNode* node2)
@@ -284,7 +287,7 @@ int   uget_node_compare_uploaded (UgetNode* node1, UgetNode* node2)
 		return uget_node_compare_name (node1, node2);
 	// return diff of uploaded
 	else
-		return (int)(progress1->uploaded - progress2->uploaded);
+		return COMPARE (progress1->uploaded, progress2->uploaded);
 }
 
 int   uget_node_compare_ratio (UgetNode* node1, UgetNode* node2)
@@ -312,7 +315,7 @@ int   uget_node_compare_ratio (UgetNode* node1, UgetNode* node2)
 		return uget_node_compare_name (node1, node2);
 	// return diff of ratio
 	else
-		return (int)(progress1->ratio - progress2->ratio);
+		return COMPARE (progress1->ratio, progress2->ratio);
 }
 
 int   uget_node_compare_retry (UgetNode* node1, UgetNode* node2)
@@ -395,7 +398,7 @@ int   uget_node_compare_added_time (UgetNode* node1, UgetNode* node2)
 		return uget_node_compare_name (node1, node2);
 	// return diff of added_time
 	else
-		return (int)(log1->added_time - log2->added_time);
+		return COMPARE (log1->added_time, log2->added_time);
 }
 
 int   uget_node_compare_completed_time (UgetNode* node1, UgetNode* node2)
@@ -423,6 +426,6 @@ int   uget_node_compare_completed_time (UgetNode* node1, UgetNode* node2)
 		return uget_node_compare_name (node1, node2);
 	// return diff of completed_time
 	else
-		return (int)(log1->completed_time - log2->completed_time);
+		return COMPARE (log1->completed_time, log2->completed_time);
 }
 

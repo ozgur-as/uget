@@ -276,6 +276,26 @@ int  ug_rename (const char *old_filename, const char *new_filename)
 	return retval;
 }
 
+int  ug_replace (const char *old_filename, const char *new_filename)
+{
+	wchar_t *wold_filename = ug_utf8_to_utf16 (old_filename, -1, NULL);
+	wchar_t *wnew_filename = ug_utf8_to_utf16 (new_filename, -1, NULL);
+	int retval = -1;
+
+	if (wold_filename && wnew_filename &&
+	    MoveFileExW (wold_filename, wnew_filename,
+	                 MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+	{
+		retval = 0;
+	}
+	else
+		errno = EACCES;
+
+	ug_free (wold_filename);
+	ug_free (wnew_filename);
+	return retval;
+}
+
 int  ug_remove (const char *filename)
 {
 	wchar_t *wfilename = ug_utf8_to_utf16 (filename, -1, NULL);

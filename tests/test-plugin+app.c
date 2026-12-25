@@ -34,6 +34,10 @@
  *
  */
 
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
+
 #undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
@@ -41,7 +45,9 @@
 #include <UgetApp.h>
 #include <UgetPluginCurl.h>
 #include <UgetPluginAria2.h>
+#ifdef HAVE_PLUGIN_MEGA
 #include <UgetPluginMega.h>
+#endif
 #include <UgetPluginEmpty.h>
 
 #if defined _WIN32 || defined _WIN64
@@ -157,10 +163,13 @@ void  test_download(void)
 
 //	download_by_plugin(info, UgetPluginCurlInfo);
 //	download_by_plugin(info, UgetPluginAria2Info);
+#ifdef HAVE_PLUGIN_MEGA
 	download_by_plugin(info, UgetPluginMegaInfo);
+#endif
 	ug_info_unref(info);
 }
 
+#ifdef HAVE_PLUGIN_MEGA
 // malformed and folder URLs must be rejected
 void  test_mega_invalid_url(void)
 {
@@ -188,6 +197,7 @@ void  test_mega_invalid_url(void)
 		ug_info_unref(info);
 	}
 }
+#endif // HAVE_PLUGIN_MEGA
 
 // ----------------------------------------------------------------------------
 // test_plugin
@@ -406,11 +416,15 @@ int   main (void)
 	// initialize plug-in
 	uget_plugin_global_set(UgetPluginCurlInfo, UGET_PLUGIN_GLOBAL_INIT, (void*) TRUE);
 	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_GLOBAL_INIT, (void*) TRUE);
+#ifdef HAVE_PLUGIN_MEGA
 	uget_plugin_global_set(UgetPluginMegaInfo, UGET_PLUGIN_GLOBAL_INIT, (void*) TRUE);
+#endif
 //	test_setup_plugin_aria2();
 
 	test_download();
+#ifdef HAVE_PLUGIN_MEGA
 	test_mega_invalid_url();
+#endif
 //	test_task();
 //	test_app();
 
@@ -418,7 +432,9 @@ int   main (void)
 	// finalize plug-in
 	uget_plugin_global_set(UgetPluginCurlInfo, UGET_PLUGIN_GLOBAL_INIT, (void*) FALSE);
 	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_GLOBAL_INIT, (void*) FALSE);
+#ifdef HAVE_PLUGIN_MEGA
 	uget_plugin_global_set(UgetPluginMegaInfo, UGET_PLUGIN_GLOBAL_INIT, (void*) FALSE);
+#endif
 	ug_sleep(1000);
 
 	return 0;

@@ -458,15 +458,16 @@ UgetRssFeed*  uget_rss_find_updated (UgetRss* urss, UgetRssFeed* feed_after)
 int   uget_rss_save_feeds (UgetRss* urss, const char* path)
 {
 	UgJsonFile*  jfile;
+	int          result;
 
 	jfile = ug_json_file_new (4096);
 	if (ug_json_file_begin_write (jfile, path, UG_JSON_FORMAT_ALL)) {
 //		ug_json_write_array_head (&jfile->json);
 		ug_json_write_entry (&jfile->json, urss, UgetRssEntry);
 //		ug_json_write_array_tail (&jfile->json);
-		ug_json_file_end_write (jfile);
+		result = ug_json_file_end_write (jfile);
 		ug_json_file_free (jfile);
-		return TRUE;
+		return result;
 	}
 	ug_json_file_free (jfile);
 	return FALSE;

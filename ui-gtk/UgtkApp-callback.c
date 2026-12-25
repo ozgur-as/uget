@@ -396,7 +396,7 @@ static void ugtk_toolbar_init_callback (struct UgtkToolbar* toolbar, UgtkApp* ap
 			G_CALLBACK (ugtk_app_create_metalink), app);
 	// save
 	g_signal_connect_swapped (toolbar->save, "clicked",
-			G_CALLBACK (ugtk_app_save), app);
+			G_CALLBACK (ugtk_app_save_by_user), app);
 	// change status
 	g_signal_connect (toolbar->runnable, "clicked",
 			G_CALLBACK (on_set_download_runnable), app);

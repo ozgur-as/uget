@@ -34,6 +34,7 @@
  *
  */
 
+#include <errno.h>
 #include <UgStdio.h>
 #include <UgDefine.h>
 #include <UgJsonFile.h>
@@ -53,6 +54,7 @@ UgJsonFile*  ug_json_file_new (int buffer_size)
 		jfile = ug_malloc (sizeof (UgJsonFile) + sizeof (char) * buffer_size - 1);
 
 	jfile->fd = -1;
+	jfile->failed = FALSE;
 	jfile->n_bytes = buffer_size;
 	ug_json_init (&jfile->json);
 	return jfile;
@@ -103,9 +105,10 @@ int   ug_json_file_begin_parse_fd (UgJsonFile* jfile, int fd)
 int   ug_json_file_begin_write_fd (UgJsonFile* jfile, int fd, UgJsonFormat format)
 {
 	jfile->fd = fd;
+	jfile->failed = FALSE;
 	// init UgBuffer for writer
 	ug_buffer_init_external (&jfile->buffer, jfile->bytes, jfile->n_bytes);
-	jfile->buffer.data = (void*)(uintptr_t) jfile->fd;
+	jfile->buffer.data = jfile;
 	jfile->buffer.more = buffer_to_fd;
 	// ready to write
 	ug_json_begin_write (&jfile->json, format, &jfile->buffer);
@@ -131,18 +134,23 @@ exit:
 	return error;
 }
 
-void  ug_json_file_end_write (UgJsonFile* jfile)
+int   ug_json_file_end_write (UgJsonFile* jfile)
 {
 	ug_json_end_write (&jfile->json);
 	ug_buffer_clear (&jfile->buffer, FALSE);
-	if (ug_write (jfile->fd, "\n\n", 2)) {}
+	if (ug_write (jfile->fd, "\n\n", 2) != 2)
+		jfile->failed = TRUE;
 
 	// close() doesn't call fsync()
 	// If you want to avoid delayed write, call fsync() before close()
-	ug_sync (jfile->fd);
+	// EINVAL: fd doesn't support synchronization
+	if (ug_sync (jfile->fd) == -1 && errno != EINVAL)
+		jfile->failed = TRUE;
 
-	ug_close (jfile->fd);
+	if (ug_close (jfile->fd) == -1)
+		jfile->failed = TRUE;
 	jfile->fd = -1;
+	return jfile->failed == FALSE;
 }
 
 // ----------------------------------------------------------------------------
@@ -151,10 +159,22 @@ void  ug_json_file_end_write (UgJsonFile* jfile)
 // UgBufferFunc
 static int  buffer_to_fd (UgBuffer* buffer)
 {
-	int     fd;
+	UgJsonFile*  jfile = buffer->data;
+	char*        beg;
+	int          length;
+	int          n;
 
-	fd = (uintptr_t)buffer->data;
-	if (ug_write (fd, buffer->beg, ug_buffer_length (buffer))) {}
+	beg = buffer->beg;
+	length = ug_buffer_length (buffer);
+	while (length > 0 && jfile->failed == FALSE) {
+		n = ug_write (jfile->fd, beg, length);
+		if (n > 0) {
+			beg += n;
+			length -= n;
+		}
+		else if (n == 0 || errno != EINTR)
+			jfile->failed = TRUE;
+	}
 	buffer->cur = buffer->beg;
 	return 0;
 }

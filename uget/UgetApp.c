@@ -161,6 +161,7 @@ void  uget_app_init (UgetApp* app)
 	app->n_moved = 0;
 	app->n_deleted = 0;
 	app->n_completed = 0;
+	app->n_damaged = 0;
 }
 
 void  uget_app_final (UgetApp* app)
@@ -483,45 +484,14 @@ void  uget_app_add_category (UgetApp* app, UgetNode* cnode, int save_file)
 
 int  uget_app_move_category (UgetApp* app, UgetNode* cnode, UgetNode* position)
 {
-	char* path1;
-	char* path2;
-	char* path3;
-	char* path_base;
-	int   from_nth;
-	int   to_nth;
-
-	from_nth = uget_node_child_position (&app->real, cnode);
-	if (position)
-		to_nth = uget_node_child_position (&app->real, position);
-	else
-		to_nth = app->real.n_children - 1;
-	if (from_nth == -1 || to_nth == -1)
+	if (uget_node_child_position (&app->real, cnode) == -1)
+		return FALSE;
+	if (position && uget_node_child_position (&app->real, position) == -1)
 		return FALSE;
 	uget_node_move (&app->real, position, cnode);
 
-	if (app->config_dir == NULL)
-		path_base = ug_strdup ("category");
-	else
-		path_base = ug_build_filename (app->config_dir, "category", NULL);
-
-#if defined _WIN32 || defined _WIN64
-	path1 = ug_strdup_printf ("%s%c%.4d.json", path_base, '\\', from_nth);
-	path2 = ug_strdup_printf ("%s%c%.4d.json", path_base, '\\', to_nth);
-	path3 = ug_strdup_printf ("%s%cTemp.json", path_base, '\\');
-#else
-	path1 = ug_strdup_printf ("%s%c%.4d.json", path_base, '/', from_nth);
-	path2 = ug_strdup_printf ("%s%c%.4d.json", path_base, '/', to_nth);
-	path3 = ug_strdup_printf ("%s%cTemp.json", path_base, '/');
-#endif // _WIN32 || _WIN64
-
-	ug_rename (path1, path3);
-	ug_rename (path2, path1);
-	ug_rename (path3, path2);
-	ug_free (path1);
-	ug_free (path2);
-	ug_free (path3);
-	ug_free (path_base);
-
+	// file names depend on category position
+	uget_app_save_categories (app, NULL);
 	return TRUE;
 }
 
@@ -758,6 +728,8 @@ int  uget_app_add_download (UgetApp* app, UgetNode* dnode, UgetNode* cnode, int 
 			else
 				temp.common->name = uget_name_from_uri(uuri);
 		}
+		if (cnode == NULL)
+			cnode = uget_app_match_category (app, uuri, temp.common->file);
 		// backup file
 		if (ug_uri_is_file(uuri)) {
 			fattch = uget_app_save_attachment(app, dnode->info,
@@ -769,9 +741,6 @@ int  uget_app_add_download (UgetApp* app, UgetNode* dnode, UgetNode* cnode, int 
 			}
 		}
 		ug_free(uuri);
-		//
-		if (cnode == NULL)
-			cnode = uget_app_match_category (app, uuri, temp.common->file);
 	}
 
 	if (cnode == NULL)
@@ -945,6 +914,7 @@ int  uget_app_recycle_download (UgetApp* app, UgetNode* dnode)
 
 	relation = ug_info_realloc(dnode->info, UgetRelationInfo);
 	if (relation->group & UGET_GROUP_RECYCLED) {
+		uget_uri_hash_remove_download (app->uri_hash, dnode->info);
 		uget_node_free (dnode);
 		return FALSE;
 	}
@@ -960,6 +930,35 @@ int  uget_app_recycle_download (UgetApp* app, UgetNode* dnode)
 		uget_node_insert (cnode, sibling, dnode);
 		return TRUE;
 	}
+}
+
+// MEGA links are encrypted, other plug-ins would save a web page instead.
+static int  is_mega_link (const char* uri)
+{
+	UgUri        uuri;
+	const char*  host;
+	const char*  path;
+	int          length;
+
+	ug_uri_init (&uuri, uri);
+	length = ug_uri_part_host (&uuri, &host);
+	if (length > 4 && strncasecmp (host, "www.", 4) == 0) {
+		host += 4;
+		length -= 4;
+	}
+	if ((length != 7  || strncasecmp (host, "mega.nz", 7) != 0) &&
+	    (length != 10 || strncasecmp (host, "mega.co.nz", 10) != 0))
+	{
+		return FALSE;
+	}
+
+	path = host + length;
+	if (path[0] == '/')
+		path++;
+	return strncmp (path, "file/", 5) == 0 ||
+	       strncmp (path, "folder/", 7) == 0 ||
+	       strncmp (path, "#!", 2) == 0 ||
+	       strncmp (path, "#F!", 3) == 0;
 }
 
 int   uget_app_activate_download (UgetApp* app, UgetNode* dnode)
@@ -999,7 +998,9 @@ int   uget_app_activate_download (UgetApp* app, UgetNode* dnode)
 		relation->group |= UGET_GROUP_ERROR;
 		ug_list_prepend (&log->messages,
 				(UgLink*) uget_event_new_error (
-						UGET_EVENT_ERROR_UNSUPPORTED_SCHEME, NULL));
+						UGET_EVENT_ERROR_UNSUPPORTED_SCHEME,
+						is_mega_link (common->uri) ?
+						_("MEGA links are not supported.") : NULL));
 		uget_node_updated (dnode);
 		return FALSE;
 	}
@@ -1082,7 +1083,7 @@ int   uget_app_pause_download (UgetApp* app, UgetNode* dnode)
 //		uget_task_remove (&app->task, dnode);
 		if (relation && relation->task)
 			uget_plugin_stop (relation->task->plugin);
-		relation->group &= ~UGET_GROUP_ACTIVE;
+		// uget_task_dispatch() will clear UGET_GROUP_ACTIVE
 	}
 	else if (relation->group & UGET_GROUP_UNRUNNABLE)
 		return FALSE;
@@ -1411,6 +1412,8 @@ UgetPluginInfo*  uget_app_match_plugin (UgetApp* app,
 
 	if (uri == NULL)
 		return NULL;
+	if (is_mega_link (uri) && uget_app_find_plugin (app, "mega", NULL) == FALSE)
+		return NULL;
 
 	ug_uri_init (&uuri, uri);
 	if (app->plugin_default && app->plugin_default != exclude) {
@@ -1459,16 +1462,24 @@ static void remove_file_node(UgetNode* cnode)
 
 int   uget_app_save_category (UgetApp* app, UgetNode* cnode, const char* filename, void* jsonfile)
 {
-	int  fd;
+	char* path_temp;
+	int   fd;
+	int   result = FALSE;
 
-//	fd = open (filename, O_CREAT | O_WRONLY | O_TRUNC,
+	// write to temporary file first, keep the old file if it fails.
+	path_temp = ug_strdup_printf ("%s.temp", filename);
+//	fd = open (path_temp, O_CREAT | O_WRONLY | O_TRUNC,
 //			S_IREAD | S_IWRITE | S_IRGRP | S_IROTH);
-	fd = ug_open (filename, UG_O_CREAT | UG_O_WRONLY | UG_O_TRUNC | UG_O_TEXT,
+	fd = ug_open (path_temp, UG_O_CREAT | UG_O_WRONLY | UG_O_TRUNC | UG_O_TEXT,
 			UG_S_IREAD | UG_S_IWRITE | UG_S_IRGRP | UG_S_IROTH);
-	if (fd == -1)
-		return FALSE;
-
-	return uget_app_save_category_fd (app, cnode, fd, jsonfile);
+	if (fd != -1) {
+		if (uget_app_save_category_fd (app, cnode, fd, jsonfile))
+			result = (ug_replace (path_temp, filename) == 0);
+		if (result == FALSE)
+			ug_unlink (path_temp);
+	}
+	ug_free (path_temp);
+	return result;
 }
 
 UgetNode* uget_app_load_category (UgetApp* app, const char* filename, void* jsonfile)
@@ -1486,6 +1497,7 @@ UgetNode* uget_app_load_category (UgetApp* app, const char* filename, void* json
 int   uget_app_save_category_fd (UgetApp* app, UgetNode* cnode, int fd, void* jsonfile)
 {
 	UgJsonFile*  jfile;
+	int          result;
 
 	if (jsonfile == NULL)
 		jfile = ug_json_file_new (4096);
@@ -1502,10 +1514,10 @@ int   uget_app_save_category_fd (UgetApp* app, UgetNode* cnode, int fd, void* js
 	ug_json_write_entry (&jfile->json, cnode, UgetNodeEntry);
 	ug_json_write_object_tail (&jfile->json);
 
-	ug_json_file_end_write (jfile);
+	result = ug_json_file_end_write (jfile);
 	if (jsonfile == NULL)
 		ug_json_file_free (jfile);
-	return TRUE;
+	return result;
 }
 
 UgetNode* uget_app_load_category_fd (UgetApp* app, int fd, void* jsonfile)
@@ -1556,7 +1568,7 @@ int   uget_app_save_categories (UgetApp* app, const char* folder)
 	int             count;
 	char*           path;
 	char*           path_base;
-	char*           path_new;
+	int             n_saved = 0;
 	UgetNode*       cnode;
 	UgJsonFile*     jfile;
 
@@ -1572,33 +1584,56 @@ int   uget_app_save_categories (UgetApp* app, const char* folder)
 	cnode = app->real.children;
 	for (count = 0;  cnode;  cnode = cnode->next, count++) {
 #if defined _WIN32 || defined _WIN64
-		path = ug_strdup_printf ("%s%c%.4d.temp", path_base, '\\', count);
+		path = ug_strdup_printf ("%s%c%.4d.json", path_base, '\\', count);
 #else
-		path = ug_strdup_printf ("%s%c%.4d.temp", path_base, '/',  count);
+		path = ug_strdup_printf ("%s%c%.4d.json", path_base, '/',  count);
 #endif // _WIN32 || _WIN64
-
-		uget_app_save_category (app, cnode, path, jfile);
-
-#if defined _WIN32 || defined _WIN64
-		path_new = ug_strdup_printf ("%s%c%.4d.json", path_base, '\\', count);
-#else
-		path_new = ug_strdup_printf ("%s%c%.4d.json", path_base, '/',  count);
-#endif // _WIN32 || _WIN64
-		ug_unlink (path_new);
-		ug_rename (path, path_new);
-
-		ug_free (path_new);
+		if (uget_app_save_category (app, cnode, path, jfile))
+			n_saved++;
 		ug_free (path);
 	}
 
 	ug_free (path_base);
 	ug_json_file_free (jfile);
-	return count;
+	return n_saved;
+}
+
+static char* category_path (const char* path_base, int nth, const char* ext)
+{
+#if defined _WIN32 || defined _WIN64
+	return ug_strdup_printf ("%s%c%.4d.%s", path_base, '\\', nth, ext);
+#else
+	return ug_strdup_printf ("%s%c%.4d.%s", path_base, '/',  nth, ext);
+#endif // _WIN32 || _WIN64
+}
+
+// rename damaged file to *.bad, it returns TRUE or FALSE.
+static int  keep_damaged_file (const char* path)
+{
+	char*  path_bad;
+	int    fd;
+	int    count;
+	int    result;
+
+	path_bad = ug_strdup_printf ("%s.bad", path);
+	for (count = 1;  ;  count++) {
+		fd = ug_open (path_bad, UG_O_RDONLY, 0);
+		if (fd == -1)
+			break;
+		ug_close (fd);
+		ug_free (path_bad);
+		path_bad = ug_strdup_printf ("%s.bad.%d", path, count);
+	}
+	result = (ug_rename (path, path_bad) == 0);
+	ug_free (path_bad);
+	return result;
 }
 
 int   uget_app_load_categories (UgetApp* app, const char* folder)
 {
 	int             count, fd;
+	int             n_loaded;
+	char*           path_new;
 	char*           path;
 	char*           path_base;
 	char*           path_temp;
@@ -1613,14 +1648,9 @@ int   uget_app_load_categories (UgetApp* app, const char* folder)
 
 	jfile = ug_json_file_new (4096);
 
-	for (count = 0;  ;  count++) {
-#if defined _WIN32 || defined _WIN64
-		path = ug_strdup_printf ("%s%c%.4d.json", path_base, '\\', count);
-		path_temp = ug_strdup_printf ("%s%c%.4d.temp", path_base, '\\', count);
-#else
-		path = ug_strdup_printf ("%s%c%.4d.json", path_base, '/',  count);
-		path_temp = ug_strdup_printf ("%s%c%.4d.temp", path_base, '/',  count);
-#endif // _WIN32 || _WIN64
+	for (count = 0, n_loaded = 0;  ;  count++) {
+		path = category_path (path_base, count, "json");
+		path_temp = category_path (path_base, count, "temp");
 
 //		fd = open (filename, O_RDONLY, 0);
 		fd = ug_open (path, UG_O_RDONLY | UG_O_TEXT, 0);
@@ -1629,16 +1659,30 @@ int   uget_app_load_categories (UgetApp* app, const char* folder)
 		else if (ug_rename (path_temp, path) != -1)
 			fd = ug_open (path, UG_O_RDONLY | UG_O_TEXT, 0);
 		ug_free (path_temp);
-		ug_free (path);
-		if (fd == -1)
+		if (fd == -1) {
+			ug_free (path);
 			break;
+		}
 
-		uget_app_load_category_fd (app, fd, jfile);
+		if (uget_app_load_category_fd (app, fd, jfile) == NULL) {
+			app->n_damaged++;
+			keep_damaged_file (path);
+		}
+		else {
+			// file number must match category position
+			if (count != n_loaded) {
+				path_new = category_path (path_base, n_loaded, "json");
+				ug_rename (path, path_new);
+				ug_free (path_new);
+			}
+			n_loaded++;
+		}
+		ug_free (path);
 	}
 
 	ug_json_file_free (jfile);
 	ug_free (path_base);
-	return count;
+	return n_loaded;
 }
 
 // ----------------------------------------------------------------------------

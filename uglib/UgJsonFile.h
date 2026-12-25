@@ -54,6 +54,7 @@ struct UgJsonFile
 	UgJson    json;
 	UgBuffer  buffer;
 	int       fd;
+	int       failed;     // TRUE if any write failed
 	int       n_bytes;
 	char      bytes[1];
 };
@@ -68,7 +69,8 @@ int   ug_json_file_begin_parse_fd (UgJsonFile* jfile, int fd);
 int   ug_json_file_begin_write_fd (UgJsonFile* jfile, int fd, UgJsonFormat format);
 
 UgJsonError  ug_json_file_end_parse (UgJsonFile* jfile);
-void         ug_json_file_end_write (UgJsonFile* jfile);
+// return FALSE if data was not written completely
+int          ug_json_file_end_write (UgJsonFile* jfile);
 
 #ifdef __cplusplus
 }

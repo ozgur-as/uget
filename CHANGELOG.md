@@ -9,6 +9,8 @@
   format picker, and a `UgetPluginYtdlp` downloader for streams needing
   video+audio muxing
 - System tray: replaced AppIndicator3 with StatusNotifierItem (GDBus + libdbusmenu-glib)
+- MEGA plug-in is no longer built by default: it does not support current
+  MEGA links. Enable it with `-Dmega=true`
 - Crypto: migrated from deprecated AES_* to EVP_* (modern OpenSSL API)
 - Replaced deprecated GLib slice allocator (g_slice_*) with g_malloc/g_free
 - Bumped C standard from C11 to C17; adopted designated initializers for

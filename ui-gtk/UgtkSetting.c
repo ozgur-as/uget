@@ -544,6 +544,7 @@ void  ugtk_setting_reset (UgtkSetting* setting)
 int  ugtk_setting_save (UgtkSetting* setting, const char* file)
 {
 	int          action;
+	int          result;
 	char*        path;
 	UgJsonFile*  jfile;
 
@@ -568,14 +569,17 @@ int  ugtk_setting_save (UgtkSetting* setting, const char* file)
 	if (setting->completion.remember == FALSE)
 		setting->completion.action = action;
 
-	ug_json_file_end_write (jfile);
+	result = ug_json_file_end_write (jfile);
 	ug_json_file_free (jfile);
 
-	ug_remove (file);
-	ug_rename (path, file);
+	// keep the old file if saving failed
+	if (result)
+		result = (ug_replace (path, file) == 0);
+	if (result == FALSE)
+		ug_unlink (path);
 	g_free (path);
 
-	return TRUE;
+	return result;
 }
 
 int  ugtk_setting_load (UgtkSetting* setting, const char* path)

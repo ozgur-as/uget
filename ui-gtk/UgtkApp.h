@@ -104,6 +104,7 @@ struct UgtkApp
 	} recent;
 	// status
 	gboolean        user_action;
+	gboolean        save_failed;  // user knows that saving failed
 
 	// RSS
 	UgetRss*        rss_builtin;  // Built-in RSS
@@ -201,7 +202,10 @@ void  ugtk_app_init_ui (UgtkApp* app);
 void  ugtk_app_init_callback (UgtkApp* app);
 void  ugtk_app_init_timeout (UgtkApp* app);
 
-void  ugtk_app_save (UgtkApp* app);
+int   ugtk_app_save (UgtkApp* app);    // return FALSE if error occurred
+// save and show error message
+void  ugtk_app_save_by_user (UgtkApp* app);
+void  ugtk_app_save_auto (UgtkApp* app);
 void  ugtk_app_load (UgtkApp* app);
 void  ugtk_app_quit (UgtkApp* app);
 

@@ -34,7 +34,11 @@
  *
  */
 
+#undef NDEBUG
+#include <assert.h>
+#include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <UgArray.h>
 #include <UgetNode.h>
@@ -49,6 +53,15 @@
 #include <UgetCurl.h>
 #include <UgetRss.h>
 #include <UgetSequence.h>
+#include <UgetApp.h>
+#include <UgStdio.h>
+#include <UgFileUtil.h>
+
+#include <glib.h>
+#if !(defined _WIN32 || defined _WIN64)
+#include <signal.h>
+#include <sys/resource.h>
+#endif
 
 // ----------------------------------------------------------------------------
 // UgetNode
@@ -520,6 +533,348 @@ void test_files(void)
 }
 
 // ----------------------------------------------------------------------------
+// save/load categories
+
+static void  add_category (UgetApp* app, const char* name, int n_downloads)
+{
+	UgetNode*    cnode;
+	UgetCommon*  common;
+	char*        uri;
+	int          count;
+
+	cnode = uget_node_new (NULL);
+	common = ug_info_realloc (cnode->info, UgetCommonInfo);
+	common->name = ug_strdup (name);
+	uget_app_add_category (app, cnode, FALSE);
+	for (count = 0;  count < n_downloads;  count++) {
+		uri = ug_strdup_printf ("http://localhost/%s/%d", name, count);
+		uget_app_add_download_uri (app, uri, cnode, FALSE);
+		ug_free (uri);
+	}
+}
+
+static void  check_category (UgetApp* app, int nth, const char* name, int n_downloads)
+{
+	UgetNode*    cnode;
+	UgetCommon*  common;
+
+	cnode = uget_node_nth_child (&app->real, nth);
+	assert (cnode != NULL);
+	common = ug_info_get (cnode->info, UgetCommonInfo);
+	assert (strcmp (common->name, name) == 0);
+	assert (cnode->n_children == n_downloads);
+}
+
+static UgetApp*  load_app (const char* dir)
+{
+	UgetApp*  app;
+
+	app = ug_malloc0 (sizeof (UgetApp));
+	uget_app_init (app);
+	uget_app_set_config_dir (app, dir);
+	uget_app_load_categories (app, NULL);
+	return app;
+}
+
+static void  free_app (UgetApp* app)
+{
+	uget_app_final (app);
+	ug_free (app);
+}
+
+static int  has_file (const char* dir, const char* name)
+{
+	char*  path;
+	int    result;
+
+	path = g_build_filename (dir, "category", name, NULL);
+	result = g_file_test (path, G_FILE_TEST_EXISTS);
+	g_free (path);
+	return result;
+}
+
+static void  damage_file (const char* dir, const char* name)
+{
+	char*  path;
+
+	path = g_build_filename (dir, "category", name, NULL);
+	assert (g_file_set_contents (path, "{\"info\": {", -1, NULL));
+	g_free (path);
+}
+
+static void  remove_dir (const char* dir)
+{
+	const char*  name;
+	char*        base;
+	char*        path;
+	GDir*        gdir;
+
+	base = g_build_filename (dir, "category", NULL);
+	gdir = g_dir_open (base, 0, NULL);
+	while (gdir && (name = g_dir_read_name (gdir))) {
+		path = g_build_filename (base, name, NULL);
+		ug_unlink (path);
+		g_free (path);
+	}
+	if (gdir)
+		g_dir_close (gdir);
+	ug_remove (base);
+	g_free (base);
+	ug_remove (dir);
+}
+
+void test_save_categories (void)
+{
+	UgetApp*  app;
+	char*     dir;
+
+	dir = g_dir_make_tmp ("uget-test-XXXXXX", NULL);
+	assert (dir != NULL);
+
+	app = load_app (dir);
+	add_category (app, "A", 40);
+	add_category (app, "B", 40);
+	add_category (app, "C", 40);
+	assert (uget_app_save_categories (app, NULL) == 3);
+	free_app (app);
+
+	app = load_app (dir);
+	assert (app->real.n_children == 3);
+	check_category (app, 0, "A", 40);
+	check_category (app, 2, "C", 40);
+	assert (app->n_damaged == 0);
+
+#if !(defined _WIN32 || defined _WIN64)
+	// writing fails, old files must be kept.
+	{
+		struct rlimit  limit, limit_old;
+
+		signal (SIGXFSZ, SIG_IGN);
+		getrlimit (RLIMIT_FSIZE, &limit_old);
+		limit = limit_old;
+		limit.rlim_cur = 4096;
+		setrlimit (RLIMIT_FSIZE, &limit);
+		assert (uget_app_save_categories (app, NULL) == 0);
+		setrlimit (RLIMIT_FSIZE, &limit_old);
+		assert (has_file (dir, "0000.json.temp") == FALSE);
+	}
+#endif
+	free_app (app);
+
+	// one damaged file must not affect others
+	damage_file (dir, "0001.json");
+	app = load_app (dir);
+	assert (app->n_damaged == 1);
+	assert (app->real.n_children == 2);
+	check_category (app, 0, "A", 40);
+	check_category (app, 1, "C", 40);
+	assert (has_file (dir, "0001.json.bad"));
+	assert (has_file (dir, "0001.json"));
+	assert (has_file (dir, "0002.json") == FALSE);
+
+	// category that has not been saved can be moved
+	add_category (app, "D", 1);
+	assert (uget_app_move_category (app,
+			uget_node_nth_child (&app->real, 2),
+			uget_node_nth_child (&app->real, 1)));
+	free_app (app);
+	app = load_app (dir);
+	assert (app->real.n_children == 3);
+	check_category (app, 0, "A", 40);
+	check_category (app, 1, "D", 1);
+	check_category (app, 2, "C", 40);
+	free_app (app);
+
+	// damaged file must not overwrite the previous one
+	damage_file (dir, "0001.json");
+	app = load_app (dir);
+	assert (app->real.n_children == 2);
+	assert (has_file (dir, "0001.json.bad"));
+	assert (has_file (dir, "0001.json.bad.1"));
+	free_app (app);
+
+	remove_dir (dir);
+	g_free (dir);
+}
+
+// ----------------------------------------------------------------------------
+// download queue
+
+typedef struct
+{
+	UGET_PLUGIN_MEMBERS;
+	int  running;
+} FakePlugin;
+
+static void  fake_init (FakePlugin* plugin)
+{
+	plugin->running = FALSE;
+}
+
+static void  fake_final (FakePlugin* plugin)
+{
+	(void) plugin;
+}
+
+static int  fake_accept (FakePlugin* plugin, UgInfo* info)
+{
+	(void) plugin;
+	(void) info;
+	return TRUE;
+}
+
+static int  fake_sync (FakePlugin* plugin, UgInfo* info)
+{
+	(void) info;
+	return plugin->running;
+}
+
+static int  fake_ctrl (FakePlugin* plugin, int code, void* data)
+{
+	(void) data;
+	if (code == UGET_PLUGIN_CTRL_START)
+		plugin->running = TRUE;
+	else if (code == UGET_PLUGIN_CTRL_STOP)
+		plugin->running = FALSE;
+	return TRUE;
+}
+
+static const char*  fake_schemes[] = {"http", NULL};
+
+static const UgetPluginInfo  fake_info =
+{
+	.name    = "fake",
+	.size    = sizeof (FakePlugin),
+	.init    = (UgInitFunc) fake_init,
+	.final   = (UgFinalFunc) fake_final,
+	.accept  = (UgetPluginSyncFunc) fake_accept,
+	.sync    = (UgetPluginSyncFunc) fake_sync,
+	.ctrl    = (UgetPluginCtrlFunc) fake_ctrl,
+	.schemes = fake_schemes,
+};
+
+void test_queue (void)
+{
+	UgetApp*   app;
+	UgetNode*  cnode;
+	UgetNode*  dnode;
+
+	app = ug_malloc0 (sizeof (UgetApp));
+	uget_app_init (app);
+	uget_app_set_default_plugin (app, &fake_info);
+	uget_app_use_uri_hash (app);
+	add_category (app, "A", 1);
+	add_category (app, "B", 0);
+	cnode = app->real.children;
+	dnode = cnode->children;
+
+	// pause and resume before next uget_app_grow()
+	assert (uget_app_grow (app, FALSE) == 1);
+	uget_app_pause_download (app, dnode);
+	uget_app_queue_download (app, dnode);
+	uget_app_grow (app, FALSE);
+	assert (uget_app_grow (app, FALSE) == 1);
+	assert (app->task.n_links == 1);
+
+	// recycle and delete, URI must be forgotten
+	assert (uget_uri_hash_find (app->uri_hash, "http://localhost/A/0"));
+	uget_app_recycle_download (app, dnode);
+	assert (uget_uri_hash_find (app->uri_hash, "http://localhost/A/0"));
+	uget_app_recycle_download (app, dnode);
+	assert (uget_uri_hash_find (app->uri_hash, "http://localhost/A/0") == FALSE);
+
+	// add download without category
+	uget_app_add_download_uri (app, "http://localhost/x", NULL, FALSE);
+	assert (cnode->n_children == 1);
+	dnode = cnode->children;
+
+	// MEGA links need the MEGA plug-in, but files of its web site don't
+	assert (uget_app_match_plugin (app, "http://mega.nz/file/a#b", NULL) == NULL);
+	assert (uget_app_match_plugin (app, "http://www.mega.nz/#!a!b", NULL) == NULL);
+	assert (uget_app_match_plugin (app, "http://mega.nz/linux/a.deb", NULL) == &fake_info);
+	assert (uget_app_match_plugin (app, "http://omega.nz/file/a", NULL) == &fake_info);
+
+	// delete category right after pausing its download
+	assert (uget_app_grow (app, FALSE) == 1);
+	uget_app_pause_download (app, dnode);
+	uget_app_delete_category (app, cnode);
+	assert (app->task.n_links == 0);
+	uget_app_grow (app, FALSE);
+
+	free_app (app);
+}
+
+// position of downloads after moving them to other category
+void test_move_to (void)
+{
+	UgetApp*       app;
+	UgetNode*      cnode;
+	UgetNode*      dnode;
+	UgetNode*      moved;
+	UgetRelation*  relation;
+
+	app = ug_malloc0 (sizeof (UgetApp));
+	uget_app_init (app);
+	add_category (app, "A", 1);
+	add_category (app, "B", 3);
+	moved = app->real.children->children;
+	cnode = app->real.children->next;
+
+	// queuing, finished, recycled
+	dnode = cnode->children->next;
+	uget_app_recycle_download (app, dnode->next);
+	uget_node_remove (cnode, dnode);
+	uget_node_clear_fake (dnode);
+	relation = ug_info_realloc (dnode->info, UgetRelationInfo);
+	relation->group = UGET_GROUP_FINISHED;
+	uget_node_insert (cnode, cnode->children->next, dnode);
+
+	uget_app_move_download_to (app, moved, cnode);
+	assert (cnode->n_children == 4);
+	assert (cnode->children->next == moved);
+	assert (moved->next == dnode);
+
+	free_app (app);
+}
+
+void test_compare (void)
+{
+	UgetNode*      node1;
+	UgetNode*      node2;
+	UgetProgress*  progress1;
+	UgetProgress*  progress2;
+
+	node1 = uget_node_new (NULL);
+	node2 = uget_node_new (NULL);
+	progress1 = ug_info_realloc (node1->info, UgetProgressInfo);
+	progress2 = ug_info_realloc (node2->info, UgetProgressInfo);
+	progress1->total = (int64_t) 3 << 30;
+	progress2->total = (int64_t) 1 << 20;
+	progress1->ratio = 0.5;
+	progress2->ratio = 0.2;
+	assert (uget_node_compare_size (node1, node2) > 0);
+	assert (uget_node_compare_size (node2, node1) < 0);
+	assert (uget_node_compare_ratio (node1, node2) > 0);
+	uget_node_free (node1);
+	uget_node_free (node2);
+}
+
+void test_sequence_count (void)
+{
+	UgetSequence  useq;
+
+	uget_sequence_init (&useq);
+	uget_sequence_add (&useq, 1, 10, 2);
+	uget_sequence_add (&useq, 'a', 'c', 0);
+	assert (uget_sequence_count (&useq, "http://localhost/*-*") == 30);
+	uget_sequence_clear (&useq);
+	uget_sequence_add (&useq, 0, 49999, 1);
+	uget_sequence_add (&useq, 0, 49999, 1);
+	assert (uget_sequence_count (&useq, "http://localhost/*-*") == INT_MAX);
+	uget_sequence_final (&useq);
+}
+
+// ----------------------------------------------------------------------------
 // main
 
 int main (void)
@@ -532,6 +887,11 @@ int main (void)
 //	test_uget_rss ();
 //	test_seq ();
 	test_files();
+	test_save_categories ();
+	test_queue ();
+	test_move_to ();
+	test_compare ();
+	test_sequence_count ();
 
 	return 0;
 }

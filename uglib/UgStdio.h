@@ -282,6 +282,13 @@ int  ug_unlink (const char *file_utf8);
 #  define ug_unlink             unlink
 #endif
 
+// ug_replace() renames a file, it overwrites new_file_utf8 if it exists.
+#if defined _WIN32 || defined _WIN64
+int  ug_replace (const char *old_file_utf8, const char *new_file_utf8);
+#else
+#  define ug_replace            ug_rename
+#endif
+
 #ifdef __cplusplus
 }
 #endif

@@ -70,7 +70,8 @@ typedef struct  UgetApp          UgetApp;
 	int             n_error;        \
 	int             n_moved;        \
 	int             n_deleted;      \
-	int             n_completed
+	int             n_completed;    \
+	int             n_damaged
 
 struct UgetApp
 {
@@ -93,6 +94,7 @@ struct UgetApp
 	int             n_moved;        // n_error, n_moved, n_deleted, and
 	int             n_deleted;      // n_completed
 	int             n_completed;    //
+	int             n_damaged;      // damaged files found by uget_app_load_categories()
  */
 };
 
@@ -166,6 +168,7 @@ UgetNode* uget_app_load_category (UgetApp* app, const char* filename, void* json
 int       uget_app_save_category_fd (UgetApp* app, UgetNode* cnode, int fd, void* jsonfile);
 UgetNode* uget_app_load_category_fd (UgetApp* app, int fd, void* jsonfile);
 // return number of category save/load
+// uget_app_save_categories() return number of saved categories
 int   uget_app_save_categories (UgetApp* app, const char* folder);
 int   uget_app_load_categories (UgetApp* app, const char* folder);
 

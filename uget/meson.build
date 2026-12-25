@@ -23,10 +23,13 @@ uget_sources = files(
   'UgetPluginCurl.c',
   'UgetPluginAria2.c',
   'UgetPluginAgent.c',
-  'UgetPluginMega.c',
   'UgetPluginYtdlp.c',
   'UgetPluginEmpty.c',
 )
+
+if use_mega
+  uget_sources += files('UgetPluginMega.c')
+endif
 
 # Add pwmd support if enabled
 if have_libpwmd

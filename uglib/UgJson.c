@@ -114,6 +114,8 @@ void  ug_json_begin_parse (UgJson* json)
 	json->scope = 0;
 	json->state = UG_JSON_VALUE;
 	json->error = 0;
+	// discard parsers left by an unfinished parse
+	json->stack.length = 0;
 	// initialize buffer
 	json->buf.at[0] = 0;
 	json->buf.length = 1;

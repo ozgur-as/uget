@@ -12,11 +12,11 @@ env:
   DEB_PACKAGES: >-
     build-essential pkg-config meson ninja-build gettext
     libglib2.0-dev libgtk-4-dev libcurl4-openssl-dev libnotify-dev
-    libgstreamer1.0-dev libdbusmenu-glib-dev libssl-dev
+    libgstreamer1.0-dev libdbusmenu-glib-dev
   RPM_PACKAGES: >-
     gcc meson ninja-build gettext-devel glib2-devel gtk4-devel
     libcurl-devel libnotify-devel gstreamer1-devel
-    libdbusmenu-devel openssl-devel
+    libdbusmenu-devel
 
 jobs:
   linux:

@@ -34,6 +34,8 @@
  *
  */
 
+#include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <UgUtil.h>
@@ -121,7 +123,8 @@ int  uget_sequence_count (UgetSequence* useq, const char* pattern)
 	UgetSeqRange*   range_end;
 	const char* pcur;
 	int         pcur_len;
-	int         count;
+	int64_t     count;
+	int64_t     range_len;
 
 	count = 0;
 	range     = useq->at;
@@ -132,10 +135,13 @@ int  uget_sequence_count (UgetSequence* useq, const char* pattern)
 		if (pcur[pcur_len] != '*')
 			break;
 
+		range_len = (int64_t) range->last - range->first + 1;
 		if (count == 0)
-			count = range->last - range->first + 1;
+			count = range_len;
 		else
-			count = count * (range->last - range->first + 1);
+			count = count * range_len;
+		if (count > INT_MAX)
+			return INT_MAX;
 
 		pcur += pcur_len;    // to next '*'
 	}

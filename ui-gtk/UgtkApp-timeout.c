@@ -105,7 +105,7 @@ static gboolean  ugtk_app_timeout_autosave (UgtkApp* app)
 	if (counts >= app->setting.auto_save.interval) {
 		counts = 0;
 		if (app->setting.auto_save.enable)
-			ugtk_app_save (app);
+			ugtk_app_save_auto (app);
 	}
 	// return FALSE if the source should be removed.
 	return TRUE;

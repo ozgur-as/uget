@@ -59,8 +59,13 @@ have_libpwmd = libpwmd_dep.found()
 # Crypto Backend Selection
 # ============================================================================
 
-use_openssl = get_option('openssl')
-use_gnutls = get_option('gnutls')
+# Only the MEGA plug-in needs crypto
+use_mega = get_option('mega')
+use_openssl = use_mega and get_option('openssl')
+use_gnutls = use_mega and get_option('gnutls')
+if use_mega and not use_openssl and not use_gnutls
+  error('The MEGA plug-in requires -Dopenssl=true or -Dgnutls=true')
+endif
 
 if use_gnutls
   libgcrypt_dep = dependency('libgcrypt', required: true)
@@ -105,6 +110,10 @@ if have_appindicator
 endif
 if have_libpwmd
   conf_data.set('HAVE_LIBPWMD', 1)
+endif
+
+if use_mega
+  conf_data.set('HAVE_PLUGIN_MEGA', 1)
 endif
 
 # Crypto backend - only define if enabled (code uses #ifdef, not #if)
@@ -193,6 +202,7 @@ summary({
   'gstreamer': have_gstreamer,
   'appindicator': have_appindicator,
   'pwmd': have_libpwmd,
+  'mega': use_mega,
 }, section: 'Optional Features')
 
 summary({

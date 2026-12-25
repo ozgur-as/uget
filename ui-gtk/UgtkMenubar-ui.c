@@ -379,7 +379,7 @@ static void on_action_pause_download (GSimpleAction *action, GVariant *parameter
 
 static void on_action_save (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
     UgtkApp *app = (UgtkApp*) user_data;
-    ugtk_app_save (app);
+    ugtk_app_save_by_user (app);
 }
 
 // Move actions

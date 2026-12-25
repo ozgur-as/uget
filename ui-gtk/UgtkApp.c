@@ -42,7 +42,9 @@
 #include <UgHtmlFilter.h>
 #include <UgetPluginCurl.h>
 #include <UgetPluginAria2.h>
+#ifdef HAVE_PLUGIN_MEGA
 #include <UgetPluginMega.h>
+#endif
 #include <UgetPluginYtdlp.h>
 #include <UgetResolver.h>
 #include <UgtkApp.h>
@@ -76,7 +78,9 @@ void  ugtk_app_init (UgtkApp* app, UgetRpc* rpc)
 	// plug-in initialize
 	uget_plugin_global_set(UgetPluginCurlInfo,  UGET_PLUGIN_GLOBAL_INIT, (void*) TRUE);
 	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_GLOBAL_INIT, (void*) TRUE);
+#ifdef HAVE_PLUGIN_MEGA
 	uget_plugin_global_set(UgetPluginMegaInfo,  UGET_PLUGIN_GLOBAL_INIT, (void*) TRUE);
+#endif
 	uget_plugin_global_set(UgetPluginYtdlpInfo, UGET_PLUGIN_GLOBAL_INIT, (void*) TRUE);
 	// apply UgtkSetting
 	ugtk_app_set_plugin_setting (app, &app->setting);
@@ -104,6 +108,9 @@ void  ugtk_app_init (UgtkApp* app, UgetRpc* rpc)
 	// offline
 	if (app->setting.ui.start_in_offline_mode)
 		g_signal_emit_by_name (app->menubar.file.offline_mode, "activate");
+	// damaged files were renamed to *.bad
+	if (app->n_damaged > 0)
+		ugtk_app_show_message (app, TRUE, _("Failed to load category file."));
 }
 
 void  ugtk_app_final (UgtkApp* app)
@@ -124,28 +131,65 @@ void  ugtk_app_final (UgtkApp* app)
 			(void*)(intptr_t) shutdown_now);
 	uget_plugin_global_set(UgetPluginCurlInfo,  UGET_PLUGIN_GLOBAL_INIT, (void*) FALSE);
 	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_GLOBAL_INIT, (void*) FALSE);
+#ifdef HAVE_PLUGIN_MEGA
 	uget_plugin_global_set(UgetPluginMegaInfo,  UGET_PLUGIN_GLOBAL_INIT, (void*) FALSE);
+#endif
 	uget_plugin_global_set(UgetPluginYtdlpInfo, UGET_PLUGIN_GLOBAL_INIT, (void*) FALSE);
 }
 
-void  ugtk_app_save (UgtkApp* app)
+int   ugtk_app_save (UgtkApp* app)
 {
 	gchar*    file;
+	int       result = TRUE;
 
 	if (app->config_dir == NULL)
-		return;
+		return FALSE;
 	ug_create_dir_all (app->config_dir, -1);
 	file = g_build_filename (app->config_dir, "Setting.json", NULL);
-	ugtk_setting_save (&app->setting, file);
+	if (ugtk_setting_save (&app->setting, file) == FALSE)
+		result = FALSE;
 	g_free (file);
 
 	// RSS
 	file = g_build_filename (app->config_dir, "RSS-built-in.json", NULL);
-	uget_rss_save_feeds (app->rss_builtin, file);
+	if (uget_rss_save_feeds (app->rss_builtin, file) == FALSE)
+		result = FALSE;
 	g_free (file);
 
 //	uget_app_save_categories ((UgetApp*) app, ugtk_get_config_dir ());
-	uget_app_save_categories ((UgetApp*) app, NULL);
+	if (uget_app_save_categories ((UgetApp*) app, NULL) != app->real.n_children)
+		result = FALSE;
+	if (result == FALSE)
+		g_printerr ("uGet: failed to save files in %s\n", app->config_dir);
+	return result;
+}
+
+static void  ugtk_app_show_save_error (UgtkApp* app)
+{
+	gchar*  message;
+
+	message = g_strconcat (_("Failed to save settings and downloads in this folder:"),
+			"\n", app->config_dir, NULL);
+	ugtk_app_show_message (app, TRUE, message);
+	g_free (message);
+}
+
+void  ugtk_app_save_by_user (UgtkApp* app)
+{
+	app->save_failed = (ugtk_app_save (app) == FALSE);
+	if (app->save_failed)
+		ugtk_app_show_save_error (app);
+}
+
+void  ugtk_app_save_auto (UgtkApp* app)
+{
+	if (ugtk_app_save (app))
+		app->save_failed = FALSE;
+	else if (app->save_failed == FALSE) {
+		// don't show it again every time
+		app->save_failed = TRUE;
+		ugtk_app_show_save_error (app);
+	}
 }
 
 void  ugtk_app_load (UgtkApp* app)
@@ -432,11 +476,13 @@ void  ugtk_app_set_plugin_setting (UgtkApp* app, UgtkSetting* setting)
 
 	// set default plug-in
 	uget_app_set_default_plugin ((UgetApp*) app, default_plugin);
+#ifdef HAVE_PLUGIN_MEGA
 	// set agent plug-in (used by MEGA plug-in)
 	uget_plugin_agent_global_set(UGET_PLUGIN_AGENT_GLOBAL_PLUGIN,
 	                 (void*) default_plugin);
 	// set MEGA plug-in
 	uget_app_add_plugin ((UgetApp*) app, UgetPluginMegaInfo);
+#endif
 	// set yt-dlp plug-in (matched by format_id field, not URL)
 	uget_app_add_plugin ((UgetApp*) app, UgetPluginYtdlpInfo);
 	// set aria2 plug-in
@@ -1356,8 +1402,10 @@ static void  on_load_category_done (GObject* source, GAsyncResult* result, gpoin
 
 	file = g_file_get_path (gfile);
 	g_object_unref (gfile);
-	if (uget_app_load_category ((UgetApp*) app, file, NULL))
+	if (uget_app_load_category ((UgetApp*) app, file, NULL)) {
+		uget_app_save_categories ((UgetApp*) app, NULL);
 		ugtk_menubar_sync_category (&app->menubar, app, TRUE);
+	}
 	else
 		ugtk_app_show_message (app, TRUE, _("Failed to load category file."));
 	g_free (file);

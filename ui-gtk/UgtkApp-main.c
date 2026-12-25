@@ -94,6 +94,7 @@ int WINAPI WinMain (HINSTANCE hThisInstance,
 
 #else
 #include <unistd.h>    // sync()
+#include <glib-unix.h> // g_unix_signal_add()
 #endif // _WIN32 || _WIN64
 
 // ----------------------------------------------------------------------------
@@ -191,6 +192,18 @@ gboolean  gst_inited  = FALSE;
 UgtkApp*  ugtk_app;
 gboolean  ugtk_quitting = FALSE;
 
+#if !(defined _WIN32 || defined _WIN64)
+// called from main loop, it is safe to save data here.
+static gboolean  on_unix_signal (gpointer data)
+{
+	if (ugtk_quitting == FALSE) {
+		ugtk_quitting = TRUE;
+		ugtk_app_quit (ugtk_app);
+		sync ();
+	}
+	return G_SOURCE_REMOVE;
+}
+#else
 static void sys_signal_handler (int sig)
 {
 //	void  ug_socket_server_close (UgSocketServer* server);
@@ -205,9 +218,6 @@ static void sys_signal_handler (int sig)
 			ugtk_quitting = TRUE;
 			// This will quit gtk_main() to main()
 			ugtk_app_quit (ugtk_app);
-#if !(defined _WIN32 || defined _WIN64)
-			sync();
-#endif
 		}
 		break;
 
@@ -220,6 +230,7 @@ static void sys_signal_handler (int sig)
 		break;
 	}
 }
+#endif // _WIN32 || _WIN64
 
 /*
 static void sys_set_sigaction ()
@@ -312,9 +323,14 @@ int  main (int argc, char** argv)
 	ugtk_app_init (ugtk_app, rpc);
 
 	// signal handler
+#if defined _WIN32 || defined _WIN64
 	signal (SIGINT,  sys_signal_handler);
 	signal (SIGTERM, sys_signal_handler);
 	signal (SIGABRT, sys_signal_handler);
+#else
+	g_unix_signal_add (SIGINT,  on_unix_signal, NULL);
+	g_unix_signal_add (SIGTERM, on_unix_signal, NULL);
+#endif
 //	signal (SIGSEGV, sys_signal_handler);
 //	signal (SIGQUIT, sys_signal_handler);
 
