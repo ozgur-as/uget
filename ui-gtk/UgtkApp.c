@@ -225,8 +225,17 @@ void  ugtk_app_quit (UgtkApp* app)
 	ugtk_tray_icon_set_visible (&app->trayicon, FALSE);
 	// hide window
 	gtk_widget_set_visible(GTK_WIDGET (app->window.self), FALSE);
+	gdk_display_flush (gdk_display_get_default ());
 
-	// gtk_main_quit ();
+	// delete cookie and POST files that are not used
+	uget_app_clear_attachment ((UgetApp*) app);
+	// aria2 continues its downloads if it is still running
+	if (app->setting.plugin_order >= UGTK_PLUGIN_ORDER_ARIA2) {
+		uget_plugin_global_set(UgetPluginAria2Info,
+				UGET_PLUGIN_ARIA2_GLOBAL_SHUTDOWN_NOW,
+				(void*)(intptr_t) app->setting.aria2.shutdown);
+	}
+
 	exit(0);
 }
 
