@@ -7,8 +7,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
-"Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 06:01+0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 06:19+0300\n"
 "PO-Revision-Date: 2016-11-09 16:16+0000\n"
 "Last-Translator: Michael Tunnell\n"
 "Language-Team: Catalan (http://www.transifex.com/uget/uget/language/ca/)\n"
@@ -184,8 +184,8 @@ msgstr "Manquen recursos."
 #: uget/UgetPluginAria2.c:288
 msgid "aria2: piece length was different from one in .aria2 control file."
 msgstr ""
-"aria2: la mida del fragment és diferent de la consignada al fitxer de "
-"control .aria2."
+"aria2: la mida del fragment és diferent de la consignada al fitxer de control"
+" .aria2."
 
 #. 11 - 20
 #: uget/UgetPluginAria2.c:290
@@ -346,11 +346,11 @@ msgstr "S'ha enllestit la descàrrega."
 msgid "All queuing downloads have been completed."
 msgstr "S'ha enllestit la cua de descàrregues."
 
-#: ui-gtk/UgtkApp-ui.c:504
+#: ui-gtk/UgtkApp-ui.c:518
 msgid "Status"
 msgstr "Estat"
 
-#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkApp-ui.c:520 ui-gtk/UgtkMenubar-ui.c:180
 #: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
 #: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
 #: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
@@ -358,68 +358,68 @@ msgstr "Estat"
 msgid "Category"
 msgstr "Categoria"
 
-#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
 #: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "Nova"
 
-#: ui-gtk/UgtkApp-ui.c:612
+#: ui-gtk/UgtkApp-ui.c:626
 msgid "Create new download"
 msgstr "Crea una nova descàrrega"
 
-#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
 #: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "Nova categoria"
 
-#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "Lot del porta-retalls"
 
-#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "Lot de seqüència d'URLs"
 
-#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
+#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "Nou torrent"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "Nou metalink"
 
-#: ui-gtk/UgtkApp-ui.c:639
+#: ui-gtk/UgtkApp-ui.c:653
 msgid "Start"
 msgstr "Inicia"
 
-#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkApp-ui.c:654 ui-gtk/UgtkMenubar-ui.c:256
 #: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "Pausa"
 
-#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkApp-ui.c:655 ui-gtk/UgtkMenubar-ui.c:233
 #: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
 #: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "Propietats"
 
-#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkApp-ui.c:658 ui-gtk/UgtkMenubar-ui.c:228
 #: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
 #: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "Mou una posició amunt"
 
-#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkApp-ui.c:659 ui-gtk/UgtkMenubar-ui.c:229
 #: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
 #: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "Mou una posició avall"
 
-#: ui-gtk/UgtkApp-ui.c:646
+#: ui-gtk/UgtkApp-ui.c:660
 msgid "Move Top"
 msgstr "Mou al capdamunt de la llista"
 
-#: ui-gtk/UgtkApp-ui.c:647
+#: ui-gtk/UgtkApp-ui.c:661
 msgid "Move Bottom"
 msgstr "Mou al final de la llista"
 
@@ -524,8 +524,8 @@ msgstr "Missatge"
 
 #. OK button
 #: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:177
+#: ui-gtk/UgtkFormatPicker.c:528 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_D'acord"
 
@@ -539,14 +539,16 @@ msgstr "Aquest vídeo necessita yt-dlp"
 
 #: ui-gtk/UgtkApp.c:1786
 msgid ""
-"uGet uses the free program yt-dlp to download videos from web pages. Open "
-"the settings to get it or to select where it is."
-msgstr "uGet utilitza el programa gratuït yt-dlp per descarregar vídeos de pàgines web. Obre la configuració per obtenir-lo o per seleccionar-ne la ubicació."
+"uGet uses the free program yt-dlp to download videos from web pages. Open the"
+" settings to get it or to select where it is."
+msgstr ""
+"uGet utilitza el programa gratuït yt-dlp per descarregar vídeos de pàgines "
+"web. Obre la configuració per obtenir-lo o per seleccionar-ne la ubicació."
 
 #. cancel button
 #. OK & cancel buttons
 #: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:524
 #: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
 #: ui-gtk/UgtkSettingDialog.c:175
 msgid "_Cancel"
@@ -705,7 +707,7 @@ msgstr "El mateix que al servidor"
 msgid "_Folder:"
 msgstr "_Carpeta:"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:972
 msgid "Select Folder"
 msgstr "Selecciona una carpeta"
 
@@ -800,7 +802,7 @@ msgstr "Agent d'usuari:"
 msgid "Cookie file:"
 msgstr "Galeta:"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1019
 msgid "Select Cookie File"
 msgstr "Selecciona una galeta"
 
@@ -809,7 +811,7 @@ msgstr "Selecciona una galeta"
 msgid "Post file:"
 msgstr "Fitxer 'post':"
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1066
 msgid "Select Post File"
 msgstr "Seleccioneu el fitxer 'post'"
 
@@ -844,17 +846,37 @@ msgstr ""
 msgid "Media format selected. Click to choose a different one."
 msgstr "Format de mitjà seleccionat. Feu clic per triar-ne un altre."
 
-#: ui-gtk/UgtkDownloadForm.c:939
+#: ui-gtk/UgtkDownloadForm.c:824
 msgid "Could not fetch media formats"
 msgstr "No s'han pogut obtenir els formats de mitjà"
 
-#: ui-gtk/UgtkFormatPicker.c:179
-msgid "Select media format"
-msgstr "Seleccioneu el format de mitjà"
+#: ui-gtk/UgtkFormatPicker.c:129
+msgid "Best quality"
+msgstr "Millor qualitat"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
-msgid "_Download"
-msgstr "_Descarrega"
+#: ui-gtk/UgtkFormatPicker.c:341
+msgid "Recommended"
+msgstr "Recomanat"
+
+#: ui-gtk/UgtkFormatPicker.c:371
+msgid "Video"
+msgstr "Vídeo"
+
+#: ui-gtk/UgtkFormatPicker.c:373
+msgid "Sound only"
+msgstr "Només el so"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "Fewer formats"
+msgstr "Menys formats"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "All formats"
+msgstr "Tots els formats"
+
+#: ui-gtk/UgtkFormatPicker.c:476
+msgid "Select quality"
+msgstr "Seleccioneu la qualitat"
 
 #: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
@@ -1139,6 +1161,10 @@ msgstr "Copia-ho tot"
 #: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "sense nom"
+
+#: ui-gtk/UgtkNodeDialog.c:147
+msgid "_Download"
+msgstr "_Descarrega"
 
 #: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"

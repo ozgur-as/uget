@@ -7,8 +7,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
-"Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 06:01+0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 06:19+0300\n"
 "PO-Revision-Date: 2016-11-09 16:16+0000\n"
 "Last-Translator: Michael Tunnell\n"
 "Language-Team: Vietnamese (http://www.transifex.com/uget/uget/language/vi/)\n"
@@ -348,11 +348,11 @@ msgstr ""
 "Tiến trình tải về của toàn bộ các đối tượng trong danh sách đợi đã được hoàn "
 "tất."
 
-#: ui-gtk/UgtkApp-ui.c:504
+#: ui-gtk/UgtkApp-ui.c:518
 msgid "Status"
 msgstr "Trạng thái"
 
-#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkApp-ui.c:520 ui-gtk/UgtkMenubar-ui.c:180
 #: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
 #: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
 #: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
@@ -360,68 +360,68 @@ msgstr "Trạng thái"
 msgid "Category"
 msgstr "Phân loại"
 
-#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
 #: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "Mới"
 
-#: ui-gtk/UgtkApp-ui.c:612
+#: ui-gtk/UgtkApp-ui.c:626
 msgid "Create new download"
 msgstr "Tạo một phần tải về mới"
 
-#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
 #: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "Phân loại mới"
 
-#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "Chuyển dữ liệu từ bộ nhớ ảo sang"
 
-#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "Chuỗi đường dẫn liên tiếp"
 
-#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
+#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "Tạo torrent mới"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "Tạo mới metalink"
 
-#: ui-gtk/UgtkApp-ui.c:639
+#: ui-gtk/UgtkApp-ui.c:653
 msgid "Start"
 msgstr "Bắt đầu"
 
-#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkApp-ui.c:654 ui-gtk/UgtkMenubar-ui.c:256
 #: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "Tạm ngưng"
 
-#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkApp-ui.c:655 ui-gtk/UgtkMenubar-ui.c:233
 #: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
 #: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "Thuộc tính"
 
-#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkApp-ui.c:658 ui-gtk/UgtkMenubar-ui.c:228
 #: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
 #: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "Di chuyển lên một vị trí"
 
-#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkApp-ui.c:659 ui-gtk/UgtkMenubar-ui.c:229
 #: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
 #: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "Di chuyển xuống một vị trí"
 
-#: ui-gtk/UgtkApp-ui.c:646
+#: ui-gtk/UgtkApp-ui.c:660
 msgid "Move Top"
 msgstr "Di chuyển lên đầu danh sách"
 
-#: ui-gtk/UgtkApp-ui.c:647
+#: ui-gtk/UgtkApp-ui.c:661
 msgid "Move Bottom"
 msgstr "Di chuyển xuống cuối cùng của danh sách"
 
@@ -525,8 +525,8 @@ msgstr "Thông báo"
 
 #. OK button
 #: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:177
+#: ui-gtk/UgtkFormatPicker.c:528 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_OK"
 
@@ -540,14 +540,16 @@ msgstr "Video này cần yt-dlp"
 
 #: ui-gtk/UgtkApp.c:1786
 msgid ""
-"uGet uses the free program yt-dlp to download videos from web pages. Open "
-"the settings to get it or to select where it is."
-msgstr "uGet sử dụng chương trình miễn phí yt-dlp để tải video từ các trang web. Mở phần cài đặt để tải chương trình này hoặc chọn vị trí lưu trữ của nó."
+"uGet uses the free program yt-dlp to download videos from web pages. Open the"
+" settings to get it or to select where it is."
+msgstr ""
+"uGet sử dụng chương trình miễn phí yt-dlp để tải video từ các trang web. Mở "
+"phần cài đặt để tải chương trình này hoặc chọn vị trí lưu trữ của nó."
 
 #. cancel button
 #. OK & cancel buttons
 #: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:524
 #: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
 #: ui-gtk/UgtkSettingDialog.c:175
 msgid "_Cancel"
@@ -706,7 +708,7 @@ msgstr "Giống như trên máy chủ"
 msgid "_Folder:"
 msgstr "_Thư mục:"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:972
 msgid "Select Folder"
 msgstr "Chọn thư mục"
 
@@ -803,7 +805,7 @@ msgstr "Người đại diện:"
 msgid "Cookie file:"
 msgstr "Các tập tin cookie:"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1019
 msgid "Select Cookie File"
 msgstr "Chọn tập tin Cookie"
 
@@ -812,7 +814,7 @@ msgstr "Chọn tập tin Cookie"
 msgid "Post file:"
 msgstr "Tập tin post:"
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1066
 msgid "Select Post File"
 msgstr "Chọn tập tin post"
 
@@ -847,17 +849,37 @@ msgstr ""
 msgid "Media format selected. Click to choose a different one."
 msgstr "Định dạng phương tiện đã được chọn. Nhấp để chọn định dạng khác."
 
-#: ui-gtk/UgtkDownloadForm.c:939
+#: ui-gtk/UgtkDownloadForm.c:824
 msgid "Could not fetch media formats"
 msgstr "Không thể lấy định dạng phương tiện"
 
-#: ui-gtk/UgtkFormatPicker.c:179
-msgid "Select media format"
-msgstr "Chọn định dạng phương tiện"
+#: ui-gtk/UgtkFormatPicker.c:129
+msgid "Best quality"
+msgstr "Chất lượng tốt nhất"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
-msgid "_Download"
-msgstr "_Tải về"
+#: ui-gtk/UgtkFormatPicker.c:341
+msgid "Recommended"
+msgstr "Đề xuất"
+
+#: ui-gtk/UgtkFormatPicker.c:371
+msgid "Video"
+msgstr "Video"
+
+#: ui-gtk/UgtkFormatPicker.c:373
+msgid "Sound only"
+msgstr "Chỉ âm thanh"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "Fewer formats"
+msgstr "Ít định dạng hơn"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "All formats"
+msgstr "Tất cả định dạng"
+
+#: ui-gtk/UgtkFormatPicker.c:476
+msgid "Select quality"
+msgstr "Chọn chất lượng"
 
 #: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
@@ -1142,6 +1164,10 @@ msgstr "Sao chép tất cả"
 #: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "Chưa đặt tên"
+
+#: ui-gtk/UgtkNodeDialog.c:147
+msgid "_Download"
+msgstr "_Tải về"
 
 #: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"

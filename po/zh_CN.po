@@ -10,12 +10,11 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
-"Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 06:01+0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 06:19+0300\n"
 "PO-Revision-Date: 2018-02-24 10:55+0000\n"
 "Last-Translator: Demon Smith\n"
-"Language-Team: Chinese (China) (http://www.transifex.com/uget/uget/language/"
-"zh_CN/)\n"
+"Language-Team: Chinese (China) (http://www.transifex.com/uget/uget/language/zh_CN/)\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -163,8 +162,7 @@ msgstr "aria2: 资源未找到。"
 msgid ""
 "aria2 saw the specified number of 'resource not found' error. See --max-file-"
 "not-found option"
-msgstr ""
-"aria2 检测到指定次数的“资源未找到”错误。请参阅 --max-file-not-found 选项"
+msgstr "aria2 检测到指定次数的“资源未找到”错误。请参阅 --max-file-not-found 选项"
 
 #: uget/UgetPluginAria2.c:283
 msgid "aria2: speed was too slow."
@@ -347,11 +345,11 @@ msgstr "下载完成"
 msgid "All queuing downloads have been completed."
 msgstr "队列里所有下载都已完成。"
 
-#: ui-gtk/UgtkApp-ui.c:504
+#: ui-gtk/UgtkApp-ui.c:518
 msgid "Status"
 msgstr "状态"
 
-#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkApp-ui.c:520 ui-gtk/UgtkMenubar-ui.c:180
 #: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
 #: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
 #: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
@@ -359,68 +357,68 @@ msgstr "状态"
 msgid "Category"
 msgstr "分类"
 
-#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
 #: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "新建"
 
-#: ui-gtk/UgtkApp-ui.c:612
+#: ui-gtk/UgtkApp-ui.c:626
 msgid "Create new download"
 msgstr "创建新下载"
 
-#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
 #: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "新建分类"
 
-#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "剪切板批量下载"
 
-#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "URL 序列下载"
 
-#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
+#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "新建种子"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "新建磁链"
 
-#: ui-gtk/UgtkApp-ui.c:639
+#: ui-gtk/UgtkApp-ui.c:653
 msgid "Start"
 msgstr "开始"
 
-#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkApp-ui.c:654 ui-gtk/UgtkMenubar-ui.c:256
 #: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "暂停"
 
-#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkApp-ui.c:655 ui-gtk/UgtkMenubar-ui.c:233
 #: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
 #: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "属性"
 
-#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkApp-ui.c:658 ui-gtk/UgtkMenubar-ui.c:228
 #: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
 #: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "向上移动一个位置"
 
-#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkApp-ui.c:659 ui-gtk/UgtkMenubar-ui.c:229
 #: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
 #: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "向下移动一个位置"
 
-#: ui-gtk/UgtkApp-ui.c:646
+#: ui-gtk/UgtkApp-ui.c:660
 msgid "Move Top"
 msgstr "移至列表最顶端"
 
-#: ui-gtk/UgtkApp-ui.c:647
+#: ui-gtk/UgtkApp-ui.c:661
 msgid "Move Bottom"
 msgstr "移至列表最底部"
 
@@ -524,8 +522,8 @@ msgstr "信息"
 
 #. OK button
 #: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:177
+#: ui-gtk/UgtkFormatPicker.c:528 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "确定(_O)"
 
@@ -539,14 +537,14 @@ msgstr "这段视频需要 yt-dlp"
 
 #: ui-gtk/UgtkApp.c:1786
 msgid ""
-"uGet uses the free program yt-dlp to download videos from web pages. Open "
-"the settings to get it or to select where it is."
+"uGet uses the free program yt-dlp to download videos from web pages. Open the"
+" settings to get it or to select where it is."
 msgstr "uGet 使用免费程序 yt-dlp 从网页下载视频。请打开设置以获取该程序或选择其安装位置。"
 
 #. cancel button
 #. OK & cancel buttons
 #: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:524
 #: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
 #: ui-gtk/UgtkSettingDialog.c:175
 msgid "_Cancel"
@@ -699,7 +697,7 @@ msgstr "与服务器上的名称相同"
 msgid "_Folder:"
 msgstr "文件夹(_F):"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:972
 msgid "Select Folder"
 msgstr "选择文件夹"
 
@@ -794,7 +792,7 @@ msgstr "用户代理"
 msgid "Cookie file:"
 msgstr "Cookie 文件"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1019
 msgid "Select Cookie File"
 msgstr "选择 Cookie 文件"
 
@@ -803,7 +801,7 @@ msgstr "选择 Cookie 文件"
 msgid "Post file:"
 msgstr "发送文件："
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1066
 msgid "Select Post File"
 msgstr "选择发送文件"
 
@@ -836,17 +834,37 @@ msgstr "警告：其他人可能能够读取或修改下载的文件，并查看
 msgid "Media format selected. Click to choose a different one."
 msgstr "已选定的媒体格式。点击以选择其他格式。"
 
-#: ui-gtk/UgtkDownloadForm.c:939
+#: ui-gtk/UgtkDownloadForm.c:824
 msgid "Could not fetch media formats"
 msgstr "无法获取媒体格式"
 
-#: ui-gtk/UgtkFormatPicker.c:179
-msgid "Select media format"
-msgstr "选择媒体格式"
+#: ui-gtk/UgtkFormatPicker.c:129
+msgid "Best quality"
+msgstr "最佳音质"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
-msgid "_Download"
-msgstr "下载(_D)"
+#: ui-gtk/UgtkFormatPicker.c:341
+msgid "Recommended"
+msgstr "推荐"
+
+#: ui-gtk/UgtkFormatPicker.c:371
+msgid "Video"
+msgstr "视频"
+
+#: ui-gtk/UgtkFormatPicker.c:373
+msgid "Sound only"
+msgstr "仅声音"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "Fewer formats"
+msgstr "较少格式"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "All formats"
+msgstr "所有格式"
+
+#: ui-gtk/UgtkFormatPicker.c:476
+msgid "Select quality"
+msgstr "选择画质"
 
 #: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
@@ -1131,6 +1149,10 @@ msgstr "全部复制"
 #: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "未命名"
+
+#: ui-gtk/UgtkNodeDialog.c:147
+msgid "_Download"
+msgstr "下载(_D)"
 
 #: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"

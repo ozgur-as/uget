@@ -250,6 +250,10 @@ void uget_format_free (UgetFormat* f)
 	g_free (f->ext);
 	g_free (f->vcodec);
 	g_free (f->acodec);
+	g_free (f->language);
+	g_free (f->note);
+	g_free (f->protocol);
+	g_free (f->range);
 	g_free (f);
 }
 
@@ -263,6 +267,7 @@ void uget_resolver_result_free (UgetResolverResult* result)
 
 	g_free (result->title);
 	g_free (result->extractor);
+	g_free (result->domain);
 	g_free (result->error);
 
 	for (f = (UgetFormat*) result->formats.head; f; f = next) {
@@ -329,6 +334,11 @@ static const UgEntry  format_entry[] =
 	{"fps",             offsetof (UgetFormat, fps),       UG_ENTRY_INT,    NULL, NULL},
 	{"tbr",             offsetof (UgetFormat, tbr),       UG_ENTRY_INT,    NULL, NULL},
 	{"filesize",        offsetof (UgetFormat, filesize),  UG_ENTRY_INT64,  NULL, NULL},
+	{"audio_channels",  offsetof (UgetFormat, channels),  UG_ENTRY_INT,    NULL, NULL},
+	{"language",        offsetof (UgetFormat, language),  UG_ENTRY_STRING, NULL, NULL},
+	{"format_note",     offsetof (UgetFormat, note),      UG_ENTRY_STRING, NULL, NULL},
+	{"protocol",        offsetof (UgetFormat, protocol),  UG_ENTRY_STRING, NULL, NULL},
+	{"dynamic_range",   offsetof (UgetFormat, range),     UG_ENTRY_STRING, NULL, NULL},
 	{"filesize_approx", offsetof (UgetFormat, filesize),  UG_ENTRY_CUSTOM, (void*) parse_filesize_approx, NULL},
 	{NULL}
 };
@@ -372,6 +382,8 @@ static const UgEntry  toplevel_entry[] =
 {
 	{"title",       offsetof (UgetResolverResult, title),       UG_ENTRY_STRING, NULL, NULL},
 	{"extractor",   offsetof (UgetResolverResult, extractor),   UG_ENTRY_STRING, NULL, NULL},
+	{"webpage_url_domain", offsetof (UgetResolverResult, domain), UG_ENTRY_STRING, NULL, NULL},
+	{"duration",    offsetof (UgetResolverResult, duration),    UG_ENTRY_INT,    NULL, NULL},
 	{"formats",     0, UG_ENTRY_CUSTOM, (void*) parse_formats_array, NULL},
 	{NULL}
 };
@@ -402,6 +414,269 @@ static UgetResolverResult* parse_json (const char* text, size_t len)
 	}
 
 	return result;
+}
+
+// ----------------------------------------------------------------------------
+// Choices for the user
+
+static gboolean string_in (const char* string, const char* const* list)
+{
+	return string && g_strv_contains (list, string);
+}
+
+// The extractor writes "none" if there is no stream. NULL means unknown.
+static gboolean format_has_video (UgetFormat* f)
+{
+	static const char* const image[] = {"mhtml", "jpg", "png", "webp", NULL};
+	static const char* const audio[] =
+			{"m4a", "mp3", "aac", "opus", "ogg", "oga", "flac", "wav", "weba", NULL};
+
+	if (f->vcodec)
+		return strcmp (f->vcodec, "none") != 0;
+	if (string_in (f->ext, image))
+		return FALSE;
+	return f->height > 0 || !string_in (f->ext, audio);
+}
+
+static gboolean format_has_audio (UgetFormat* f)
+{
+	static const char* const image[] = {"mhtml", "jpg", "png", "webp", NULL};
+
+	if (f->acodec)
+		return strcmp (f->acodec, "none") != 0;
+	return !string_in (f->ext, image);
+}
+
+// the file can be got by one HTTP request
+static gboolean format_is_direct (UgetFormat* f)
+{
+	return f->protocol == NULL || strcmp (f->protocol, "https") == 0 ||
+	       strcmp (f->protocol, "http") == 0;
+}
+
+// 1920x800 and 1080x1920 are 1080p
+static int  format_get_quality (UgetFormat* f)
+{
+	static const int  standard[] =
+			{144, 240, 360, 480, 720, 1080, 1440, 2160, 4320};
+	int  length;
+	int  quality;
+	guint  i;
+
+	length = MAX (f->width, f->height);
+	quality = f->height;
+	if (f->width > 0 && f->height > 0)
+		quality = MAX (MIN (f->width, f->height), length * 9 / 16);
+	for (i = 0; i < G_N_ELEMENTS (standard); i++) {
+		if (ABS (quality - standard[i]) * 100 <= standard[i] * 3)
+			return standard[i];
+	}
+	return quality;
+}
+
+static int  format_get_codec_rank (UgetFormat* f, int quality)
+{
+	const char*  codec = f->vcodec ? f->vcodec : "";
+
+	// H.264 can be played by all devices, others are smaller.
+	if (g_str_has_prefix (codec, "avc") || g_str_has_prefix (codec, "h264"))
+		return quality <= 1080 ? 4 : 1;
+	if (g_str_has_prefix (codec, "av01"))
+		return 3;
+	if (g_str_has_prefix (codec, "vp"))
+		return 2;
+	return 0;
+}
+
+static int  format_get_rank (UgetFormat* f, int quality, const char* preferred_ext)
+{
+	int  rank;
+
+	rank  = g_strcmp0 (f->ext, preferred_ext) == 0;
+	rank  = rank * 2 + format_is_direct (f);
+	rank  = rank * 2 + (f->range == NULL || strcmp (f->range, "SDR") == 0);
+	rank  = rank * 256 + CLAMP (f->fps, 0, 255);
+	rank  = rank * 8 + format_get_codec_rank (f, quality);
+	// The direct URL expires, use it if there is nothing else.
+	rank  = rank * 2 + !format_has_audio (f);
+	return rank;
+}
+
+// ext: file type of the video or preferred type of the audio
+static UgetFormat*  find_audio (UgetResolverResult* result, const char* ext)
+{
+	UgetFormat*  f;
+	UgetFormat*  last = NULL;
+	UgetFormat*  best = NULL;
+	gboolean     webm;
+	int          best_rank = -1;
+	int          rank;
+
+	// The extractor sorts formats, the last one is the best and it has the
+	// original language.
+	for (f = (UgetFormat*) result->formats.head; f; f = f->next) {
+		if (format_has_audio (f) && !format_has_video (f))
+			last = f;
+	}
+
+	webm = g_strcmp0 (ext, "webm") == 0;
+	for (f = (UgetFormat*) result->formats.head; f; f = f->next) {
+		if (!format_has_audio (f) || format_has_video (f))
+			continue;
+		rank = g_strcmp0 (f->language, last->language) == 0;
+		if (webm)
+			rank = rank * 2 + (g_strcmp0 (f->ext, "webm") == 0);
+		else
+			rank = rank * 2 + (g_strcmp0 (f->ext, "m4a") == 0 &&
+					f->acodec && g_str_has_prefix (f->acodec, "mp4a"));
+		rank = rank * 2 + (f->channels <= 2);
+		rank = rank * 2 + (f->acodec != NULL);
+		rank = rank * 2 + format_is_direct (f);
+		if (rank >= best_rank) {
+			best_rank = rank;
+			best = f;
+		}
+	}
+	return best;
+}
+
+static int64_t  format_get_size (UgetFormat* f, int duration, int* estimated)
+{
+	if (f->filesize > 0)
+		return f->filesize;
+	*estimated = TRUE;
+	return (int64_t) f->tbr * duration * 1000 / 8;
+}
+
+static void  choice_init (UgetFormatChoice* choice, UgetResolverResult* result,
+                          UgetFormat* video, UgetFormat* audio)
+{
+	int64_t  size[2] = {0, 0};
+
+	memset (choice, 0, sizeof (*choice));
+	choice->video = video;
+	choice->audio = audio;
+	if (video) {
+		choice->quality = format_get_quality (video);
+		size[0] = format_get_size (video, result->duration, &choice->estimated);
+	}
+	if (audio)
+		size[1] = format_get_size (audio, result->duration, &choice->estimated);
+	if ((video == NULL || size[0] > 0) && (audio == NULL || size[1] > 0))
+		choice->size = size[0] + size[1];
+}
+
+static int  compare_quality (const void* a, const void* b)
+{
+	return ((const UgetFormatChoice*) b)->quality -
+	       ((const UgetFormatChoice*) a)->quality;
+}
+
+GArray*  uget_resolver_result_get_choices (UgetResolverResult* result,
+                                           const char* preferred_ext,
+                                           gboolean all)
+{
+	GArray*           array;
+	UgetFormatChoice  choice;
+	UgetFormatChoice* other;
+	UgetFormat*       f;
+	guint             i;
+
+	array = g_array_new (FALSE, FALSE, sizeof (UgetFormatChoice));
+
+	for (f = (UgetFormat*) result->formats.tail; f; f = f->prev) {
+		if (!format_has_video (f))
+			continue;
+		choice_init (&choice, result, f,
+				format_has_audio (f) ? NULL : find_audio (result, f->ext));
+		for (i = 0; i < array->len && !all; i++) {
+			other = &g_array_index (array, UgetFormatChoice, i);
+			if (other->quality != choice.quality)
+				continue;
+			if (format_get_rank (f, choice.quality, preferred_ext) >
+			    format_get_rank (other->video, choice.quality, preferred_ext))
+				*other = choice;
+			break;
+		}
+		if (all || i == array->len)
+			g_array_append_val (array, choice);
+	}
+	g_array_sort (array, compare_quality);
+
+	if (all) {
+		for (f = (UgetFormat*) result->formats.tail; f; f = f->prev) {
+			if (format_has_video (f) || !format_has_audio (f))
+				continue;
+			choice_init (&choice, result, NULL, f);
+			g_array_append_val (array, choice);
+		}
+		return array;
+	}
+
+	// low quality is only useful if there is nothing else
+	if (array->len && g_array_index (array, UgetFormatChoice, 0).quality >= 360) {
+		for (i = array->len; i > 0; i--) {
+			other = &g_array_index (array, UgetFormatChoice, i - 1);
+			if (other->quality > 0 && other->quality < 360)
+				g_array_remove_index (array, i - 1);
+		}
+	}
+	f = find_audio (result, preferred_ext);
+	if (f) {
+		choice_init (&choice, result, NULL, f);
+		g_array_append_val (array, choice);
+	}
+	return array;
+}
+
+int  uget_format_choices_find (GArray* choices, int max_height)
+{
+	UgetFormatChoice*  choice;
+	int    found = -1;
+	guint  i;
+
+	for (i = 0; i < choices->len; i++) {
+		choice = &g_array_index (choices, UgetFormatChoice, i);
+		if (choice->video == NULL)
+			break;
+		found = (int) i;
+		if (max_height <= 0 || choice->quality <= max_height)
+			break;
+	}
+	return (found == -1 && choices->len) ? 0 : found;
+}
+
+char*  uget_format_choice_get_selector (const UgetFormatChoice* choice)
+{
+	const char*  video;
+	const char*  audio;
+	GString*     selector;
+
+	video = choice->video ? choice->video->format_id : NULL;
+	audio = choice->audio ? choice->audio->format_id : NULL;
+	if (video == NULL)
+		return audio ? g_strdup_printf ("%s/bestaudio", audio) : NULL;
+
+	// Formats can change before the download starts.
+	selector = g_string_new (NULL);
+	if (audio)
+		g_string_append_printf (selector, "%s+%s/%s+bestaudio/", video, audio, video);
+	g_string_append_printf (selector, "%s/", video);
+	if (choice->video->height > 0) {
+		g_string_append_printf (selector, "bestvideo[height<=%d]+bestaudio/",
+				choice->video->height);
+	}
+	g_string_append (selector, "best");
+	return g_string_free (selector, FALSE);
+}
+
+const char*  uget_format_choice_get_url (const UgetFormatChoice* choice)
+{
+	UgetFormat*  f = choice->video;
+
+	if (f == NULL || !format_has_audio (f) || !format_is_direct (f))
+		return NULL;
+	return (f->url && f->url[0]) ? f->url : NULL;
 }
 
 // ----------------------------------------------------------------------------

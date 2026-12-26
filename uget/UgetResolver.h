@@ -52,13 +52,30 @@ struct UgetFormat
 	int      fps;
 	int      tbr;           // total bitrate (kbps), 0 if unknown
 	int64_t  filesize;      // bytes, 0 if unknown
+	int      channels;      // audio channels, 0 if unknown
+	char*    language;      // language of audio or NULL
+	char*    note;          // description from the extractor or NULL
+	char*    protocol;      // "https", "m3u8_native", ...
+	char*    range;         // "SDR", "HDR10", ... or NULL
 };
+
+// What the user can select. A video without sound has a matching audio stream.
+typedef struct
+{
+	UgetFormat*  video;     // NULL if it is sound only
+	UgetFormat*  audio;     // NULL if the video has sound
+	int          quality;   // 1080, 720, ... 0 if unknown
+	int64_t      size;      // video + audio in bytes, 0 if unknown
+	int          estimated; // size was calculated from bitrate
+} UgetFormatChoice;
 
 // Result of a resolution attempt.
 struct UgetResolverResult
 {
 	char*    title;         // page / video title
 	char*    extractor;     // generic extractor identifier returned by tool
+	char*    domain;        // domain of the page or NULL
+	int      duration;      // seconds, 0 if unknown
 	UgList   formats;       // list of UgetFormat
 	char*    error;         // NULL on success, error message otherwise
 };
@@ -116,6 +133,25 @@ void         uget_resolver_resolve_async (const char* url,
 
 // Free a result returned to a callback.
 void         uget_resolver_result_free (UgetResolverResult* result);
+
+// Get what can be selected, best first and sound only at the end.
+// all: FALSE = one for each quality and one for sound, TRUE = all formats.
+// preferred_ext can be NULL.
+// Elements are UgetFormatChoice, they are valid until the result is freed.
+// Free the array by g_array_unref().
+GArray*      uget_resolver_result_get_choices (UgetResolverResult* result,
+                                               const char* preferred_ext,
+                                               gboolean all);
+
+// Return index of the best choice that is not higher than max_height.
+// max_height: 0 = no limit. Return -1 if there is no choice.
+int          uget_format_choices_find (GArray* choices, int max_height);
+
+// Value for option "-f" of the extractor. Free it by g_free().
+char*        uget_format_choice_get_selector (const UgetFormatChoice* choice);
+
+// Return URL if one HTTP request can get the video with sound, otherwise NULL.
+const char*  uget_format_choice_get_url (const UgetFormatChoice* choice);
 
 // Free a single format (used internally; exposed for convenience).
 void         uget_format_free (UgetFormat* format);

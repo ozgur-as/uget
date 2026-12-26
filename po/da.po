@@ -8,8 +8,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
-"Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 06:01+0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 06:19+0300\n"
 "PO-Revision-Date: 2017-10-14 17:10+0000\n"
 "Last-Translator: scootergrisen\n"
 "Language-Team: Danish (http://www.transifex.com/uget/uget/language/da/)\n"
@@ -348,11 +348,11 @@ msgstr "Download fuldført"
 msgid "All queuing downloads have been completed."
 msgstr "Alle downloads i køen er fuldførte."
 
-#: ui-gtk/UgtkApp-ui.c:504
+#: ui-gtk/UgtkApp-ui.c:518
 msgid "Status"
 msgstr "Status"
 
-#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkApp-ui.c:520 ui-gtk/UgtkMenubar-ui.c:180
 #: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
 #: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
 #: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
@@ -360,68 +360,68 @@ msgstr "Status"
 msgid "Category"
 msgstr "Kategori"
 
-#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
 #: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "Ny"
 
-#: ui-gtk/UgtkApp-ui.c:612
+#: ui-gtk/UgtkApp-ui.c:626
 msgid "Create new download"
 msgstr "Opret ny download"
 
-#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
 #: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "Ny kategori"
 
-#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "Udklipsholderbatch"
 
-#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "URL-sekvensbatch"
 
-#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
+#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "Ny torrent"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "Nyt metalink"
 
-#: ui-gtk/UgtkApp-ui.c:639
+#: ui-gtk/UgtkApp-ui.c:653
 msgid "Start"
 msgstr "Start"
 
-#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkApp-ui.c:654 ui-gtk/UgtkMenubar-ui.c:256
 #: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "Pause"
 
-#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkApp-ui.c:655 ui-gtk/UgtkMenubar-ui.c:233
 #: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
 #: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "Egenskaber"
 
-#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkApp-ui.c:658 ui-gtk/UgtkMenubar-ui.c:228
 #: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
 #: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "Flyt én position op"
 
-#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkApp-ui.c:659 ui-gtk/UgtkMenubar-ui.c:229
 #: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
 #: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "Flyt én position nedad"
 
-#: ui-gtk/UgtkApp-ui.c:646
+#: ui-gtk/UgtkApp-ui.c:660
 msgid "Move Top"
 msgstr "Flyt til toppen af listen"
 
-#: ui-gtk/UgtkApp-ui.c:647
+#: ui-gtk/UgtkApp-ui.c:661
 msgid "Move Bottom"
 msgstr "Flyt til bunden af listen"
 
@@ -525,8 +525,8 @@ msgstr "Besked"
 
 #. OK button
 #: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:177
+#: ui-gtk/UgtkFormatPicker.c:528 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_OK"
 
@@ -549,7 +549,7 @@ msgstr ""
 #. cancel button
 #. OK & cancel buttons
 #: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:524
 #: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
 #: ui-gtk/UgtkSettingDialog.c:175
 msgid "_Cancel"
@@ -708,7 +708,7 @@ msgstr "Det samme som på serveren"
 msgid "_Folder:"
 msgstr "_Mappe:"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:972
 msgid "Select Folder"
 msgstr "Vælg mappe"
 
@@ -803,7 +803,7 @@ msgstr "User Agent:"
 msgid "Cookie file:"
 msgstr "Cookiefil:"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1019
 msgid "Select Cookie File"
 msgstr "Vælg cookiefil"
 
@@ -812,7 +812,7 @@ msgstr "Vælg cookiefil"
 msgid "Post file:"
 msgstr "Postfil:"
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1066
 msgid "Select Post File"
 msgstr "Vælg postfil"
 
@@ -847,17 +847,37 @@ msgstr ""
 msgid "Media format selected. Click to choose a different one."
 msgstr "Medieformat valgt. Klik for at vælge et andet."
 
-#: ui-gtk/UgtkDownloadForm.c:939
+#: ui-gtk/UgtkDownloadForm.c:824
 msgid "Could not fetch media formats"
 msgstr "Kunne ikke hente medieformater"
 
-#: ui-gtk/UgtkFormatPicker.c:179
-msgid "Select media format"
-msgstr "Vælg medieformat"
+#: ui-gtk/UgtkFormatPicker.c:129
+msgid "Best quality"
+msgstr "Bedste kvalitet"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
-msgid "_Download"
-msgstr "_Download"
+#: ui-gtk/UgtkFormatPicker.c:341
+msgid "Recommended"
+msgstr "Anbefalet"
+
+#: ui-gtk/UgtkFormatPicker.c:371
+msgid "Video"
+msgstr "Video"
+
+#: ui-gtk/UgtkFormatPicker.c:373
+msgid "Sound only"
+msgstr "Kun lyd"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "Fewer formats"
+msgstr "Færre formater"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "All formats"
+msgstr "Alle formater"
+
+#: ui-gtk/UgtkFormatPicker.c:476
+msgid "Select quality"
+msgstr "Vælg kvalitet"
 
 #: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
@@ -1142,6 +1162,10 @@ msgstr "Kopiér alle"
 #: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "unavngivet"
+
+#: ui-gtk/UgtkNodeDialog.c:147
+msgid "_Download"
+msgstr "_Download"
 
 #: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"

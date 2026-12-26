@@ -11,8 +11,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
-"Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 06:01+0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 06:19+0300\n"
 "PO-Revision-Date: 2016-11-09 16:16+0000\n"
 "Last-Translator: Ali 4129\n"
 "Language-Team: Persian (http://www.transifex.com/uget/uget/language/fa/)\n"
@@ -164,8 +164,8 @@ msgid ""
 "aria2 saw the specified number of 'resource not found' error. See --max-file-"
 "not-found option"
 msgstr ""
-"aria2 تعداد مشخص‌شده‌ای از خطای «منبع یافت نشد» را مشاهده کرد. به گزینه --max-"
-"file-not-found مراجعه کنید."
+"aria2 تعداد مشخص‌شده‌ای از خطای «منبع یافت نشد» را مشاهده کرد. به گزینه "
+"--max-file-not-found مراجعه کنید."
 
 #: uget/UgetPluginAria2.c:283
 msgid "aria2: speed was too slow."
@@ -347,11 +347,11 @@ msgstr "پایان دانلود"
 msgid "All queuing downloads have been completed."
 msgstr "تمام دانلودها پایان یافتند."
 
-#: ui-gtk/UgtkApp-ui.c:504
+#: ui-gtk/UgtkApp-ui.c:518
 msgid "Status"
 msgstr "وضعیت"
 
-#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkApp-ui.c:520 ui-gtk/UgtkMenubar-ui.c:180
 #: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
 #: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
 #: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
@@ -359,68 +359,68 @@ msgstr "وضعیت"
 msgid "Category"
 msgstr "دسته"
 
-#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
 #: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "تازه"
 
-#: ui-gtk/UgtkApp-ui.c:612
+#: ui-gtk/UgtkApp-ui.c:626
 msgid "Create new download"
 msgstr "ایجاد دانلود جدبد"
 
-#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
 #: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "دسته‌ی جدید"
 
-#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "دانلود گروهی از کلیپبورد"
 
-#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "دنباله گروهی sequence"
 
-#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
+#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "تورنت تازه"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "ابرپیوند تازه"
 
-#: ui-gtk/UgtkApp-ui.c:639
+#: ui-gtk/UgtkApp-ui.c:653
 msgid "Start"
 msgstr "شروع"
 
-#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkApp-ui.c:654 ui-gtk/UgtkMenubar-ui.c:256
 #: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "توقف"
 
-#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkApp-ui.c:655 ui-gtk/UgtkMenubar-ui.c:233
 #: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
 #: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "ویژگی‌ها"
 
-#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkApp-ui.c:658 ui-gtk/UgtkMenubar-ui.c:228
 #: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
 #: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "انتقال یک جایگاه به بالا"
 
-#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkApp-ui.c:659 ui-gtk/UgtkMenubar-ui.c:229
 #: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
 #: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "انتقال یک جایگاه به پایین"
 
-#: ui-gtk/UgtkApp-ui.c:646
+#: ui-gtk/UgtkApp-ui.c:660
 msgid "Move Top"
 msgstr "حرکت به بالاترین نقطهٔ فهرست"
 
-#: ui-gtk/UgtkApp-ui.c:647
+#: ui-gtk/UgtkApp-ui.c:661
 msgid "Move Bottom"
 msgstr "حرکت به پایین‌ترین قسمت فهرست"
 
@@ -524,8 +524,8 @@ msgstr "پیام"
 
 #. OK button
 #: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:177
+#: ui-gtk/UgtkFormatPicker.c:528 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_OK"
 
@@ -539,14 +539,16 @@ msgstr "این ویدیو به yt-dlp نیاز دارد"
 
 #: ui-gtk/UgtkApp.c:1786
 msgid ""
-"uGet uses the free program yt-dlp to download videos from web pages. Open "
-"the settings to get it or to select where it is."
-msgstr "uGet از برنامهٔ رایگان yt-dlp برای دانلود ویدیوها از صفحات وب استفاده می‌کند. برای دریافت آن یا انتخاب محل نصبش، تنظیمات را باز کنید."
+"uGet uses the free program yt-dlp to download videos from web pages. Open the"
+" settings to get it or to select where it is."
+msgstr ""
+"uGet از برنامهٔ رایگان yt-dlp برای دانلود ویدیوها از صفحات وب استفاده می‌کند."
+" برای دریافت آن یا انتخاب محل نصبش، تنظیمات را باز کنید."
 
 #. cancel button
 #. OK & cancel buttons
 #: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:524
 #: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
 #: ui-gtk/UgtkSettingDialog.c:175
 msgid "_Cancel"
@@ -639,8 +641,8 @@ msgstr "آیا مطمٔنید که میخواهید خارج شوید؟"
 #: ui-gtk/UgtkConfirmDialog.c:71
 msgid "Active downloads will stop and continue the next time you start uGet."
 msgstr ""
-"دانلودهای فعال متوقف خواهند شد. آن‌ها دفعهٔ بعد که uGet اجرا شود، ادامه خواهند "
-"یافت."
+"دانلودهای فعال متوقف خواهند شد. آن‌ها دفعهٔ بعد که uGet اجرا شود، ادامه "
+"خواهند یافت."
 
 #: ui-gtk/UgtkConfirmDialog.c:72
 msgid "_Quit"
@@ -704,7 +706,7 @@ msgstr "همانند سرور"
 msgid "_Folder:"
 msgstr "پوشه:"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:972
 msgid "Select Folder"
 msgstr "پوشه را برگزینید"
 
@@ -799,7 +801,7 @@ msgstr "ارگان کاربر:"
 msgid "Cookie file:"
 msgstr "فایل کوکی:"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1019
 msgid "Select Cookie File"
 msgstr "انتخاب فایل کوکی"
 
@@ -808,7 +810,7 @@ msgstr "انتخاب فایل کوکی"
 msgid "Post file:"
 msgstr "فایل پست:"
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1066
 msgid "Select Post File"
 msgstr "انتخاب فایل پست"
 
@@ -836,24 +838,44 @@ msgid ""
 "Warning: other people may be able to read or change the downloaded file and "
 "see your password."
 msgstr ""
-"هشدار: افراد دیگر ممکن است بتوانند فایل دانلود شده را بخوانند یا تغییر دهند "
-"و رمز عبور شما را ببینند."
+"هشدار: افراد دیگر ممکن است بتوانند فایل دانلود شده را بخوانند یا تغییر دهند و"
+" رمز عبور شما را ببینند."
 
 #: ui-gtk/UgtkDownloadForm.c:714
 msgid "Media format selected. Click to choose a different one."
 msgstr "فرمت رسانه انتخاب شده است. برای انتخاب فرمت دیگر کلیک کنید."
 
-#: ui-gtk/UgtkDownloadForm.c:939
+#: ui-gtk/UgtkDownloadForm.c:824
 msgid "Could not fetch media formats"
 msgstr "نمی‌توان فرمت‌های رسانه‌ای را بازیابی کرد"
 
-#: ui-gtk/UgtkFormatPicker.c:179
-msgid "Select media format"
-msgstr "فرمت رسانه را انتخاب کنید"
+#: ui-gtk/UgtkFormatPicker.c:129
+msgid "Best quality"
+msgstr "بهترین کیفیت"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
-msgid "_Download"
-msgstr "دانلود"
+#: ui-gtk/UgtkFormatPicker.c:341
+msgid "Recommended"
+msgstr "پیشنهادی"
+
+#: ui-gtk/UgtkFormatPicker.c:371
+msgid "Video"
+msgstr "ویدیو"
+
+#: ui-gtk/UgtkFormatPicker.c:373
+msgid "Sound only"
+msgstr "فقط صدا"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "Fewer formats"
+msgstr "قالب‌های کمتر"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "All formats"
+msgstr "همهٔ قالب‌ها"
+
+#: ui-gtk/UgtkFormatPicker.c:476
+msgid "Select quality"
+msgstr "انتخاب کیفیت"
 
 #: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
@@ -1138,6 +1160,10 @@ msgstr "کپی همه"
 #: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "بدون نام"
+
+#: ui-gtk/UgtkNodeDialog.c:147
+msgid "_Download"
+msgstr "دانلود"
 
 #: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"
@@ -1634,7 +1660,8 @@ msgstr "_جستجوی ویدیو در صفحات وب"
 #: ui-gtk/UgtkSettingForm.c:576
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
-msgstr "بزرگنمایی‌کننده در فیلد لینک دانلود جدید، فرمت‌های موجود را فهرست می‌کند"
+msgstr ""
+"بزرگنمایی‌کننده در فیلد لینک دانلود جدید، فرمت‌های موجود را فهرست می‌کند"
 
 #: ui-gtk/UgtkSettingForm.c:580
 msgid "Format"

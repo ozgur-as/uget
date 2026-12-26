@@ -6,6 +6,7 @@
 - Updated all translations and rewrote the Turkish one
 - Fixed downloads that failed or never ended when they were resumed after
   all data had been saved
+- The list of video formats shows each quality once, with its total size
 - YouTube links from 2.2.3, the command line and batches are downloaded with
   yt-dlp. uGet helps to set it up if it is not installed
 - Restored the Windows build. It uses MSYS2, see `BUILDING.md`

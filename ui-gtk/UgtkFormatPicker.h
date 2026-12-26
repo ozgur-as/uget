@@ -27,17 +27,20 @@
 extern "C" {
 #endif
 
-// Called once with the picked format (still owned by the result), or NULL
-// if the user cancelled. The result must remain valid until after the
-// callback runs; the picker does NOT take ownership of either the result
-// or the format.
-typedef void (*UgtkFormatPickerCallback)(UgetFormat* picked, void* user_data);
+// Called once with the picked choice, or NULL if the user cancelled. The choice
+// is only valid in the callback. The result must remain valid until after the
+// callback runs; the picker does NOT take ownership of it.
+typedef void (*UgtkFormatPickerCallback)(const UgetFormatChoice* picked,
+                                         void* user_data);
 
 // Show the picker. The result is read-only — caller retains ownership and
 // must keep it alive until callback fires. The returned window is destroyed
 // before the callback runs.
+// max_height and preferred_ext are settings of the user, 0 and NULL = best.
 GtkWindow*  ugtk_format_picker_show (GtkWindow*               parent,
                                      UgetResolverResult*      result,
+                                     int                      max_height,
+                                     const char*              preferred_ext,
                                      UgtkFormatPickerCallback callback,
                                      void*                    user_data);
 

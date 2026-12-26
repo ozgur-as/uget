@@ -7,8 +7,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
-"Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 06:01+0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 06:19+0300\n"
 "PO-Revision-Date: 2017-04-09 14:59+0000\n"
 "Last-Translator: Naofumi\n"
 "Language-Team: Japanese (http://www.transifex.com/uget/uget/language/ja/)\n"
@@ -85,8 +85,7 @@ msgstr "フォルダーを作成できません。"
 #. UGET_EVENT_ERROR_FOLDER_CREATE_FAILED
 #: uget/UgetEvent.c:83
 msgid "File can't be created (bad filename or file exist)."
-msgstr ""
-"ファイルを作成できません (ファイル名が正しくないか、ファイルが存在します)。"
+msgstr "ファイルを作成できません (ファイル名が正しくないか、ファイルが存在します)。"
 
 #. UGET_EVENT_ERROR_FILE_CREATE_FAILED
 #: uget/UgetEvent.c:84
@@ -161,8 +160,7 @@ msgid ""
 "aria2 saw the specified number of 'resource not found' error. See --max-file-"
 "not-found option"
 msgstr ""
-"aria2 で指定された回数の「リソースが見つかりません」エラーが発生しました。--"
-"max-file-not-found オプションを参照してください。"
+"aria2 で指定された回数の「リソースが見つかりません」エラーが発生しました。--max-file-not-found オプションを参照してください。"
 
 #: uget/UgetPluginAria2.c:283
 msgid "aria2: speed was too slow."
@@ -197,9 +195,7 @@ msgstr "aria2 が同じ情報ハッシュの torrent をダウンロードして
 
 #: uget/UgetPluginAria2.c:292
 msgid "aria2: file already existed. See --allow-overwrite option."
-msgstr ""
-"aria2: ファイルがすでに存在します。 --allow-overwrite オプションを参照してく"
-"ださい。"
+msgstr "aria2: ファイルがすでに存在します。 --allow-overwrite オプションを参照してください。"
 
 #. _("Output file can't be renamed."),
 #: uget/UgetPluginAria2.c:294
@@ -208,8 +204,7 @@ msgstr "aria2: 既存のファイルを開くことができませんでした�
 
 #: uget/UgetPluginAria2.c:295
 msgid "aria2: could not create new file or truncate existing file."
-msgstr ""
-"aria2: 新しいファイルを作成、または既存のファイルを削除できませんでした。"
+msgstr "aria2: 新しいファイルを作成、または既存のファイルを削除できませんでした。"
 
 #: uget/UgetPluginAria2.c:296
 msgid "aria2: file I/O error occurred."
@@ -243,9 +238,7 @@ msgstr "aria2: HTTP 認証に失敗しました。"
 
 #: uget/UgetPluginAria2.c:305
 msgid "aria2: could not parse bencoded file(usually .torrent file)."
-msgstr ""
-"aria2: bencode されたファイル (通常 .torrent ファイル) を解析できませんでし"
-"た。"
+msgstr "aria2: bencode されたファイル (通常 .torrent ファイル) を解析できませんでした。"
 
 #: uget/UgetPluginAria2.c:306
 msgid "aria2: torrent file was corrupted or missing information."
@@ -259,9 +252,7 @@ msgstr "aria2: Magnet URI が間違っています。"
 msgid ""
 "aria2: bad/unrecognized option was given or unexpected option argument was "
 "given."
-msgstr ""
-"aria2: 間違った/認識できないオプションが指定されたか、予期しないオプション引"
-"数が指定されました。"
+msgstr "aria2: 間違った/認識できないオプションが指定されたか、予期しないオプション引数が指定されました。"
 
 #: uget/UgetPluginAria2.c:309
 msgid "aria2: remote server was unable to handle the request."
@@ -350,11 +341,11 @@ msgstr "ダウロード完了"
 msgid "All queuing downloads have been completed."
 msgstr "すべてのキューのダウンロードが完了しました。"
 
-#: ui-gtk/UgtkApp-ui.c:504
+#: ui-gtk/UgtkApp-ui.c:518
 msgid "Status"
 msgstr "ステータス"
 
-#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkApp-ui.c:520 ui-gtk/UgtkMenubar-ui.c:180
 #: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
 #: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
 #: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
@@ -362,68 +353,68 @@ msgstr "ステータス"
 msgid "Category"
 msgstr "カテゴリー"
 
-#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
 #: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "新規"
 
-#: ui-gtk/UgtkApp-ui.c:612
+#: ui-gtk/UgtkApp-ui.c:626
 msgid "Create new download"
 msgstr "新規ダウンロードを作成"
 
-#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
 #: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "新規カテゴリー"
 
-#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "クリップボード一括"
 
-#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "URL 順序一括"
 
-#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
+#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "新規 Torrent"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "新規 Metalink"
 
-#: ui-gtk/UgtkApp-ui.c:639
+#: ui-gtk/UgtkApp-ui.c:653
 msgid "Start"
 msgstr "開始"
 
-#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkApp-ui.c:654 ui-gtk/UgtkMenubar-ui.c:256
 #: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "一時停止"
 
-#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkApp-ui.c:655 ui-gtk/UgtkMenubar-ui.c:233
 #: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
 #: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "プロパティ"
 
-#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkApp-ui.c:658 ui-gtk/UgtkMenubar-ui.c:228
 #: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
 #: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "1つ上の位置に移動"
 
-#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkApp-ui.c:659 ui-gtk/UgtkMenubar-ui.c:229
 #: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
 #: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "1つ下に移動"
 
-#: ui-gtk/UgtkApp-ui.c:646
+#: ui-gtk/UgtkApp-ui.c:660
 msgid "Move Top"
 msgstr "リストの一番上に移動"
 
-#: ui-gtk/UgtkApp-ui.c:647
+#: ui-gtk/UgtkApp-ui.c:661
 msgid "Move Bottom"
 msgstr "リストの一番下へ移動"
 
@@ -527,8 +518,8 @@ msgstr "メッセージ"
 
 #. OK button
 #: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:177
+#: ui-gtk/UgtkFormatPicker.c:528 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "OK(_O)"
 
@@ -542,14 +533,16 @@ msgstr "この動画には yt-dlp が必要です"
 
 #: ui-gtk/UgtkApp.c:1786
 msgid ""
-"uGet uses the free program yt-dlp to download videos from web pages. Open "
-"the settings to get it or to select where it is."
-msgstr "uGetは、ウェブページから動画をダウンロードするために、フリーソフトのyt-dlpを使用しています。設定画面を開いて、yt-dlpを入手するか、その保存場所を選択してください。"
+"uGet uses the free program yt-dlp to download videos from web pages. Open the"
+" settings to get it or to select where it is."
+msgstr ""
+"uGetは、ウェブページから動画をダウンロードするために、フリーソフトのyt-dlpを使用しています。設定画面を開いて、yt-"
+"dlpを入手するか、その保存場所を選択してください。"
 
 #. cancel button
 #. OK & cancel buttons
 #: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:524
 #: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
 #: ui-gtk/UgtkSettingDialog.c:175
 msgid "_Cancel"
@@ -615,9 +608,7 @@ msgstr "URI 一致条件"
 #: ui-gtk/UgtkCategoryForm.c:77
 msgid ""
 "Matching downloads are added to this category. Separate the values with ';'."
-msgstr ""
-"これらの値に一致するダウンロードが、このカテゴリに追加されます。複数の値はセ"
-"ミコロン（;）で区切ってください。"
+msgstr "これらの値に一致するダウンロードが、このカテゴリに追加されます。複数の値はセミコロン（;）で区切ってください。"
 
 #: ui-gtk/UgtkCategoryForm.c:79
 msgid "Matched _Hosts:"
@@ -641,8 +632,7 @@ msgstr "終了してもよろしいですか?"
 
 #: ui-gtk/UgtkConfirmDialog.c:71
 msgid "Active downloads will stop and continue the next time you start uGet."
-msgstr ""
-"進行中のダウンロードは停止されます。次回 uGet を起動した際に再開されます。"
+msgstr "進行中のダウンロードは停止されます。次回 uGet を起動した際に再開されます。"
 
 #: ui-gtk/UgtkConfirmDialog.c:72
 msgid "_Quit"
@@ -659,8 +649,7 @@ msgstr "ファイルを削除してもよろしいですか?"
 #: ui-gtk/UgtkConfirmDialog.c:78
 msgid ""
 "Selected downloads and their files will be deleted. This cannot be undone."
-msgstr ""
-"選択したダウンロードとそのファイルは削除されます。この操作は元に戻せません。"
+msgstr "選択したダウンロードとそのファイルは削除されます。この操作は元に戻せません。"
 
 #: ui-gtk/UgtkConfirmDialog.c:79 ui-gtk/UgtkConfirmDialog.c:86
 msgid "_Delete"
@@ -706,7 +695,7 @@ msgstr "サーバー上と同じ"
 msgid "_Folder:"
 msgstr "フォルダー(_F):"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:972
 msgid "Select Folder"
 msgstr "フォルダーを選択"
 
@@ -801,7 +790,7 @@ msgstr "User Agent:"
 msgid "Cookie file:"
 msgstr "Cookie ファイル:"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1019
 msgid "Select Cookie File"
 msgstr "Cookie ファイルを選択"
 
@@ -810,7 +799,7 @@ msgstr "Cookie ファイルを選択"
 msgid "Post file:"
 msgstr "Post ファイル:"
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1066
 msgid "Select Post File"
 msgstr "Post ファイルを選択"
 
@@ -837,25 +826,43 @@ msgstr "信頼できるサーバーでのみこれを使用してください"
 msgid ""
 "Warning: other people may be able to read or change the downloaded file and "
 "see your password."
-msgstr ""
-"警告：他の人がダウンロードしたファイルを読み取ったり変更したりして、あなたの"
-"パスワードを閲覧できる可能性があります。"
+msgstr "警告：他の人がダウンロードしたファイルを読み取ったり変更したりして、あなたのパスワードを閲覧できる可能性があります。"
 
 #: ui-gtk/UgtkDownloadForm.c:714
 msgid "Media format selected. Click to choose a different one."
 msgstr "選択されたメディア形式。クリックして別の形式を選択してください。"
 
-#: ui-gtk/UgtkDownloadForm.c:939
+#: ui-gtk/UgtkDownloadForm.c:824
 msgid "Could not fetch media formats"
 msgstr "メディア形式を取得できませんでした"
 
-#: ui-gtk/UgtkFormatPicker.c:179
-msgid "Select media format"
-msgstr "メディア形式を選択"
+#: ui-gtk/UgtkFormatPicker.c:129
+msgid "Best quality"
+msgstr "最高品質"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
-msgid "_Download"
-msgstr "ダウンロード(_D)"
+#: ui-gtk/UgtkFormatPicker.c:341
+msgid "Recommended"
+msgstr "おすすめ"
+
+#: ui-gtk/UgtkFormatPicker.c:371
+msgid "Video"
+msgstr "動画"
+
+#: ui-gtk/UgtkFormatPicker.c:373
+msgid "Sound only"
+msgstr "音声のみ"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "Fewer formats"
+msgstr "形式を減らす"
+
+#: ui-gtk/UgtkFormatPicker.c:406
+msgid "All formats"
+msgstr "すべての形式"
+
+#: ui-gtk/UgtkFormatPicker.c:476
+msgid "Select quality"
+msgstr "画質の選択"
 
 #: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
@@ -1140,6 +1147,10 @@ msgstr "すべてコピー"
 #: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "名前なし"
+
+#: ui-gtk/UgtkNodeDialog.c:147
+msgid "_Download"
+msgstr "ダウンロード(_D)"
 
 #: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"
@@ -1617,9 +1628,7 @@ msgstr "yt-dlpはすぐに使用可能です。"
 
 #: ui-gtk/UgtkSettingForm.c:519
 msgid "yt-dlp was not found. Install it or set its path above."
-msgstr ""
-"yt-dlpが見つかりませんでした。インストールするか、上記でそのパスを設定してく"
-"ださい。"
+msgstr "yt-dlpが見つかりませんでした。インストールするか、上記でそのパスを設定してください。"
 
 #: ui-gtk/UgtkSettingForm.c:550 ui-gtk/UgtkSettingForm.c:596
 msgid "Select yt-dlp"
@@ -1636,9 +1645,7 @@ msgstr "ウェブページ上の動画検索(_V)"
 #: ui-gtk/UgtkSettingForm.c:576
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
-msgstr ""
-"新規ダウンロードのリンクフィールドにある拡大鏡アイコンをクリックすると、利用"
-"可能な形式の一覧が表示されます"
+msgstr "新規ダウンロードのリンクフィールドにある拡大鏡アイコンをクリックすると、利用可能な形式の一覧が表示されます"
 
 #: ui-gtk/UgtkSettingForm.c:580
 msgid "Format"

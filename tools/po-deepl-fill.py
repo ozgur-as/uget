@@ -144,6 +144,16 @@ PER_STRING_CONTEXT = {
                          "only its icon in the system tray, not its window.",
     "uGet stays in the tray": "Hint. The icon of uGet stays in the system tray.",
     "Requires yt-dlp": "Hint. yt-dlp is the name of a program.",
+    "Select quality": "Title of a window that lists the qualities of a video: "
+                      "2160p, 1080p, 720p.",
+    "Video": "Heading (noun) above the list of video qualities.",
+    "Sound only": "Heading in a list of video qualities. The user gets only "
+                  "the sound of the video, without the picture.",
+    "Recommended": "Small label next to one of the video qualities.",
+    "Best quality": "Hint next to an audio format. It has the best sound "
+                    "quality.",
+    "All formats": "Button that shows the complete list of video formats.",
+    "Fewer formats": "Button that shows the short list of video formats again.",
     "This video needs yt-dlp": "Title of a question. yt-dlp is the name of a "
                                "program that is not installed.",
     "Open _Settings": "Button that opens the settings of uGet.",

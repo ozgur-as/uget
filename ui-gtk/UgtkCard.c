@@ -60,8 +60,11 @@ static void  on_row_activated (GtkListBox* card, GtkListBoxRow* row, gpointer da
 	if (GTK_IS_SWITCH (widget) && gtk_widget_is_sensitive (widget))
 		gtk_switch_set_active (GTK_SWITCH (widget),
 				!gtk_switch_get_active (GTK_SWITCH (widget)));
-	else if (widget)
+	else if (widget) {
 		gtk_widget_grab_focus (widget);
+		if (GTK_IS_CHECK_BUTTON (widget))
+			gtk_check_button_set_active (GTK_CHECK_BUTTON (widget), TRUE);
+	}
 }
 
 GtkWidget*  ugtk_card_page_new (GtkBox** page)
