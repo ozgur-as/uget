@@ -49,13 +49,10 @@ struct UgtkScheduleForm
 {
 	GtkWidget*      self;
 
-	GtkWidget*      enable;
+	GtkSwitch*      enable;
+	GtkWidget*      options;	// card for drawing and spin_speed
 
 	GtkWidget*      drawing;
-	guint           drawing_offset;
-
-	GtkWidget*      caption;
-	GtkLabel*       time_tips;
 	GtkSpinButton*  spin_speed;
 
 	int             state[7][24];	// 1 week, 7 days, 24 hours

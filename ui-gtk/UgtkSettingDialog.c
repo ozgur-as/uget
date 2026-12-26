@@ -41,15 +41,9 @@
 #include <UgUtil.h>
 #include <UgtkSettingDialog.h>
 #include <UgtkUtil.h>
+#include <UgtkCard.h>
 
 #include <glib/gi18n.h>
-
-static inline void set_margin_all(GtkWidget* w, int m) {
-	gtk_widget_set_margin_start(w, m);
-	gtk_widget_set_margin_end(w, m);
-	gtk_widget_set_margin_top(w, m);
-	gtk_widget_set_margin_bottom(w, m);
-}
 
 // Callback
 static void on_selection_changed (GtkSingleSelection* sel, GParamSpec* pspec, UgtkSettingDialog* sdialog);
@@ -57,72 +51,82 @@ static void on_setting_ok (GtkWidget* button, UgtkSettingDialog* sdialog);
 static void on_setting_cancel (GtkWidget* button, UgtkSettingDialog* sdialog);
 static gboolean on_setting_close_request (GtkWindow* window, UgtkSettingDialog* sdialog);
 
+static const char* const page_icons[] = {
+	"uget-appearance-symbolic",
+	"uget-clipboard-symbolic",
+	"uget-speed-symbolic",
+	"uget-scheduler-symbolic",
+	"uget-plugin-symbolic",
+	"uget-media-symbolic",
+	"uget-other-symbolic",
+};
+
 // Factory callbacks for sidebar list
 static void sidebar_setup_cb (GtkSignalListItemFactory* factory,
                                GtkListItem* list_item, gpointer user_data)
 {
+	GtkWidget* hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 10);
 	GtkWidget* label = gtk_label_new (NULL);
+
+	gtk_box_append (GTK_BOX (hbox), gtk_image_new ());
 	gtk_label_set_xalign (GTK_LABEL (label), 0.0);
-	gtk_widget_set_margin_start (label, 6);
-	gtk_widget_set_margin_end (label, 6);
-	gtk_widget_set_margin_top (label, 4);
-	gtk_widget_set_margin_bottom (label, 4);
-	gtk_list_item_set_child (list_item, label);
+	gtk_box_append (GTK_BOX (hbox), label);
+	gtk_list_item_set_child (list_item, hbox);
 }
 
 static void sidebar_bind_cb (GtkSignalListItemFactory* factory,
                               GtkListItem* list_item, gpointer user_data)
 {
 	GtkStringObject* obj = gtk_list_item_get_item (list_item);
-	GtkWidget* label = gtk_list_item_get_child (list_item);
+	GtkWidget* image = gtk_widget_get_first_child (gtk_list_item_get_child (list_item));
+	GtkWidget* label = gtk_widget_get_next_sibling (image);
+	guint      pos = gtk_list_item_get_position (list_item);
+
+	if (pos < G_N_ELEMENTS (page_icons))
+		gtk_image_set_from_icon_name (GTK_IMAGE (image), page_icons[pos]);
 	gtk_label_set_text (GTK_LABEL (label), gtk_string_object_get_string (obj));
+}
+
+// add form to a new page
+static GtkBox*  add_page (UgtkSettingDialog* dialog, const char* title, GtkWidget* form)
+{
+	GtkWidget*  scrolled;
+	GtkBox*     page;
+
+	scrolled = ugtk_card_page_new (&page);
+	gtk_box_append (page, form);
+	ugtk_setting_dialog_add (dialog, title, scrolled);
+	return page;
 }
 
 UgtkSettingDialog*  ugtk_setting_dialog_new (const gchar* title, GtkWindow* parent)
 {
-	PangoContext*  context;
-	PangoLayout*   layout;
-	int            text_width;
 	UgtkSettingDialog*  dialog;
+	GtkSignalListItemFactory* factory;
 	GtkWidget*  widget;
-	GtkBox*     vbox;
-	GtkBox*     hbox;
-
-	GtkBox*     button_box;
 	GtkWidget*  cancel_button;
 	GtkWidget*  ok_button;
-	GtkSignalListItemFactory* factory;
+	GtkBox*     vbox;
+	GtkBox*     hbox;
+	GtkBox*     page;
+	GtkBox*     button_box;
 
 	dialog = g_malloc0 (sizeof (UgtkSettingDialog));
 	dialog->self = (GtkWindow*) gtk_window_new ();
 	gtk_window_set_title (dialog->self, title);
+	gtk_window_set_default_size (dialog->self, 780, 600);
 	gtk_window_set_transient_for (dialog->self, parent);
 	gtk_window_set_destroy_with_parent (dialog->self, TRUE);
 	gtk_window_set_modal (dialog->self, TRUE);
 	ugtk_window_close_on_escape (dialog->self);
 
 	// main vertical layout
-	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
+	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
 	gtk_window_set_child (dialog->self, (GtkWidget*) vbox);
-	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
+	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
 	gtk_widget_set_vexpand ((GtkWidget*) hbox, TRUE);
 	gtk_box_append (vbox, GTK_WIDGET (hbox));
-	// Notebook
-	widget = gtk_notebook_new ();
-	gtk_widget_set_size_request (widget, 430, 320);
-	gtk_box_append (hbox, widget);
-	dialog->notebook = (GtkNotebook*) widget;
-	gtk_notebook_set_show_tabs (dialog->notebook, FALSE);
-	gtk_notebook_set_show_border (dialog->notebook, FALSE);
-	// get text width
-	context = gtk_widget_get_pango_context (widget);
-	layout = pango_layout_new (context);
-	pango_layout_set_text (layout, "User Interface", -1);
-	pango_layout_get_pixel_size (layout, &text_width, NULL);
-	g_object_unref (layout);
-	text_width = text_width * 5 / 3;
-	if (text_width < 130)
-		text_width = 130;
+
 	// Sidebar ListView
 	dialog->string_list = gtk_string_list_new (NULL);
 	dialog->selection = gtk_single_selection_new (G_LIST_MODEL (dialog->string_list));
@@ -133,73 +137,39 @@ UgtkSettingDialog*  ugtk_setting_dialog_new (const gchar* title, GtkWindow* pare
 			GTK_SELECTION_MODEL (dialog->selection),
 			GTK_LIST_ITEM_FACTORY (factory)));
 	widget = GTK_WIDGET (dialog->list_view);
-	gtk_widget_set_size_request (widget, text_width, 120);
-	gtk_box_prepend (hbox, widget);
+	gtk_widget_add_css_class (widget, "uget-settings-sidebar");
+	gtk_widget_set_size_request (widget, 190, -1);
+	gtk_box_append (hbox, widget);
+	// pages
+	widget = (GtkWidget*) ugtk_card_stack_new ();
+	gtk_widget_set_hexpand (widget, TRUE);
+	gtk_box_append (hbox, widget);
+	dialog->stack = (GtkStack*) widget;
 	g_signal_connect (dialog->selection, "notify::selected",
 			G_CALLBACK (on_selection_changed), dialog);
 
-	// ------------------------------------------------------------------------
-	// UI settings page
-	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
-	set_margin_all ((GtkWidget*) vbox, 2);
+	// order of pages: UgtkSettingPage
 	ugtk_user_interface_form_init (&dialog->ui);
-	gtk_box_append (vbox, dialog->ui.self);
-	ugtk_setting_dialog_add (dialog, _("User Interface"), (GtkWidget*) vbox);
-
-	// ------------------------------------------------------------------------
-	// Clipboard settings page
+	add_page (dialog, _("User Interface"), dialog->ui.self);
 	ugtk_clipboard_form_init (&dialog->clipboard);
-	set_margin_all (dialog->clipboard.self, 2);
-	ugtk_setting_dialog_add (dialog, _("Clipboard"), dialog->clipboard.self);
-
-	// ------------------------------------------------------------------------
-	// Bandwidth settings page
+	add_page (dialog, _("Clipboard"), dialog->clipboard.self);
 	ugtk_bandwidth_form_init (&dialog->bandwidth);
-	set_margin_all (dialog->bandwidth.self, 2);
-	ugtk_setting_dialog_add (dialog, _("Bandwidth"), dialog->bandwidth.self);
-
-	// ------------------------------------------------------------------------
-	// Scheduler settings page
+	add_page (dialog, _("Bandwidth"), dialog->bandwidth.self);
 	ugtk_schedule_form_init (&dialog->scheduler);
-	set_margin_all (dialog->scheduler.self, 2);
-	ugtk_setting_dialog_add (dialog, _("Scheduler"), dialog->scheduler.self);
-
-	// ------------------------------------------------------------------------
-	// Plugin settings page
+	add_page (dialog, _("Scheduler"), dialog->scheduler.self);
 	ugtk_plugin_form_init (&dialog->plugin);
-	set_margin_all (dialog->plugin.self, 2);
-	ugtk_setting_dialog_add (dialog, _("Plug-in"), dialog->plugin.self);
-
-	// ------------------------------------------------------------------------
-	// Media page
+	add_page (dialog, _("Plug-in"), dialog->plugin.self);
 	ugtk_resolver_form_init (&dialog->resolver);
-	set_margin_all (dialog->resolver.self, 2);
-	ugtk_setting_dialog_add (dialog, _("Media"), dialog->resolver.self);
-
-	// ------------------------------------------------------------------------
-	// Others settings page
-	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
-	set_margin_all ((GtkWidget*) vbox, 2);
-	ugtk_setting_dialog_add (dialog, _("Others"), (GtkWidget*) vbox);
-
-	ugtk_commandline_form_init (&dialog->commandline);
-	gtk_box_append (vbox, dialog->commandline.self);
-	gtk_box_append (vbox, gtk_label_new (""));
+	add_page (dialog, _("Media"), dialog->resolver.self);
 	ugtk_auto_save_form_init (&dialog->auto_save);
-	gtk_box_append (vbox, dialog->auto_save.self);
-	gtk_box_append (vbox, gtk_label_new (""));
+	page = add_page (dialog, _("Others"), dialog->auto_save.self);
+	ugtk_commandline_form_init (&dialog->commandline);
+	gtk_box_append (page, dialog->commandline.self);
 	ugtk_completion_form_init (&dialog->completion);
-	gtk_box_append (vbox, dialog->completion.self);
+	gtk_box_append (page, dialog->completion.self);
 
-	gtk_widget_set_visible ((GtkWidget*) hbox, TRUE);
-
-	// button box at bottom (use the main vbox, not the per-page one)
-	vbox = (GtkBox*) gtk_widget_get_parent ((GtkWidget*) hbox);
-	button_box = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-	gtk_widget_set_halign ((GtkWidget*) button_box, GTK_ALIGN_END);
-	gtk_widget_set_margin_top ((GtkWidget*) button_box, 6);
-	gtk_widget_set_margin_bottom ((GtkWidget*) button_box, 6);
-	gtk_widget_set_margin_end ((GtkWidget*) button_box, 6);
+	// button box at bottom
+	button_box = ugtk_dialog_button_box_new ();
 	gtk_box_append (vbox, (GtkWidget*) button_box);
 	cancel_button = gtk_button_new_with_mnemonic (_("_Cancel"));
 	gtk_box_append (button_box, cancel_button);
@@ -259,14 +229,28 @@ void  ugtk_setting_dialog_add (UgtkSettingDialog* sdialog,
                                const gchar* title,
                                GtkWidget*   page)
 {
+	char  name[16];
+
+	g_snprintf (name, sizeof (name), "%u",
+			g_list_model_get_n_items (G_LIST_MODEL (sdialog->string_list)));
+	gtk_stack_add_named (sdialog->stack, page, name);
 	gtk_string_list_append (sdialog->string_list, title);
-	gtk_notebook_append_page (sdialog->notebook, page, gtk_label_new (title));
+}
+
+static void  show_page (UgtkSettingDialog* sdialog, guint nth)
+{
+	char  name[16];
+
+	g_snprintf (name, sizeof (name), "%u", nth);
+	// pages are not ready while the first title is added
+	if (gtk_stack_get_child_by_name (sdialog->stack, name))
+		gtk_stack_set_visible_child_name (sdialog->stack, name);
 }
 
 void  ugtk_setting_dialog_set_page (UgtkSettingDialog* sdialog, int nth)
 {
 	gtk_single_selection_set_selected (sdialog->selection, nth);
-	gtk_notebook_set_current_page (sdialog->notebook, nth);
+	show_page (sdialog, nth);
 }
 
 // ----------------------------------------------------------------------------
@@ -276,7 +260,7 @@ static void on_selection_changed (GtkSingleSelection* sel, GParamSpec* pspec, Ug
 {
 	guint nth = gtk_single_selection_get_selected (sel);
 	if (nth != GTK_INVALID_LIST_POSITION)
-		gtk_notebook_set_current_page (sdialog->notebook, nth);
+		show_page (sdialog, nth);
 }
 
 static void on_setting_ok (GtkWidget* button, UgtkSettingDialog* sdialog)

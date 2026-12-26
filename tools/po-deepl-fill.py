@@ -96,6 +96,54 @@ PER_STRING_CONTEXT = {
            "Char. This one numbers the generated URLs with digits.",
     "Char": "One of three batch-sequence types offered together: None, Num, "
             "Char. This one labels the generated URLs with letters.",
+    "Limits": "Heading (plural noun) above speed limits and the maximum number "
+              "of downloads.",
+    "Request": "Heading (noun) above the options of the HTTP request: referrer, "
+               "user agent, cookie file and POST data.",
+    "Format": "Heading (noun) above the resolution and file format of videos.",
+    "Type": "Label (noun) of a drop-down that selects the type of proxy: HTTP, "
+            "SOCKS4 or SOCKS5.",
+    "Preview": "Heading (noun) above the list of links that will be added.",
+    "Progress": "Column title (noun) above the progress bars of downloads.",
+    "Downloads": "Heading (plural noun) above the settings about downloads.",
+    "New downloads": "Tab title (plural noun) in the settings of a category. "
+                     "The options on it are used for downloads that are added "
+                     "to the category later.",
+    "No downloads": "Shown in the middle of the window when the list of "
+                    "downloads is empty.",
+    "File types": "Label (plural noun) of a list of file name extensions.",
+    "Command": "Label (noun) of a text field that contains a shell command.",
+    "Command after an error": "Label of a text field that contains a shell "
+                              "command. It is run if a download failed.",
+    "_Link": "Label (noun) of a text field that contains a web address.",
+    "File _name": "Label (noun) of a text field.",
+    "_Connections": "Label (plural noun). The number of network connections "
+                    "used by one download.",
+    "_Start right away": "Label of a switch. If it is on, the new download "
+                         "starts as soon as it is added.",
+    "Turn off to add it paused": "Hint below the switch 'Start right away'. If "
+                                 "the user turns the switch off, the download "
+                                 "is added to the list in paused state.",
+    "Same as on the server": "Hint in the empty field 'File name'. The file "
+                             "keeps the name it has on the server.",
+    "Others wait in the queue": "Hint below 'Active downloads'. Downloads over "
+                                "this number wait in the queue.",
+    "The oldest ones are removed from the list":
+            "Hint below the maximum number of finished downloads. The oldest "
+            "downloads are removed.",
+    "Same as '--quiet'": "Hint below a switch. '--quiet' is a command-line "
+                         "option and must not be changed.",
+    "Secret token": "Label of a password field for the aria2 server.",
+    "_Quit": "Button that closes the uGet application. It does not power off "
+             "the computer.",
+    "_Delete": "Button in a question about deleting downloads.",
+    "Applies to pasted links": "Hint below 'Choose the best format "
+                               "automatically'. This is about links pasted into "
+                               "the window of a new download.",
+    "Start in the tray": "Label of a switch. When uGet is started, it shows "
+                         "only its icon in the system tray, not its window.",
+    "uGet stays in the tray": "Hint. The icon of uGet stays in the system tray.",
+    "Requires yt-dlp": "Hint. yt-dlp is the name of a program.",
 }
 
 # Where the msgid is too terse for any amount of context to disambiguate, hand
@@ -112,6 +160,31 @@ SOURCE_OVERRIDE = {
     "Remember": "Remember this choice",
     "Num": "Number",
     "Char": "Character",
+    # labels of switches. Verbs are read as orders to the user, so use nouns.
+    "_Start right away": "_Immediate start",
+    "Turn off to add it paused":
+            "If this is off, the download is added as paused",
+    "_Add links without asking": "_Automatic addition of copied links",
+    "Add downloads without asking": "Automatic addition of downloads",
+    "_Include links of video pages": "_Links to video pages as well",
+    "_Find videos in web pages": "_Video search on web pages",
+    "_Choose the best format automatically":
+            "_Automatic selection of the best format",
+    "_Save downloads and settings regularly":
+            "_Regular saving of downloads and settings",
+    "Do not check the server certificate":
+            "No verification of the server certificate",
+    "More connections can be faster":
+            "More connections can increase the download speed",
+    "Failed to save settings and downloads in this folder:":
+            "The settings and downloads could not be saved to this folder:",
+    "Active downloads will stop and continue the next time you start uGet.":
+            "Active downloads will be stopped. They will continue the next "
+            "time uGet is started.",
+    "Matching downloads are added to this category. Separate the values with "
+    "';'.":
+            "Downloads that match these values are added to this category. "
+            "Separate multiple values with a semicolon (;).",
 }
 
 
@@ -119,7 +192,7 @@ def api_base(key):
     return "https://api-free.deepl.com" if key.endswith(":fx") else "https://api.deepl.com"
 
 
-def call(key, path, params, attempts=6):
+def call(key, path, params, attempts=8):
     url = api_base(key) + path
     data = urllib.parse.urlencode(params, doseq=True).encode()
     for n in range(attempts):
@@ -234,7 +307,7 @@ def fill(path, lang, key, target, force=frozenset()):
             res = call(key, "/v2/translate", params)
         except urllib.error.HTTPError as e:
             print("%-9s HTTP %s: %s" % (lang, e.code, e.read().decode()[:200]))
-            return done
+            break          # keep what was translated so far
         for (first, last, _src, letter, trail, _c), tr in zip(chunk, res["translations"]):
             out = tr["text"].strip()
             if lang == "sr@latin":

@@ -281,24 +281,8 @@ static void ugtk_window_init_callback (struct UgtkWindow* window, UgtkApp* app)
 
 static void ugtk_toolbar_init_callback (struct UgtkToolbar* toolbar, UgtkApp* app)
 {
-	// create new
-	// g_signal_connect (toolbar->create, "clicked",
-	// 		G_CALLBACK (on_create_download), app);
 	g_signal_connect (toolbar->create_download, "clicked",
 			G_CALLBACK (on_create_download), app);
-	g_signal_connect_swapped (toolbar->create_category, "clicked",
-			G_CALLBACK (ugtk_app_create_category), app);
-	g_signal_connect_swapped (toolbar->create_sequence, "clicked",
-			G_CALLBACK (ugtk_app_sequence_batch), app);
-	g_signal_connect_swapped (toolbar->create_clipboard, "clicked",
-			G_CALLBACK (ugtk_app_clipboard_batch), app);
-	g_signal_connect_swapped (toolbar->create_torrent, "clicked",
-			G_CALLBACK (ugtk_app_create_torrent), app);
-	g_signal_connect_swapped (toolbar->create_metalink, "clicked",
-			G_CALLBACK (ugtk_app_create_metalink), app);
-	// save
-	g_signal_connect_swapped (toolbar->save, "clicked",
-			G_CALLBACK (ugtk_app_save_by_user), app);
 	// change status
 	g_signal_connect (toolbar->runnable, "clicked",
 			G_CALLBACK (on_set_download_runnable), app);

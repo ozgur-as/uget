@@ -59,67 +59,45 @@ struct UgtkDownloadForm
 	GtkWindow*     picker;		// format picker or NULL
 
 	// ----------------------------------------------------
-	// Page 1
+	// General
 	//
-	GtkWidget*  page1;
+	GtkWidget*  page_general;
+	GtkListBox* card;			// card for URI, file, folder, and category
 
-	GtkWidget*  uri_label;
 	GtkWidget*  uri_entry;
-//	GtkWidget*  url_button;
-
-	GtkWidget*  mirrors_label;
-	GtkWidget*  mirrors_entry;
-//	GtkWidget*  mirror_button;
-
-	GtkWidget*  file_label;
 	GtkWidget*  file_entry;
-//	GtkWidget*  file_button;
-
-	GtkWidget*  folder_combo;
 	GtkWidget*  folder_entry;
-//	GtkWidget*  folder_button;
 
-//	GtkWidget*  referrer_label;
-	GtkWidget*  referrer_entry;
-
-	// widgets for login fields
-//	GtkWidget*  username_label;
-	GtkWidget*  username_entry;
-//	GtkWidget*  password_label;
-	GtkWidget*  password_entry;
-
-	// widgets for Status
-	GtkWidget*  radio_runnable;
-	GtkWidget*  radio_pause;
-
-	// Connections per server
-	GtkWidget*  title_connections;
-	GtkWidget*  label_connections;
+	GtkSwitch*  start;			// start or pause
 	GtkWidget*  spin_connections;		// connections
 
 	// ----------------------------------------------------
-	// Page 2
+	// Login and proxy
 	//
-	GtkWidget*  page2;
+	GtkWidget*  page_login;
 
-	GtkWidget*  cookie_label;
-	GtkWidget*  cookie_entry;
-	GtkWidget*  post_label;
-	GtkWidget*  post_entry;
-	GtkWidget*  agent_label;	// user agent
-	GtkWidget*  agent_entry;
+	GtkWidget*  username_entry;
+	GtkWidget*  password_entry;
+
+	// ----------------------------------------------------
+	// Advanced
+	//
+	GtkWidget*  page_advanced;
 
 	GtkSpinButton*  spin_download_speed;
 	GtkSpinButton*  spin_upload_speed;
-
-//	GtkWidget*  spin_parts;
-//	GtkWidget*  spin_redirect;
 	GtkWidget*  spin_retry;		// counts
 	GtkWidget*  spin_delay;		// seconds
 
-	GtkCheckButton*   timestamp;
-	GtkCheckButton*   insecure;
-	GtkWidget*        insecure_warning;
+	GtkWidget*  mirrors_entry;
+	GtkWidget*  referrer_entry;
+	GtkWidget*  agent_entry;	// user agent
+	GtkWidget*  cookie_entry;
+	GtkWidget*  post_entry;
+
+	GtkSwitch*  timestamp;
+	GtkSwitch*  insecure;
+	GtkWidget*  insecure_warning;
 
 	// ----------------------------------------------------
 	// User changed entry

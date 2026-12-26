@@ -83,6 +83,7 @@ struct UgtkTraveler
 	struct {
 		GtkWidget*          self;       // GtkScrolledWindow
 		GtkColumnView*      view;
+		GtkWidget*          hint;       // visible if list is empty
 		UgtkNodeTree*       model;
 		GtkMultiSelection*  selection;
 		guint               n_selected;

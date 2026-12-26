@@ -51,6 +51,18 @@
 #include <glib/gi18n.h>
 
 
+// The key is only displayed, see ugtk_window_init_callback()
+static void menu_append_with_key (GMenu* menu, const char* label,
+                                  const char* action, const char* key)
+{
+	GMenuItem*  item;
+
+	item = g_menu_item_new (label, action);
+	g_menu_item_set_attribute (item, "accel", "s", key);
+	g_menu_append_item (menu, item);
+	g_object_unref (item);
+}
+
 void ugtk_menubar_init_ui (UgtkMenubar* menubar, void* accel_group)
 {
     GMenu *menu_model = g_menu_new ();
@@ -64,7 +76,7 @@ void ugtk_menubar_init_ui (UgtkMenubar* menubar, void* accel_group)
     submenu = g_menu_new ();
     
     // New Download / New Category
-    g_menu_append (submenu, _("New Download"), "win.new-download");
+    menu_append_with_key (submenu, _("New Download"), "win.new-download", "<Control>n");
     g_menu_append (submenu, _("New Category"), "win.new-category");
     
     // Batch Downloads (submenu)
@@ -96,7 +108,7 @@ void ugtk_menubar_init_ui (UgtkMenubar* menubar, void* accel_group)
 
     // Quit
     section = g_menu_new ();
-    g_menu_append (section, _("Quit"), "win.quit");
+    menu_append_with_key (section, _("Quit"), "win.quit", "<Control>q");
     g_menu_append_section (submenu, NULL, G_MENU_MODEL (section));
     g_object_unref (section);
 
@@ -232,11 +244,10 @@ void ugtk_menubar_init_ui (UgtkMenubar* menubar, void* accel_group)
     // --- Download Menu ---
     // =========================================================================
     submenu = g_menu_new ();
-    g_menu_append (submenu, _("New"), "win.download-new");
-    g_menu_append (submenu, _("Delete Entry"), "win.download-delete");
+    menu_append_with_key (submenu, _("New"), "win.download-new", "<Control>n");
+    menu_append_with_key (submenu, _("Delete Entry"), "win.download-delete", "Delete");
     g_menu_append (submenu, _("Delete Entry and File"), "win.download-delete-file");
     
-    section = g_menu_new ();
     section = g_menu_new ();
     g_menu_append (section, _("Open"), "win.download-open");
     g_menu_append (section, _("Open Containing Folder"), "win.download-open-folder");
@@ -313,23 +324,6 @@ void ugtk_menubar_init_ui (UgtkMenubar* menubar, void* accel_group)
     // --- Create Popover Menu Bar ---
     menubar->self = gtk_popover_menu_bar_new_from_model (G_MENU_MODEL (menu_model));
     g_object_unref (menu_model);
-
-	// Initialize all menu pointers to NULL (legacy)
-	menubar->file.create_download = NULL;
-	menubar->file.create_category = NULL;
-	menubar->file.create_torrent = NULL;
-	menubar->file.create_metalink = NULL;
-	menubar->file.batch.clipboard = NULL;
-	menubar->file.batch.sequence = NULL;
-	menubar->file.batch.text_import = NULL;
-	menubar->file.batch.html_import = NULL;
-	menubar->file.batch.text_export = NULL;
-	menubar->file.open_category = NULL;
-	menubar->file.save_category = NULL;
-	menubar->file.save = NULL;
-	menubar->file.offline_mode = NULL;
-	menubar->file.quit = NULL;
-    menubar->edit.settings = NULL;
 }
 
 // Action Callbacks
@@ -351,6 +345,14 @@ static void on_action_new_download (GSimpleAction *action, GVariant *parameter, 
 static void on_action_new_category (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
     UgtkApp *app = (UgtkApp*) user_data;
     ugtk_app_create_category (app);
+}
+
+static void on_action_new_torrent (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
+    ugtk_app_create_torrent ((UgtkApp*) user_data);
+}
+
+static void on_action_new_metalink (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
+    ugtk_app_create_metalink ((UgtkApp*) user_data);
 }
 
 static void on_action_delete_download (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
@@ -849,6 +851,8 @@ void ugtk_menubar_register_actions (UgtkApp *app)
         // File menu
         { "new-download", on_action_new_download, NULL, NULL, NULL, {0} },
         { "new-category", on_action_new_category, NULL, NULL, NULL, {0} },
+        { "new-torrent", on_action_new_torrent, NULL, NULL, NULL, {0} },
+        { "new-metalink", on_action_new_metalink, NULL, NULL, NULL, {0} },
         { "batch-clipboard", on_action_batch_clipboard, NULL, NULL, NULL, {0} },
         { "batch-sequence", on_action_batch_sequence, NULL, NULL, NULL, {0} },
         { "import-text", on_action_import_text, NULL, NULL, NULL, {0} },
@@ -1126,288 +1130,6 @@ void ugtk_menubar_register_actions (UgtkApp *app)
 }
 
 // =============================================================================
-// --- Popover Menu Hover Behavior (GTK3-like) ---
-// =============================================================================
-
-// CSS class for hover highlight
-#define HOVER_CLASS "uget-hover"
-
-// One-time CSS provider installation flag
-static gboolean hover_css_installed = FALSE;
-
-// Install CSS provider for hover class (called once)
-static void ensure_hover_css_installed (void)
-{
-    if (hover_css_installed)
-        return;
-    hover_css_installed = TRUE;
-    
-    GtkCssProvider *css = gtk_css_provider_new ();
-
-#if defined _WIN32 || defined _WIN64
-    // Windows: Neutralize GNOME-ish styling and enforce Windows Blue
-    gtk_css_provider_load_from_string (css,
-        // Reset rounded corners and shadows
-        "popover.menu, "
-        "popover.menu > contents, "
-        "popover.menu > contents > * { "
-        "  border-radius: 0px; box-shadow: none; background-image: none; "
-        "} "
-        "popover.menu > contents { "
-        "  background-color: #ffffff; border: 1px solid #888; padding: 2px; "
-        "} "
-        "popover.menu > arrow { background: transparent; border: none; } "
-
-        // Basic clean button style (normal state)
-        "modelbutton, "
-        "button.model { "
-        "  min-height: 22px; "
-        "  border-radius: 0px; "
-        "  color: #000000; "
-        "  background-color: #ffffff; "
-        "  background-image: none; "
-        "  transition: none; "
-        "} "
-        
-        // HOVER STATE - Use native :hover pseudo-class (maps to GTK_STATE_FLAG_PRELIGHT)
-        "modelbutton:hover, "
-        "button.model:hover { "
-        "  background-color: #3584e4 !important; "
-        "  color: #ffffff !important; "
-        "  background-image: none !important; "
-        "} "
-        
-        // Force ALL children (labels, images) to be white on hover
-        "modelbutton:hover *, "
-        "button.model:hover * { "
-        "  color: #ffffff !important; "
-        "} "
-    );
-#else
-    gtk_css_provider_load_from_string (css,
-        "popover.menu .uget-hover { "
-        "  background-image: none; "
-        "  background-color: alpha(@theme_fg_color, 0.1); "
-        "} "
-        // Kill the first-item flash when a menu opens. The menubar marks the
-        // first item selected/focused before the pointer is over it, briefly
-        // showing the selection highlight (background AND white text). Reset
-        // that highlight only while the item is NOT hovered, so real hover
-        // styling stays fully intact.
-        "popover.menu modelbutton:selected:not(:hover), "
-        "popover.menu modelbutton:focus:not(:hover), "
-        "popover.menu button.model:selected:not(:hover), "
-        "popover.menu button.model:focus:not(:hover) { "
-        "  background-color: transparent; "
-        "  background-image: none; "
-        "  color: @theme_fg_color; "
-        "}"
-    );
-#endif
-
-    // Use APPLICATION priority (highest built-in) to override theme
-    gtk_style_context_add_provider_for_display (
-        gdk_display_get_default (),
-        GTK_STYLE_PROVIDER (css),
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 100
-    );
-    g_object_unref (css);
-
-}
-
-// Walk widget tree recursively
-static void popover_walk_widgets (GtkWidget *w, GFunc fn, gpointer user_data)
-{
-    fn (w, user_data);
-    for (GtkWidget *c = gtk_widget_get_first_child (w); c != NULL; c = gtk_widget_get_next_sibling (c)) {
-        popover_walk_widgets (c, fn, user_data);
-    }
-}
-
-// Key for storing the hover CSS provider on the widget
-#define HOVER_CSS_KEY "uget-hover-css-provider"
-
-#if defined _WIN32 || defined _WIN64
-// Shared CSS providers (created once)
-static GtkCssProvider *hover_bg_css = NULL;   // For button background
-static GtkCssProvider *hover_text_css = NULL; // For label text color
-
-static void ensure_hover_providers (void)
-{
-    if (!hover_bg_css) {
-        hover_bg_css = gtk_css_provider_new ();
-        gtk_css_provider_load_from_string (hover_bg_css,
-            "* { "
-            "  background-color: #3584e4; "
-            "  background-image: none; "
-            "}"
-        );
-    }
-    if (!hover_text_css) {
-        hover_text_css = gtk_css_provider_new ();
-        // Use wildcard and !important to force white text
-        gtk_css_provider_load_from_string (hover_text_css,
-            "* { "
-            "  color: #ffffff !important; "
-            "  -gtk-icon-palette: success #ffffff, warning #ffffff, error #ffffff; "
-            "}"
-        );
-    }
-}
-
-// Key for storing original label text
-#define LABEL_ORIG_TEXT_KEY "uget-label-orig-text"
-
-// Find first GtkLabel child (shallow search, max 2 levels)
-static GtkLabel* find_label_child (GtkWidget *parent)
-{
-    for (GtkWidget *c = gtk_widget_get_first_child (parent); c != NULL; c = gtk_widget_get_next_sibling (c)) {
-        if (GTK_IS_LABEL (c))
-            return GTK_LABEL (c);
-        // Check grandchildren too
-        for (GtkWidget *gc = gtk_widget_get_first_child (c); gc != NULL; gc = gtk_widget_get_next_sibling (gc)) {
-            if (GTK_IS_LABEL (gc))
-                return GTK_LABEL (gc);
-        }
-    }
-    return NULL;
-}
-
-// Apply hover styling to a single button row
-// Uses per-widget CSS for background + Pango markup for text color
-static void apply_hover_to_row (GtkWidget *row, gboolean add)
-{
-    ensure_hover_providers ();
-    
-    // Apply background CSS to the row itself via per-widget provider
-    GtkStyleContext *ctx = gtk_widget_get_style_context (row);
-    if (add) {
-        gtk_style_context_add_provider (ctx, GTK_STYLE_PROVIDER (hover_bg_css), G_MAXUINT);
-    } else {
-        gtk_style_context_remove_provider (ctx, GTK_STYLE_PROVIDER (hover_bg_css));
-    }
-    
-    // Find the label and apply Pango markup for text color
-    // (CSS color doesn't work on labels in GTK4!)
-    GtkLabel *label = find_label_child (row);
-    if (label) {
-        GtkWidget *lw = GTK_WIDGET (label);
-        if (add) {
-            const gchar *orig = gtk_label_get_text (label);
-            if (orig && *orig) {
-                g_object_set_data_full (G_OBJECT (lw), LABEL_ORIG_TEXT_KEY, g_strdup (orig), g_free);
-                gchar *markup = g_markup_printf_escaped ("<span foreground=\"#ffffff\">%s</span>", orig);
-                gtk_label_set_markup (label, markup);
-                g_free (markup);
-            }
-        } else {
-            const gchar *orig = g_object_get_data (G_OBJECT (lw), LABEL_ORIG_TEXT_KEY);
-            if (orig) {
-                gtk_label_set_text (label, orig);
-                g_object_set_data (G_OBJECT (lw), LABEL_ORIG_TEXT_KEY, NULL);
-            }
-        }
-    }
-}
-#endif
-
-static void on_popover_row_enter (GtkEventControllerMotion *motion, double x, double y, gpointer user_data)
-{
-    GtkWidget *row = gtk_event_controller_get_widget (GTK_EVENT_CONTROLLER (motion));
-    if (!row) return;
-
-#if defined _WIN32 || defined _WIN64
-    apply_hover_to_row (row, TRUE);
-#else
-    gtk_widget_add_css_class (row, HOVER_CLASS);
-#endif
-    gtk_widget_queue_draw (row);
-}
-
-static void on_popover_row_leave (GtkEventControllerMotion *motion, gpointer user_data)
-{
-    GtkWidget *row = gtk_event_controller_get_widget (GTK_EVENT_CONTROLLER (motion));
-    if (!row) return;
-
-#if defined _WIN32 || defined _WIN64
-    apply_hover_to_row (row, FALSE);
-#else
-    gtk_widget_remove_css_class (row, HOVER_CLASS);
-#endif
-    gtk_widget_queue_draw (row);
-}
-// Check if widget has 'model' CSS class (menu row)
-static gboolean widget_has_model_class (GtkWidget *w)
-{
-    return gtk_widget_has_css_class (w, "model");
-}
-
-// Attach motion controller to menu-row widgets
-static void popover_maybe_install_hover (GtkWidget *w, gpointer user_data)
-{
-    const char *type_name = G_OBJECT_TYPE_NAME (w);
-    gboolean is_model_button = (g_strcmp0 (type_name, "GtkModelButton") == 0);
-    gboolean has_model_class = widget_has_model_class (w);
-    
-    if (!is_model_button && !has_model_class && !GTK_IS_BUTTON (w))
-        return;
-    
-    // Avoid installing twice
-    if (g_object_get_data (G_OBJECT (w), "hover-controller-installed"))
-        return;
-        
-    g_object_set_data (G_OBJECT (w), "hover-controller-installed", GINT_TO_POINTER (1));
-    
-    GtkEventController *motion = gtk_event_controller_motion_new ();
-    gtk_event_controller_set_propagation_phase (motion, GTK_PHASE_CAPTURE);
-    g_signal_connect (motion, "enter", G_CALLBACK (on_popover_row_enter), user_data);
-    g_signal_connect (motion, "leave", G_CALLBACK (on_popover_row_leave), user_data);
-    gtk_widget_add_controller (w, motion);
-    
-    // Prevent initial gray selection by clearing flags on install
-    gtk_widget_unset_state_flags (w, GTK_STATE_FLAG_SELECTED | GTK_STATE_FLAG_PRELIGHT);
-}
-
-// Install hover behavior on all rows in popover
-static void install_popover_hover_behavior (GtkPopoverMenu *pmenu)
-{
-    GtkWidget *root = GTK_WIDGET (pmenu);
-    popover_walk_widgets (root, (GFunc) popover_maybe_install_hover, pmenu);
-}
-
-// Idle callback to install hover behavior 
-static gboolean install_hover_idle (gpointer user_data)
-{
-    GtkPopoverMenu *pmenu = GTK_POPOVER_MENU (user_data);
-    if (gtk_widget_get_visible (GTK_WIDGET (pmenu)))
-        install_popover_hover_behavior (pmenu);
-    return G_SOURCE_REMOVE;
-}
-
-// On visible notify: defer install to idle to ensure tree is built
-static void on_popover_visible_notify (GObject *obj, GParamSpec *pspec, gpointer user_data)
-{
-    GtkWidget *popover = GTK_WIDGET (obj);
-    if (gtk_widget_get_visible (popover))
-        g_idle_add (install_hover_idle, popover);
-}
-
-// Hook any GtkPopover found inside the menubar to install hover behavior
-static void hook_menubar_popover (GtkWidget *w, gpointer user_data)
-{
-    // Check if this is a GtkPopoverMenu (or any popover subclass)
-    if (GTK_IS_POPOVER (w)) {
-        // Avoid double-hooking
-        if (!g_object_get_data (G_OBJECT (w), "menubar-hover-hooked")) {
-            g_object_set_data (G_OBJECT (w), "menubar-hover-hooked", GINT_TO_POINTER (1));
-            g_signal_connect (w, "notify::visible", G_CALLBACK (on_popover_visible_notify), NULL);
-        }
-    }
-}
-
-
-
-// =============================================================================
 // Context Menu Functions for GTK4
 // =============================================================================
 
@@ -1436,8 +1158,8 @@ static GMenu* ugtk_create_category_context_menu (void)
 static GMenu* ugtk_create_download_context_menu (void)
 {
     GMenu *menu = g_menu_new ();
-    g_menu_append (menu, _("New"), "win.download-new");
-    g_menu_append (menu, _("Delete Entry"), "win.download-delete");
+    menu_append_with_key (menu, _("New"), "win.download-new", "<Control>n");
+    menu_append_with_key (menu, _("Delete Entry"), "win.download-delete", "Delete");
     g_menu_append (menu, _("Delete Entry and File"), "win.download-delete-file");
     
     GMenu *section = g_menu_new ();
@@ -1610,18 +1332,18 @@ static void on_summary_right_click (GtkGestureClick *gesture, int n_press, doubl
     gtk_popover_popup (GTK_POPOVER (app->summary_context_menu));
 }
 
+// Submenus open at the side like the ones in the menu bar
+static GtkWidget* context_menu_new (GMenu* menu)
+{
+	return gtk_popover_menu_new_from_model_full (G_MENU_MODEL (menu),
+	                                             GTK_POPOVER_MENU_NESTED);
+}
+
 // Initialize context menus for all TreeViews
 void ugtk_context_menus_init (UgtkApp *app)
 {
     GtkGesture *gesture;
     GMenu *menu;
-    
-    // Install CSS for hover highlighting (one-time)
-    ensure_hover_css_installed ();
-    
-    // Hook hover behavior for ALL popovers inside the menubar (File, Edit, View, etc.)
-    // We recursively walk the menubar widget tree and connect to any popover's visibility signal
-    popover_walk_widgets (app->menubar.self, (GFunc) hook_menubar_popover, NULL);
     
     // Get the menubar Move To menu reference from the menubar widget's stored data
     GMenuModel *menubar_model = gtk_popover_menu_bar_get_menu_model (GTK_POPOVER_MENU_BAR (app->menubar.self));
@@ -1631,10 +1353,9 @@ void ugtk_context_menus_init (UgtkApp *app)
     
     // Category context menu
     menu = ugtk_create_category_context_menu ();
-    app->category_context_menu = gtk_popover_menu_new_from_model (G_MENU_MODEL (menu));
+    app->category_context_menu = context_menu_new (menu);
     gtk_widget_set_parent (app->category_context_menu, GTK_WIDGET (app->traveler.category.view));
     gtk_popover_set_has_arrow (GTK_POPOVER (app->category_context_menu), FALSE);
-    g_signal_connect (app->category_context_menu, "notify::visible", G_CALLBACK (on_popover_visible_notify), NULL);
     g_object_unref (menu);
     
     gesture = gtk_gesture_click_new ();
@@ -1644,10 +1365,9 @@ void ugtk_context_menus_init (UgtkApp *app)
     
     // Download context menu
     menu = ugtk_create_download_context_menu ();
-    app->download_context_menu = gtk_popover_menu_new_from_model (G_MENU_MODEL (menu));
+    app->download_context_menu = context_menu_new (menu);
     gtk_widget_set_parent (app->download_context_menu, GTK_WIDGET (app->traveler.download.view));
     gtk_popover_set_has_arrow (GTK_POPOVER (app->download_context_menu), FALSE);
-    g_signal_connect (app->download_context_menu, "notify::visible", G_CALLBACK (on_popover_visible_notify), NULL);
     g_object_unref (menu);
     
     gesture = gtk_gesture_click_new ();
@@ -1657,10 +1377,9 @@ void ugtk_context_menus_init (UgtkApp *app)
     
     // Summary context menu
     menu = ugtk_create_summary_context_menu ();
-    app->summary_context_menu = gtk_popover_menu_new_from_model (G_MENU_MODEL (menu));
+    app->summary_context_menu = context_menu_new (menu);
     gtk_widget_set_parent (app->summary_context_menu, GTK_WIDGET (app->summary.list_box));
     gtk_popover_set_has_arrow (GTK_POPOVER (app->summary_context_menu), FALSE);
-    g_signal_connect (app->summary_context_menu, "notify::visible", G_CALLBACK (on_popover_visible_notify), NULL);
     g_object_unref (menu);
     
     gesture = gtk_gesture_click_new ();

@@ -183,8 +183,10 @@ install_data('pixmaps/logo.png',
 install_data('sounds/notification.wav',
   install_dir: get_option('datadir') / 'sounds' / 'uget'
 )
+# index.theme belongs to hicolor-icon-theme
 install_subdir('pixmaps/icons/hicolor',
-  install_dir: get_option('datadir') / 'icons'
+  install_dir: get_option('datadir') / 'icons',
+  exclude_files: 'index.theme',
 )
 
 # ============================================================================

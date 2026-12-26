@@ -52,16 +52,14 @@ struct UgtkClipboardForm
 {
 	GtkWidget*    self;
 
-	GtkWidget*          pattern;    // GtkTextView
 	GtkTextBuffer*      buffer;
-	GtkCheckButton*     monitor;
-	GtkCheckButton*     quiet;
+	GtkSwitch*     monitor;
+	GtkSwitch*     quiet;
 	// add download to Nth category
-	GtkWidget*			nth_label;
 	GtkSpinButton*		nth_spin;
 
 	// Monitor media website address
-	GtkCheckButton*     website;
+	GtkSwitch*     website;
 };
 
 void  ugtk_clipboard_form_init (struct UgtkClipboardForm* cbform);
@@ -74,16 +72,15 @@ struct UgtkUserInterfaceForm
 {
 	GtkWidget*    self;
 
-	GtkCheckButton*     confirm_exit;
-	GtkCheckButton*     confirm_delete;
-	GtkCheckButton*     show_trayicon;
-	GtkCheckButton*     start_in_tray;
-	GtkCheckButton*     close_to_tray;
-	GtkCheckButton*     start_in_offline_mode;
-	GtkCheckButton*     start_notification;
-	GtkCheckButton*     sound_notification;
-	GtkCheckButton*     apply_recent;
-	GtkCheckButton*     skip_existing;
+	GtkSwitch*     confirm_exit;
+	GtkSwitch*     confirm_delete;
+	GtkSwitch*     show_trayicon;
+	GtkSwitch*     start_in_tray;
+	GtkSwitch*     close_to_tray;
+	GtkSwitch*     start_in_offline_mode;
+	GtkSwitch*     start_notification;
+	GtkSwitch*     sound_notification;
+	GtkSwitch*     apply_recent;
 };
 
 void  ugtk_user_interface_form_init (struct UgtkUserInterfaceForm* uiform);
@@ -126,10 +123,8 @@ struct UgtkAutoSaveForm
 	GtkWidget*  self;
 
 	// auto save and interval
-	GtkCheckButton*   enable;
-	GtkWidget*        interval_label;
+	GtkSwitch*   enable;
 	GtkSpinButton*    interval_spin;
-	GtkWidget*        minutes_label;  // minutes
 };
 
 void  ugtk_auto_save_form_init (struct UgtkAutoSaveForm* asform);
@@ -143,9 +138,8 @@ struct UgtkCommandlineForm
 	GtkWidget*  self;
 
 	// --quiet
-	GtkCheckButton*     quiet;
+	GtkSwitch*     quiet;
 	// --category-index
-	GtkWidget*          index_label;
 	GtkSpinButton*      index_spin;
 };
 
@@ -163,13 +157,12 @@ struct UgtkPluginForm
 
 	// Aria2 options
 	GtkWidget*          aria2_opts;
-	GtkCheckButton*     launch;
-	GtkCheckButton*     shutdown;
+	GtkSwitch*     launch;
+	GtkSwitch*     shutdown;
 	GtkEntry*           uri;
 	GtkEntry*           token;
-	GtkWidget*          local;  // GtkFrame
+	GtkWidget*          local;  // options for launching
 	GtkEntry*           path;
-	GtkWidget*          args;   // GtkTextView
 	GtkTextBuffer*      args_buffer;
 	// Speed Limits for Aria2
 	GtkSpinButton*      upload;    // KiB/s
@@ -185,10 +178,10 @@ void  ugtk_plugin_form_get (struct UgtkPluginForm* psform, UgtkSetting* setting)
 struct UgtkResolverForm
 {
 	GtkWidget*       self;
-	GtkCheckButton*  enable;
+	GtkSwitch*  enable;
 	GtkDropDown*     max_height;
 	GtkDropDown*     preferred_ext;
-	GtkCheckButton*  auto_pick;
+	GtkSwitch*  auto_pick;
 	GtkEntry*        path;
 	GtkLabel*        status;  // shows whether the extractor was found
 };

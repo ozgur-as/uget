@@ -36,6 +36,7 @@
 
 #include <UgtkConfirmDialog.h>
 #include <UgtkUtil.h>
+#include <UgtkCard.h>
 
 #include <glib/gi18n.h>
 
@@ -46,39 +47,43 @@ static gboolean on_confirm_close_request (GtkWindow* window, UgtkConfirmDialog* 
 UgtkConfirmDialog*  ugtk_confirm_dialog_new (UgtkConfirmDialogMode mode, UgtkApp* app)
 {
 	UgtkConfirmDialog* cdialog;
-	GtkWidget*  button;
+	GtkWidget*  label;
 	GtkWidget*  button_no;
 	GtkWidget*  button_yes;
-	GtkBox*     hbox;
 	GtkBox*     vbox;
+	GtkBox*     content;
 	GtkBox*     button_box;
 	gchar*      temp;
 	const char* title;
-	const char* label;
+	const char* question;
+	const char* detail;
+	const char* action;
 
 	cdialog = g_malloc (sizeof (UgtkConfirmDialog));
 	cdialog->app = app;
 	cdialog->mode = mode;
 	// create confirmation dialog
 	switch (mode) {
+	default:
 	case UGTK_CONFIRM_DIALOG_EXIT:
 		title = _("Really Quit?");
-		label = _("Are you sure you want to quit?");
+		question = _("Are you sure you want to quit?");
+		detail = _("Active downloads will stop and continue the next time you start uGet.");
+		action = _("_Quit");
 		break;
 
 	case UGTK_CONFIRM_DIALOG_DELETE:
 		title = _("Really delete files?");
-		label = _("Are you sure you want to delete files?");
+		question = _("Are you sure you want to delete files?");
+		detail = _("Selected downloads and their files will be deleted. This cannot be undone.");
+		action = _("_Delete");
 		break;
 
 	case UGTK_CONFIRM_DIALOG_DELETE_CATEGORY:
 		title = _("Really delete category?");
-		label = _("Are you sure you want to delete category?");
-		break;
-
-	default:
-		title = NULL;
-		label = NULL;
+		question = _("Are you sure you want to delete category?");
+		detail = _("Downloads in this category will be removed from the list.");
+		action = _("_Delete");
 		break;
 	}
 
@@ -88,40 +93,51 @@ UgtkConfirmDialog*  ugtk_confirm_dialog_new (UgtkConfirmDialogMode mode, UgtkApp
 	gtk_window_set_transient_for (cdialog->self, app->window.self);
 	gtk_window_set_destroy_with_parent (cdialog->self, TRUE);
 	gtk_window_set_modal (cdialog->self, TRUE);
+	gtk_window_set_resizable (cdialog->self, FALSE);
 	ugtk_window_close_on_escape (cdialog->self);
 	g_free (temp);
 
 	// main layout
-	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-	gtk_widget_set_margin_start ((GtkWidget*) vbox, 12);
-	gtk_widget_set_margin_end ((GtkWidget*) vbox, 12);
-	gtk_widget_set_margin_top ((GtkWidget*) vbox, 12);
-	gtk_widget_set_margin_bottom ((GtkWidget*) vbox, 12);
+	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
 	gtk_window_set_child (cdialog->self, (GtkWidget*) vbox);
+	content = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 10);
+	g_object_set (content, "margin-start", 24, "margin-end", 24,
+	              "margin-top", 24, "margin-bottom", 8, NULL);
+	gtk_box_append (vbox, (GtkWidget*) content);
 
-	// image and label
-	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-	gtk_box_append (hbox,
-			gtk_image_new_from_icon_name ("dialog-question-symbolic"));
-	gtk_box_append (hbox,
-			gtk_label_new (label));
-	gtk_box_append (vbox, (GtkWidget*) hbox);
+	label = gtk_label_new (question);
+	gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+	gtk_label_set_wrap (GTK_LABEL (label), TRUE);
+	gtk_label_set_max_width_chars (GTK_LABEL (label), 40);
+	gtk_widget_add_css_class (label, "uget-question");
+	gtk_box_append (content, label);
+
+	label = gtk_label_new (detail);
+	gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+	gtk_label_set_wrap (GTK_LABEL (label), TRUE);
+	gtk_label_set_width_chars (GTK_LABEL (label), 44);
+	gtk_label_set_max_width_chars (GTK_LABEL (label), 44);
+	gtk_box_append (content, label);
 
 	// check button
-	button = gtk_check_button_new_with_label (_("Don't ask me again"));
-	gtk_box_append (vbox, button);
-	cdialog->confirmation = (GtkCheckButton*) button;
+	cdialog->confirmation = (GtkCheckButton*)
+			gtk_check_button_new_with_label (_("Don't ask me again"));
+	gtk_widget_set_halign ((GtkWidget*) cdialog->confirmation, GTK_ALIGN_START);
+	gtk_widget_set_margin_top ((GtkWidget*) cdialog->confirmation, 6);
+	gtk_box_append (content, (GtkWidget*) cdialog->confirmation);
 
 	// button box
-	button_box = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-	gtk_widget_set_halign ((GtkWidget*) button_box, GTK_ALIGN_END);
-	gtk_widget_set_margin_top ((GtkWidget*) button_box, 6);
+	button_box = ugtk_dialog_button_box_new ();
 	gtk_box_append (vbox, (GtkWidget*) button_box);
-
-	button_no = gtk_button_new_with_mnemonic (_("_No"));
+	button_no = gtk_button_new_with_mnemonic (_("_Cancel"));
 	gtk_box_append (button_box, button_no);
-	button_yes = gtk_button_new_with_mnemonic (_("_Yes"));
+	button_yes = gtk_button_new_with_mnemonic (action);
+	gtk_widget_add_css_class (button_yes, (mode == UGTK_CONFIRM_DIALOG_EXIT) ?
+			"suggested-action" : "destructive-action");
 	gtk_box_append (button_box, button_yes);
+	// Enter doesn't delete anything
+	gtk_window_set_focus (cdialog->self,
+			(mode == UGTK_CONFIRM_DIALOG_EXIT) ? button_yes : button_no);
 
 	switch (mode) {
 	case UGTK_CONFIRM_DIALOG_EXIT:

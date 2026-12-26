@@ -4,6 +4,7 @@
 ui_gtk_sources = files(
   'UgtkUtil.c',
   'UgtkConfig.c',
+  'UgtkCard.c',
   'UgtkSetting.c',
   'UgtkNodeObject.c',
   'UgtkNodeList.c',

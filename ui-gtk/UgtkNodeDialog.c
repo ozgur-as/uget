@@ -38,6 +38,7 @@
 #include <UgtkNodeObject.h>
 #include <UgtkNodeDialog.h>
 #include <UgtkUtil.h>
+#include <UgtkCard.h>
 
 #include <glib/gi18n.h>
 
@@ -47,7 +48,7 @@ static void ugtk_node_dialog_init_ui (UgtkNodeDialog* ndialog,
 static void ugtk_node_dialog_init_list_ui (UgtkNodeDialog* ndialog,
                                            UgetNode* root);
 // Callback
-static void on_selection_changed (GtkSingleSelection* sel, GParamSpec* pspec,
+static void on_selection_changed (GtkDropDown* menu, GParamSpec* pspec,
                                   UgtkNodeDialog* ndialog);
 static void after_uri_entry_changed (GtkEditable *editable,
                                      UgtkNodeDialog* ndialog);
@@ -73,19 +74,9 @@ void  ugtk_node_dialog_init (UgtkNodeDialog* ndialog,
 {
 	GtkWindow*  window;
 	int         sensitive;
-	int         width, height, temp;
 
 	ndialog->app = app;
 	ugtk_node_dialog_init_ui (ndialog, has_category_form);
-
-	// decide width
-	if (app->setting.window.category) {
-		gtk_widget_get_size_request (ndialog->notebook, &width, &height);
-		temp = gtk_paned_get_position (ndialog->app->window.hpaned);
-		temp = temp * 5 / 3;  // (temp * 1.666)
-		if (width < temp)
-			gtk_widget_set_size_request (ndialog->notebook, temp, height);
-	}
 
 	window = (GtkWindow*) ndialog->self;
 	gtk_window_set_transient_for (window, app->window.self);
@@ -106,12 +97,10 @@ void  ugtk_node_dialog_init (UgtkNodeDialog* ndialog,
 		break;
 	}
 
-	gtk_widget_set_sensitive ((GtkWidget*) ndialog->download.cookie_label, sensitive);
-	gtk_widget_set_sensitive ((GtkWidget*) ndialog->download.cookie_entry, sensitive);
-	gtk_widget_set_sensitive ((GtkWidget*) ndialog->download.post_label, sensitive);
-	gtk_widget_set_sensitive ((GtkWidget*) ndialog->download.post_entry, sensitive);
+	ugtk_card_set_row_sensitive (ndialog->download.cookie_entry, sensitive);
+	ugtk_card_set_row_sensitive (ndialog->download.post_entry, sensitive);
 	// aria2 has no such option for a single download
-	gtk_widget_set_sensitive ((GtkWidget*) ndialog->download.insecure,
+	ugtk_card_set_row_sensitive ((GtkWidget*) ndialog->download.insecure,
 			app->setting.plugin_order != UGTK_PLUGIN_ORDER_ARIA2);
 }
 
@@ -154,13 +143,13 @@ void  ugtk_node_dialog_run (UgtkNodeDialog* ndialog,
 
 	switch (mode) {
 	case UGTK_NODE_DIALOG_NEW_DOWNLOAD:
+		gtk_button_set_label (GTK_BUTTON (ndialog->ok_button), _("_Download"));
 		ugtk_node_dialog_apply_recent (ndialog, ndialog->app);
 		g_signal_connect (ndialog->ok_button, "clicked",
 				G_CALLBACK (on_ok_new_download), ndialog);
 		break;
 
 	case UGTK_NODE_DIALOG_NEW_CATEGORY:
-		gtk_window_set_default_size (ndialog->self, 300, 380);
 		g_signal_connect (ndialog->ok_button, "clicked",
 				G_CALLBACK (on_ok_new_category), ndialog);
 		break;
@@ -171,7 +160,6 @@ void  ugtk_node_dialog_run (UgtkNodeDialog* ndialog,
 		break;
 
 	case UGTK_NODE_DIALOG_EDIT_CATEGORY:
-		gtk_window_set_default_size (ndialog->self, 300, 380);
 		g_signal_connect (ndialog->ok_button, "clicked",
 				G_CALLBACK (on_ok_edit_category), ndialog);
 		break;
@@ -236,19 +224,14 @@ gboolean  ugtk_node_dialog_confirm_existing (UgtkNodeDialog* ndialog, const char
 
 void  ugtk_node_dialog_store_recent (UgtkNodeDialog* ndialog, UgtkApp* app)
 {
-	GtkListView* lv;
-	GtkSelectionModel* sel;
-	GtkBitset* bitset;
 	UgetCommon* common;
+	guint       nth;
 
 	app->recent.saved = TRUE;
-	lv = GTK_LIST_VIEW (ndialog->node_view);
-	sel = gtk_list_view_get_model (lv);
-	if (sel) {
-		bitset = gtk_selection_model_get_selection (sel);
-		if (gtk_bitset_get_size (bitset) > 0)
-			app->recent.category_index = gtk_bitset_get_nth (bitset, 0);
-		gtk_bitset_unref (bitset);
+	if (ndialog->category_menu) {
+		nth = gtk_drop_down_get_selected (ndialog->category_menu);
+		if (nth != GTK_INVALID_LIST_POSITION)
+			app->recent.category_index = nth;
 	}
 	ugtk_download_form_get(&ndialog->download, app->recent.info);
 	// don't apply these to next download
@@ -266,16 +249,13 @@ void  ugtk_node_dialog_store_recent (UgtkNodeDialog* ndialog, UgtkApp* app)
 
 void  ugtk_node_dialog_apply_recent (UgtkNodeDialog* ndialog, UgtkApp* app)
 {
-	GtkListView* lv;
-	GtkSelectionModel* sel;
 	gboolean insecure;
 
 	if (app->recent.saved && app->setting.ui.apply_recent) {
-		lv = GTK_LIST_VIEW (ndialog->node_view);
-		sel = gtk_list_view_get_model (lv);
-		if (sel)
-			gtk_single_selection_set_selected (GTK_SINGLE_SELECTION (sel),
+		if (ndialog->category_menu) {
+			gtk_drop_down_set_selected (ndialog->category_menu,
 					app->recent.category_index);
+		}
 		ndialog->download.changed.uri = TRUE;
 		// keep certificate setting of the category
 		insecure = ndialog->download.changed.insecure;
@@ -302,23 +282,17 @@ void  ugtk_node_dialog_set_category (UgtkNodeDialog* ndialog, UgetNode* cnode)
 	nth = uget_node_child_position (cnode->parent, cnode);
 	if (ndialog->node_tree) {
 		// list and signal handlers are ready
-		gtk_single_selection_set_selected (GTK_SINGLE_SELECTION (
-				gtk_list_view_get_model (GTK_LIST_VIEW (ndialog->node_view))), nth);
+		gtk_drop_down_set_selected (ndialog->category_menu, nth);
 		return;
 	}
 	ugtk_node_dialog_init_list_ui (ndialog, cnode->parent);
 
-	// Set selection
-	GtkListView* lv = GTK_LIST_VIEW (ndialog->node_view);
-	GtkSelectionModel* sel = gtk_list_view_get_model (lv);
-	if (sel) {
-		gtk_single_selection_set_selected (GTK_SINGLE_SELECTION (sel), nth);
-		g_signal_connect (sel, "notify::selected",
-				G_CALLBACK (on_selection_changed), ndialog);
-		// The first item is selected by default, so "notify::selected" may
-		// not be emitted for it. Apply settings of category here.
-		on_selection_changed (GTK_SINGLE_SELECTION (sel), NULL, ndialog);
-	}
+	gtk_drop_down_set_selected (ndialog->category_menu, nth);
+	g_signal_connect (ndialog->category_menu, "notify::selected",
+			G_CALLBACK (on_selection_changed), ndialog);
+	// The first item is selected by default, so "notify::selected" may
+	// not be emitted for it. Apply settings of category here.
+	on_selection_changed (ndialog->category_menu, NULL, ndialog);
 
 	// Connect to main window's category model for sync
 	model = G_LIST_MODEL (ndialog->app->traveler.category.model);
@@ -328,17 +302,13 @@ void  ugtk_node_dialog_set_category (UgtkNodeDialog* ndialog, UgetNode* cnode)
 
 int  ugtk_node_dialog_get_category (UgtkNodeDialog* ndialog, UgetNode** cnode)
 {
-	GtkListView* lv;
-	GtkSelectionModel* sel;
 	guint nth;
 
 	if (ndialog->node_tree == NULL) {
 		*cnode = NULL;
 		return -1;
 	}
-	lv = GTK_LIST_VIEW (ndialog->node_view);
-	sel = gtk_list_view_get_model (lv);
-	nth = gtk_single_selection_get_selected (GTK_SINGLE_SELECTION (sel));
+	nth = gtk_drop_down_get_selected (ndialog->category_menu);
 
 	*cnode = uget_node_nth_child (ndialog->node_tree->root, nth);
 	return nth;
@@ -365,115 +335,123 @@ void  ugtk_node_dialog_get (UgtkNodeDialog* ndialog, UgInfo* node_info)
 static void ugtk_node_dialog_init_ui (UgtkNodeDialog* ndialog,
                                       gboolean  has_category_form)
 {
-	GtkNotebook*  notebook;
+	GtkStack*     stack;
 	GtkWidget*    widget;
 	GtkBox*       vbox;
 
 	ndialog->self = (GtkWindow*) gtk_window_new ();
+	gtk_window_set_default_size (ndialog->self, 560, 540);
 	ugtk_window_close_on_escape (ndialog->self);
 
 	// main vertical layout
-	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
+	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
 	gtk_window_set_child (ndialog->self, (GtkWidget*) vbox);
 
 	// content area
-	widget = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
+	widget = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
 	gtk_widget_set_vexpand (widget, TRUE);
 	gtk_box_append (vbox, widget);
-	ndialog->hbox = (GtkBox*) widget;
-	widget = gtk_notebook_new ();
-	gtk_box_append (ndialog->hbox, widget);
-	ndialog->notebook = widget;
-	notebook = (GtkNotebook*) widget;
+	ndialog->content = (GtkBox*) widget;
+
+	// pages and buttons to switch them
+	ndialog->pages = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+	gtk_box_append (ndialog->content, ndialog->pages);
+	stack = ugtk_card_stack_new ();
+	widget = gtk_stack_switcher_new ();
+	gtk_stack_switcher_set_stack (GTK_STACK_SWITCHER (widget), stack);
+	gtk_widget_set_halign (widget, GTK_ALIGN_CENTER);
+	gtk_widget_add_css_class (widget, "uget-tabs");
+	gtk_box_append (GTK_BOX (ndialog->pages), widget);
+	gtk_box_append (GTK_BOX (ndialog->pages), (GtkWidget*) stack);
 
 	// button box at bottom
-	ndialog->button_box = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-	gtk_widget_set_halign ((GtkWidget*) ndialog->button_box, GTK_ALIGN_END);
-	gtk_widget_set_margin_top ((GtkWidget*) ndialog->button_box, 6);
-	gtk_widget_set_margin_bottom ((GtkWidget*) ndialog->button_box, 6);
-	gtk_widget_set_margin_end ((GtkWidget*) ndialog->button_box, 6);
+	ndialog->button_box = ugtk_dialog_button_box_new ();
 	gtk_box_append (vbox, (GtkWidget*) ndialog->button_box);
 
-	// Download form (Page 1, 2)
 	ugtk_proxy_form_init (&ndialog->proxy);
 	ugtk_download_form_init (&ndialog->download,
 			&ndialog->proxy, (GtkWindow*) ndialog->self, ndialog->app);
 
-	if (has_category_form == FALSE) {
-		// UGTK_NODE_DIALOG_DOWNLOAD
-		gtk_notebook_append_page (notebook, ndialog->download.page1,
-				gtk_label_new (_("General")));
-		gtk_notebook_append_page (notebook, ndialog->download.page2,
-				gtk_label_new (_("Advanced")));
-		// set focus widget
-		gtk_window_set_focus (GTK_WINDOW (ndialog->self),
-				ndialog->download.uri_entry);
-	}
-	else {
+	if (has_category_form) {
 		// UGTK_NODE_DIALOG_CATEGORY
 		ugtk_category_form_init (&ndialog->category);
-		gtk_notebook_append_page (notebook, ndialog->category.self,
-				gtk_label_new (_("Category settings")));
-		gtk_notebook_append_page (notebook, ndialog->download.page1,
-				gtk_label_new (_("Default for new download 1")));
-		gtk_notebook_append_page (notebook, ndialog->download.page2,
-				gtk_label_new (_("Default 2")));
+		gtk_stack_add_titled (stack, ndialog->category.self,
+				"category", _("Category"));
+	}
+	gtk_stack_add_titled (stack, ndialog->download.page_general,
+			"general", (has_category_form) ? _("New downloads") : _("General"));
+	gtk_stack_add_titled (stack, ndialog->download.page_login,
+			"login", _("Login and proxy"));
+	gtk_stack_add_titled (stack, ndialog->download.page_advanced,
+			"advanced", _("Advanced"));
+
+	// set focus widget
+	if (has_category_form == FALSE)
+		gtk_window_set_focus (ndialog->self, ndialog->download.uri_entry);
+	else {
 		// hide field URI, mirrors, and rename
 		ugtk_download_form_set_multiple (&ndialog->download, TRUE);
-		// set focus widget
-		gtk_window_set_focus (GTK_WINDOW (ndialog->self),
-				ndialog->category.name_entry);
+		gtk_window_set_focus (ndialog->self, ndialog->category.name_entry);
 	}
+}
 
+static void category_menu_setup (GtkSignalListItemFactory* factory,
+                                 GtkListItem* item, gpointer data)
+{
+	GtkWidget*  label;
+
+	label = gtk_label_new (NULL);
+	gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+	gtk_label_set_ellipsize (GTK_LABEL (label), PANGO_ELLIPSIZE_END);
+	gtk_label_set_max_width_chars (GTK_LABEL (label), 30);
+	gtk_list_item_set_child (item, label);
+}
+
+static void category_menu_bind (GtkSignalListItemFactory* factory,
+                                GtkListItem* item, gpointer data)
+{
+	UgtkNodeObject*  obj;
+	UgetCommon*      common = NULL;
+
+	obj = gtk_list_item_get_item (item);
+	if (obj && obj->node)
+		common = ug_info_get (obj->node->info, UgetCommonInfo);
+	gtk_label_set_text (GTK_LABEL (gtk_list_item_get_child (item)),
+			(common && common->name) ? common->name : _("unnamed"));
 }
 
 static void ugtk_node_dialog_init_list_ui (UgtkNodeDialog* ndialog,
                                            UgetNode* root)
 {
-	GtkWidget*          scrolled;
-	GtkBox*             vbox;
-	GtkSingleSelection* sel;
-	int                 width;
-
-	// decide width
-	if (ndialog->app->setting.window.category)
-		width = gtk_paned_get_position (ndialog->app->window.hpaned);
-	else
-		width = 165;
+	GtkListItemFactory*  factory;
+	GtkWidget*   widget;
 
 	ndialog->node_tree = ugtk_node_tree_new (root, FALSE);
-	ndialog->node_view = ugtk_node_view_new_for_category ();
+	widget = gtk_drop_down_new (G_LIST_MODEL (ndialog->node_tree), NULL);
+	factory = gtk_signal_list_item_factory_new ();
+	g_signal_connect (factory, "setup", G_CALLBACK (category_menu_setup), NULL);
+	g_signal_connect (factory, "bind", G_CALLBACK (category_menu_bind), NULL);
+	gtk_drop_down_set_factory (GTK_DROP_DOWN (widget), factory);
+	g_object_unref (factory);
+	ndialog->category_menu = GTK_DROP_DOWN (widget);
 
-	sel = gtk_single_selection_new (G_LIST_MODEL (ndialog->node_tree));
-	gtk_list_view_set_model (GTK_LIST_VIEW (ndialog->node_view),
-			GTK_SELECTION_MODEL (sel));
-
-	scrolled = gtk_scrolled_window_new ();
-	gtk_widget_set_size_request (scrolled, width, 200);
-	gtk_widget_set_visible(scrolled, TRUE);
-	gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scrolled),
-			GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-	gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scrolled),
-			ndialog->node_view);
-	// pack vbox
-	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
-	gtk_box_append (vbox, gtk_label_new (_("Category")));
-	gtk_box_append (vbox, (GtkWidget*) scrolled);
-	gtk_box_prepend (ndialog->hbox, (GtkWidget*) vbox);
-	gtk_widget_set_visible ((GtkWidget*) vbox, TRUE);
+	if (ndialog->category_card)
+		ugtk_card_add (ndialog->category_card, _("Category"), NULL, widget);
+	else
+		ugtk_card_add (ndialog->download.card, _("Category"), NULL, widget);
 }
 
 // ----------------------------------------------------------------------------
 // Callback
 
-static void on_selection_changed (GtkSingleSelection* sel, GParamSpec* pspec,
+static void on_selection_changed (GtkDropDown* menu, GParamSpec* pspec,
                                   UgtkNodeDialog* ndialog)
 {
 	UgtkNodeObject* obj;
 	UgetNode*       node;
 	guint           pos;
 
-	pos = gtk_single_selection_get_selected (sel);
+	pos = gtk_drop_down_get_selected (menu);
 	if (pos == GTK_INVALID_LIST_POSITION)
 		return;
 	obj = g_list_model_get_item (G_LIST_MODEL (ndialog->node_tree), pos);

@@ -41,24 +41,19 @@
 #include <UgetResolver.h>
 #include <UgtkApp.h>		// UGTK_APP_NAME
 #include <UgtkFormatPicker.h>
+#include <UgtkCard.h>
 
 #include <glib/gi18n.h>
 
-static inline void set_margin_all(GtkWidget* w, int m) {
-	gtk_widget_set_margin_start(w, m);
-	gtk_widget_set_margin_end(w, m);
-	gtk_widget_set_margin_top(w, m);
-	gtk_widget_set_margin_bottom(w, m);
-}
-
-static void ugtk_download_form_init_page1 (UgtkDownloadForm* dform, UgtkProxyForm* proxy);
-static void ugtk_download_form_init_page2 (UgtkDownloadForm* dform);
+static void ugtk_download_form_init_general (UgtkDownloadForm* dform);
+static void ugtk_download_form_init_login (UgtkDownloadForm* dform, UgtkProxyForm* proxy);
+static void ugtk_download_form_init_advanced (UgtkDownloadForm* dform);
 //	signal handler
 static void on_spin_changed (GtkEditable *editable, UgtkDownloadForm* dform);
 static void on_entry_changed (GtkEditable *editable, UgtkDownloadForm* dform);
 static void on_uri_entry_changed (GtkEditable *editable, UgtkDownloadForm* dform);
 static void on_http_entry_changed (GtkEditable *editable, UgtkDownloadForm* dform);
-static void on_insecure_toggled (GtkCheckButton* button, UgtkDownloadForm* dform);
+static void on_insecure_changed (GObject* object, GParamSpec* pspec, UgtkDownloadForm* dform);
 static void on_select_folder (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform);
 static void on_select_cookie (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform);
 static void on_select_post   (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform);
@@ -85,8 +80,9 @@ void  ugtk_download_form_init (UgtkDownloadForm* dform, UgtkProxyForm* proxy, Gt
 	dform->cancellable = g_cancellable_new ();
 	dform->picker = NULL;
 
-	ugtk_download_form_init_page1 (dform, proxy);
-	ugtk_download_form_init_page2 (dform);
+	ugtk_download_form_init_general (dform);
+	ugtk_download_form_init_login (dform, proxy);
+	ugtk_download_form_init_advanced (dform);
 }
 
 void  ugtk_download_form_final (UgtkDownloadForm* dform)
@@ -98,402 +94,172 @@ void  ugtk_download_form_final (UgtkDownloadForm* dform)
 		gtk_window_close (dform->picker);
 }
 
-static void ugtk_download_form_init_page1 (UgtkDownloadForm* dform, UgtkProxyForm* proxy)
+static void set_entry_icon (GtkEntry* entry, const char* icon_name,
+                            const char* tooltip)
 {
-	GtkWidget*  widget;
-	GtkGrid*    top_grid;
-	GtkGrid*    grid;
-	GtkWidget*  frame;
-	GtkBox*	    top_vbox;
-	GtkWidget*  vbox;
-	GtkWidget*  hbox;
-
-	dform->page1 = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
-	top_vbox = (GtkBox*) dform->page1;
-	top_vbox = (GtkBox*) dform->page1;
-	g_object_set (top_vbox, "margin-start", 2, "margin-end", 2, "margin-top", 2, "margin-bottom", 2, NULL);
-
-	top_grid = (GtkGrid*) gtk_grid_new ();
-	gtk_box_append (top_vbox, (GtkWidget*) top_grid);
-
-	// URL - entry
-	widget = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
-	g_object_set (widget, "margin-start", 1, "margin-end", 1, NULL);
-	g_object_set (widget, "margin-top", 2, "margin-bottom", 2, NULL);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (top_grid, widget, 1, 0, 2, 1);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
-			G_CALLBACK (on_uri_entry_changed), dform);
-	// Secondary icon: resolve media stream formats via external extractor
-	gtk_entry_set_icon_from_icon_name (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, "edit-find-symbolic");
-	gtk_entry_set_icon_tooltip_text (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY,
-			_("Fetch media stream formats from this URL"));
-	gtk_entry_set_icon_activatable (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, TRUE);
-	gtk_entry_set_icon_sensitive (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, FALSE);
-	g_signal_connect (widget, "icon-press",
-			G_CALLBACK (on_uri_resolve_pressed), dform);
-	dform->uri_entry = widget;
-	// URL - label
-	widget = gtk_label_new_with_mnemonic (_("_URI:"));
-	gtk_label_set_mnemonic_widget (GTK_LABEL(widget), dform->uri_entry);
-	g_object_set (widget, "margin-start", 3, "margin-end", 3, NULL);
-	g_object_set (widget, "margin-top", 2, "margin-bottom", 2, NULL);
-	gtk_grid_attach (top_grid, widget, 0, 0, 1, 1);
-	dform->uri_label = widget;
-
-	// Mirrors - entry
-	widget = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
-	g_object_set (widget, "margin-start", 1, "margin-end", 1, NULL);
-	g_object_set (widget, "margin-top", 2, "margin-bottom", 2, NULL);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (top_grid, widget, 1, 1, 2, 1);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
-			G_CALLBACK (on_uri_entry_changed), dform);
-	dform->mirrors_entry = widget;
-	// Mirrors - label
-	widget = gtk_label_new_with_mnemonic (_("Mirrors:"));
-	gtk_label_set_mnemonic_widget (GTK_LABEL(widget), dform->mirrors_entry);
-	g_object_set (widget, "margin-start", 3, "margin-end", 3, NULL);
-	g_object_set (widget, "margin-top", 2, "margin-bottom", 2, NULL);
-	gtk_grid_attach (top_grid, widget, 0, 1, 1, 1);
-	dform->mirrors_label = widget;
-
-	// File - entry
-	widget = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
-	gtk_entry_set_placeholder_text (GTK_ENTRY (widget),
-			_("Leave blank to use default filename ..."));
-	set_margin_all (widget, 1);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (top_grid, widget,  1, 2, 2, 1);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
-			G_CALLBACK (on_entry_changed), dform);
-	dform->file_entry = widget;
-	// File - label
-	widget = gtk_label_new_with_mnemonic (_("File:"));
-	gtk_label_set_mnemonic_widget (GTK_LABEL (widget), dform->file_entry);
-	g_object_set (widget, "margin-start", 3, "margin-end", 3, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (top_grid, widget,  0, 2, 1, 1);
-	dform->file_label = widget;
-
-	// Folder - entry + icon
-	widget = gtk_entry_new ();
-	dform->folder_combo = widget;
-	dform->folder_entry = widget;
-	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
-	gtk_entry_set_icon_from_icon_name (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, "folder-symbolic");
-	gtk_entry_set_icon_tooltip_text (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, _("Select Folder"));
-	set_margin_all (widget, 1);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (top_grid, widget,  1, 3, 1, 1);
-	g_signal_connect (widget, "icon-release",
-			G_CALLBACK (on_select_folder), dform);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
-			G_CALLBACK (on_entry_changed), dform);
-	// Folder - label
-	widget = gtk_label_new_with_mnemonic (_("_Folder:"));
-	gtk_label_set_mnemonic_widget(GTK_LABEL (widget), dform->folder_combo);
-	g_object_set (widget, "margin-start", 3, "margin-end", 3, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (top_grid, widget,  0, 3, 1, 1);
-
-	// Referrer - entry
-	widget = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
-	set_margin_all (widget, 1);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (top_grid, widget, 1, 4, 2, 1);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
-			G_CALLBACK (on_http_entry_changed), dform);
-	dform->referrer_entry = widget;
-	// Referrer - label
-	widget = gtk_label_new_with_mnemonic (_("Referrer:"));
-	gtk_label_set_mnemonic_widget (GTK_LABEL (widget), dform->referrer_entry);
-	g_object_set (widget, "margin-start", 3, "margin-end", 3, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (top_grid, widget, 0, 4, 1, 1);
-//	dform->referrer_label = widget;
-
-	// ----------------------------------------------------
-	// Connections
-	// HBox for Connections
-	hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
-	gtk_box_append (top_vbox, hbox);
-	// connections - spin button
-	widget = gtk_spin_button_new_with_range (1.0, 16.0, 1.0);
-	gtk_spin_button_set_activates_default (GTK_SPIN_BUTTON (widget), TRUE);
-	gtk_box_append (GTK_BOX (hbox), widget);
-	dform->spin_connections = widget;
-	// "Max Connections:" - title label
-	widget = gtk_label_new_with_mnemonic (_("_Max Connections:"));
-	gtk_label_set_mnemonic_widget ((GtkLabel*)widget, dform->spin_connections);
-	gtk_box_append (GTK_BOX (hbox), widget);
-	dform->title_connections = widget;
-
-	// ----------------------------------------------------
-	// HBox for "Status" and "Login"
-	hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
-	gtk_box_append (top_vbox, hbox);
-
-	// ----------------------------------------------------
-	// frame for Status (start mode)
-	frame = gtk_frame_new (_("Status"));
-	vbox = (GtkWidget*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
-	g_object_set (vbox, "margin-start", 2, "margin-end", 2, "margin-top", 2, "margin-bottom", 2, NULL);
-	gtk_frame_set_child (GTK_FRAME (frame), vbox);
-	gtk_box_append (GTK_BOX (hbox), frame);
-	dform->radio_runnable = (GtkWidget*) gtk_check_button_new_with_mnemonic (_("_Runnable"));
-	dform->radio_pause = (GtkWidget*) gtk_check_button_new_with_mnemonic (_("P_ause"));
-	gtk_check_button_set_group (GTK_CHECK_BUTTON (dform->radio_pause), GTK_CHECK_BUTTON (dform->radio_runnable));
-
-	gtk_box_append (GTK_BOX (vbox), dform->radio_runnable);
-	gtk_box_append (GTK_BOX (vbox), dform->radio_pause);
-
-	// ----------------------------------------------------
-	// frame for login
-	frame = gtk_frame_new (_("Login"));
-	grid  = (GtkGrid*) gtk_grid_new ();
-	g_object_set (grid, "margin-start", 2, "margin-end", 2, "margin-top", 2, "margin-bottom", 2, NULL);
-	gtk_frame_set_child (GTK_FRAME (frame), (GtkWidget*) grid);
-	gtk_widget_set_hexpand (frame, TRUE);
-	gtk_widget_set_vexpand (frame, TRUE);
-	gtk_box_append (GTK_BOX (hbox), frame);
-	// User - entry
-	widget = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
-	set_margin_all (widget, 1);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, widget, 1, 0, 1, 1);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
-			G_CALLBACK (on_entry_changed), dform);
-	dform->username_entry = widget;
-	// User - label
-	widget = gtk_label_new (_("User:"));
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 0, 1, 1);
-//	dform->username_label = widget;
-
-	// Password - entry
-	widget = gtk_entry_new ();
-	gtk_entry_set_visibility (GTK_ENTRY (widget), FALSE);
-	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
-	set_margin_all (widget, 1);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, widget, 1, 1, 1, 1);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
-			G_CALLBACK (on_entry_changed), dform);
-	dform->password_entry = widget;
-	// Password - label
-	widget = gtk_label_new (_("Password:"));
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 1, 1, 1);
-//	dform->password_label = widget;
-
-	// ----------------------------------------------------
-	// proxy
-//	ug_proxy_widget_init (&dform->proxy_dform);
-	if (proxy) {
-		widget = proxy->self;
-		gtk_box_append (top_vbox, widget);
-	}
+	gtk_entry_set_icon_from_icon_name (entry, GTK_ENTRY_ICON_SECONDARY, icon_name);
+	gtk_entry_set_icon_tooltip_text (entry, GTK_ENTRY_ICON_SECONDARY, tooltip);
 }
 
-static void ugtk_download_form_init_page2 (UgtkDownloadForm* dform)
+static void ugtk_download_form_init_general (UgtkDownloadForm* dform)
 {
-	GtkWidget*  widget;
-	GtkGrid*    grid;
+	GtkListBox*  card;
+	GtkEntry*    entry;
+	GtkBox*      page;
 
-	dform->page2 = gtk_grid_new ();
-	grid = (GtkGrid*) dform->page2;
-	g_object_set (grid, "margin-start", 2, "margin-end", 2, "margin-top", 2, "margin-bottom", 2, NULL);
+	dform->page_general = ugtk_card_page_new (&page);
+	card = ugtk_card_new (page, NULL, NULL);
+	dform->card = card;
 
-	// label - cookie file
-	widget = gtk_label_new (_("Cookie file:"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 0, 1, 1);
-	dform->cookie_label = widget;
-	// entry - cookie file
-	widget = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
-	gtk_entry_set_icon_from_icon_name (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, "text-x-generic-symbolic");
-	gtk_entry_set_icon_tooltip_text (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, _("Select Cookie File"));
-	set_margin_all (widget, 1);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, widget, 1, 0, 3, 1);
-	g_signal_connect (widget, "icon-release",
-			G_CALLBACK (on_select_cookie), dform);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
-			G_CALLBACK (on_http_entry_changed), dform);
-	dform->cookie_entry = widget;
-	// label - post file
-	widget = gtk_label_new (_("Post file:"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 1, 1, 1);
-	dform->post_label = widget;
-	// entry - post file
-	widget = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
-	gtk_entry_set_icon_from_icon_name (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, "text-x-generic-symbolic");
-	gtk_entry_set_icon_tooltip_text (GTK_ENTRY (widget),
-			GTK_ENTRY_ICON_SECONDARY, _("Select Post File"));
-	set_margin_all (widget, 1);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, widget, 1, 1, 3, 1);
-	g_signal_connect (widget, "icon-release",
-			G_CALLBACK (on_select_post), dform);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
-			G_CALLBACK (on_http_entry_changed), dform);
-	dform->post_entry = widget;
+	// URL
+	entry = ugtk_card_add_entry (card, _("_Link"));
+	g_signal_connect (entry, "changed",
+			G_CALLBACK (on_uri_entry_changed), dform);
+	// Secondary icon: resolve media stream formats via external extractor
+	set_entry_icon (entry, "uget-search-symbolic",
+			_("Fetch media stream formats from this URL"));
+	gtk_entry_set_icon_activatable (entry, GTK_ENTRY_ICON_SECONDARY, TRUE);
+	gtk_entry_set_icon_sensitive (entry, GTK_ENTRY_ICON_SECONDARY, FALSE);
+	g_signal_connect (entry, "icon-press",
+			G_CALLBACK (on_uri_resolve_pressed), dform);
+	dform->uri_entry = (GtkWidget*) entry;
 
-	// label - user agent
-	widget = gtk_label_new (_("User Agent:"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 2, 1, 1);
-	dform->agent_label = widget;
-	// entry - user agent
-	widget = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (widget), TRUE);
-	set_margin_all (widget, 1);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, widget, 1, 2, 3, 1);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
-			G_CALLBACK (on_http_entry_changed), dform);
-	dform->agent_entry = widget;
+	// File
+	entry = ugtk_card_add_entry (card, _("File _name"));
+	gtk_entry_set_placeholder_text (entry, _("Same as on the server"));
+	g_signal_connect (entry, "changed",
+			G_CALLBACK (on_entry_changed), dform);
+	dform->file_entry = (GtkWidget*) entry;
 
-	// Retry limit - label
-	widget = gtk_label_new_with_mnemonic (_("Retry _limit:"));
-	gtk_label_set_mnemonic_widget (GTK_LABEL (widget), dform->spin_retry);
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 3, 2, 1);
-	// Retry limit - spin button
-	widget = gtk_spin_button_new_with_range (0.0, 99.0, 1.0);
-	gtk_spin_button_set_activates_default (GTK_SPIN_BUTTON (widget), TRUE);
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 2, 3, 1, 1);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
+	// Folder
+	entry = ugtk_card_add_entry (card, _("_Folder:"));
+	set_entry_icon (entry, "uget-folder-symbolic", _("Select Folder"));
+	g_signal_connect (entry, "icon-release",
+			G_CALLBACK (on_select_folder), dform);
+	g_signal_connect (entry, "changed",
+			G_CALLBACK (on_entry_changed), dform);
+	dform->folder_entry = (GtkWidget*) entry;
+
+	card = ugtk_card_new (page, NULL, NULL);
+	// start or pause
+	dform->start = ugtk_card_add_switch (card, _("_Start right away"),
+			_("Turn off to add it paused"));
+	gtk_switch_set_active (dform->start, TRUE);
+	// Connections
+	dform->spin_connections = (GtkWidget*) ugtk_card_add_spin (card,
+			_("_Connections"), _("More connections can be faster"),
+			1.0, 16.0, 1.0, NULL);
+}
+
+static void ugtk_download_form_init_login (UgtkDownloadForm* dform, UgtkProxyForm* proxy)
+{
+	GtkListBox*  card;
+	GtkEntry*    entry;
+	GtkBox*      page;
+
+	dform->page_login = ugtk_card_page_new (&page);
+	card = ugtk_card_new (page, _("Login"), NULL);
+	// User
+	entry = ugtk_card_add_entry (card, _("User:"));
+	g_signal_connect (entry, "changed",
+			G_CALLBACK (on_entry_changed), dform);
+	dform->username_entry = (GtkWidget*) entry;
+	// Password
+	entry = ugtk_card_add_password (card, _("Password:"));
+	g_signal_connect (entry, "changed",
+			G_CALLBACK (on_entry_changed), dform);
+	dform->password_entry = (GtkWidget*) entry;
+
+	if (proxy)
+		gtk_box_append (page, proxy->self);
+}
+
+static void ugtk_download_form_init_advanced (UgtkDownloadForm* dform)
+{
+	GtkListBox*  card;
+	GtkEntry*    entry;
+	GtkWidget*   widget;
+	GtkBox*      page;
+
+	dform->page_advanced = ugtk_card_page_new (&page);
+
+	// ----------------------------------------------------
+	// Limits
+	card = ugtk_card_new (page, _("Limits"), NULL);
+	dform->spin_download_speed = ugtk_card_add_spin (card,
+			_("Max download speed"), _("0 means no limit"),
+			0, 99999999, 1, _("KiB/s"));
+	dform->spin_upload_speed = ugtk_card_add_spin (card,
+			_("Max upload speed"), NULL,
+			0, 99999999, 1, _("KiB/s"));
+	widget = (GtkWidget*) ugtk_card_add_spin (card,
+			_("Retry _limit:"), _("0 means no limit"), 0.0, 99.0, 1.0, NULL);
+	g_signal_connect (widget, "changed",
 			G_CALLBACK (on_spin_changed), dform);
 	dform->spin_retry = widget;
-	// counts - label
-	widget = gtk_label_new (_("counts"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 3, 3, 1, 1);
-
-	// Retry delay - label
-	widget = gtk_label_new_with_mnemonic (_("Retry _delay:"));
-	gtk_label_set_mnemonic_widget (GTK_LABEL (widget), dform->spin_delay);
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 4, 2, 1);
-	// Retry delay - spin button
-	widget = gtk_spin_button_new_with_range (0.0, 600.0, 1.0);
-	gtk_spin_button_set_activates_default (GTK_SPIN_BUTTON (widget), TRUE);
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 2, 4, 1, 1);
-	g_signal_connect (GTK_EDITABLE (widget), "changed",
+	widget = (GtkWidget*) ugtk_card_add_spin (card,
+			_("Retry _delay:"), NULL, 0.0, 600.0, 1.0, _("seconds"));
+	g_signal_connect (widget, "changed",
 			G_CALLBACK (on_spin_changed), dform);
 	dform->spin_delay = widget;
-	// seconds - label
-	widget = gtk_label_new (_("seconds"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 3, 4, 1, 1);
 
-	// label - Max upload speed
-	widget = gtk_label_new (_("Max upload speed:"));
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 5, 2, 1);
-	// spin - Max upload speed
-	widget = gtk_spin_button_new_with_range (0, 99999999, 1);
-	gtk_spin_button_set_activates_default (GTK_SPIN_BUTTON (widget), TRUE);
-	set_margin_all (widget, 1);
-	gtk_grid_attach (grid, widget, 2, 5, 1, 1);
-	dform->spin_upload_speed = (GtkSpinButton*) widget;
-	// label - "KiB/s"
-	widget = gtk_label_new (_("KiB/s"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	set_margin_all (widget, 2);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, widget, 3, 5, 1, 1);
+	// ----------------------------------------------------
+	// Request
+	card = ugtk_card_new (page, _("Request"), NULL);
+	// Mirrors
+	entry = ugtk_card_add_entry (card, _("Mirrors:"));
+	g_signal_connect (entry, "changed",
+			G_CALLBACK (on_uri_entry_changed), dform);
+	dform->mirrors_entry = (GtkWidget*) entry;
+	// Referrer
+	entry = ugtk_card_add_entry (card, _("Referrer:"));
+	g_signal_connect (entry, "changed",
+			G_CALLBACK (on_http_entry_changed), dform);
+	dform->referrer_entry = (GtkWidget*) entry;
+	// user agent
+	entry = ugtk_card_add_entry (card, _("User Agent:"));
+	g_signal_connect (entry, "changed",
+			G_CALLBACK (on_http_entry_changed), dform);
+	dform->agent_entry = (GtkWidget*) entry;
+	// cookie file
+	entry = ugtk_card_add_entry (card, _("Cookie file:"));
+	set_entry_icon (entry, "uget-open-symbolic", _("Select Cookie File"));
+	g_signal_connect (entry, "icon-release",
+			G_CALLBACK (on_select_cookie), dform);
+	g_signal_connect (entry, "changed",
+			G_CALLBACK (on_http_entry_changed), dform);
+	dform->cookie_entry = (GtkWidget*) entry;
+	// post file
+	entry = ugtk_card_add_entry (card, _("Post file:"));
+	set_entry_icon (entry, "uget-open-symbolic", _("Select Post File"));
+	g_signal_connect (entry, "icon-release",
+			G_CALLBACK (on_select_post), dform);
+	g_signal_connect (entry, "changed",
+			G_CALLBACK (on_http_entry_changed), dform);
+	dform->post_entry = (GtkWidget*) entry;
 
-	// label - Max download speed
-	widget = gtk_label_new (_("Max download speed:"));
-	g_object_set (widget, "margin-start", 2, "margin-end", 2, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 6, 2, 1);
-	// spin - Max download speed
-	widget = gtk_spin_button_new_with_range (0, 99999999, 1);
-	gtk_spin_button_set_activates_default (GTK_SPIN_BUTTON (widget), TRUE);
-	set_margin_all (widget, 1);
-	gtk_grid_attach (grid, widget, 2, 6, 1, 1);
-	dform->spin_download_speed = (GtkSpinButton*) widget;
-	// label - "KiB/s"
-	widget = gtk_label_new (_("KiB/s"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	set_margin_all (widget, 2);
-	g_object_set (widget, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, widget, 3, 6, 1, 1);
-
-	// Retrieve timestamp
-	widget = gtk_check_button_new_with_label (_("Retrieve timestamp"));
-	g_object_set (widget, "margin-top", 3, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 7, 3, 1);
-	dform->timestamp = (GtkCheckButton*) widget;
-
+	// ----------------------------------------------------
+	// Others
+	card = ugtk_card_new (page, _("Others"), NULL);
+	dform->timestamp = ugtk_card_add_switch (card,
+			_("Keep the date of the file on the server"), NULL);
 	// Skip certificate check
-	widget = gtk_check_button_new_with_label (_("Do not check the server certificate"));
-	g_object_set (widget, "margin-top", 3, "margin-bottom", 1, NULL);
-	gtk_grid_attach (grid, widget, 0, 8, 4, 1);
-	g_signal_connect (widget, "toggled",
-			G_CALLBACK (on_insecure_toggled), dform);
-	dform->insecure = (GtkCheckButton*) widget;
+	dform->insecure = ugtk_card_add_switch (card,
+			_("Do not check the server certificate"),
+			_("Use this only for servers you trust"));
+	g_signal_connect (dform->insecure, "notify::active",
+			G_CALLBACK (on_insecure_changed), dform);
 	// warning
 	widget = gtk_label_new (_("Warning: other people may be able to read or change "
-			"the downloaded file and see your password. "
-			"Use this only for servers you trust."));
+			"the downloaded file and see your password."));
 	gtk_label_set_wrap (GTK_LABEL (widget), TRUE);
-	gtk_label_set_max_width_chars (GTK_LABEL (widget), 40);
 	gtk_label_set_xalign (GTK_LABEL (widget), 0.0);
-	dform->insecure_warning = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+	dform->insecure_warning = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
 	gtk_box_append (GTK_BOX (dform->insecure_warning),
-			gtk_image_new_from_icon_name ("dialog-warning-symbolic"));
+			gtk_image_new_from_icon_name ("uget-error-symbolic"));
 	gtk_box_append (GTK_BOX (dform->insecure_warning), widget);
-	set_margin_all (dform->insecure_warning, 4);
-	gtk_widget_set_visible (dform->insecure_warning, FALSE);
-	gtk_grid_attach (grid, dform->insecure_warning, 0, 9, 4, 1);
+	ugtk_card_add_wide (card, dform->insecure_warning);
+	ugtk_card_set_row_visible (dform->insecure_warning, FALSE);
 }
 
 void  ugtk_download_form_get (UgtkDownloadForm* dform, UgInfo* node_info)
@@ -543,9 +309,9 @@ void  ugtk_download_form_get (UgtkDownloadForm* dform, UgInfo* node_info)
 	number = gtk_spin_button_get_value_as_int ((GtkSpinButton*) dform->spin_connections);
 	temp.common->max_connections = number;
 	// timestamp
-	temp.common->timestamp = gtk_check_button_get_active (GTK_CHECK_BUTTON (dform->timestamp));
+	temp.common->timestamp = gtk_switch_get_active (dform->timestamp);
 	// certificate
-	temp.common->insecure = gtk_check_button_get_active (dform->insecure);
+	temp.common->insecure = gtk_switch_get_active (dform->insecure);
 
 	// format id (stashed by the format picker for split streams)
 	{
@@ -623,9 +389,9 @@ void  ugtk_download_form_get (UgtkDownloadForm* dform, UgInfo* node_info)
 
 	// ------------------------------------------
 	// UgetRelation
-	if (gtk_widget_get_sensitive (dform->radio_pause)) {
+	if (gtk_widget_get_sensitive ((GtkWidget*) dform->start)) {
 		temp.relation = ug_info_realloc(node_info, UgetRelationInfo);
-		if (gtk_check_button_get_active (GTK_CHECK_BUTTON (dform->radio_pause)))
+		if (gtk_switch_get_active (dform->start) == FALSE)
 			temp.relation->group |= UGET_GROUP_PAUSED;
 		else
 			temp.relation->group &= ~UGET_GROUP_PAUSED;
@@ -731,9 +497,9 @@ void  ugtk_download_form_set (UgtkDownloadForm* dform, UgInfo* node_info, gboole
 			common->max_connections);
 	}
 	if (keep_changed==FALSE || dform->changed.timestamp==FALSE)
-		gtk_check_button_set_active (GTK_CHECK_BUTTON (dform->timestamp), common->timestamp);
+		gtk_switch_set_active (dform->timestamp, common->timestamp);
 	if (keep_changed==FALSE || dform->changed.insecure==FALSE)
-		gtk_check_button_set_active (dform->insecure, common->insecure);
+		gtk_switch_set_active (dform->insecure, common->insecure);
 
 	// ------------------------------------------
 	// UgetHttp
@@ -764,12 +530,10 @@ void  ugtk_download_form_set (UgtkDownloadForm* dform, UgInfo* node_info, gboole
 
 	// ------------------------------------------
 	// UgetRelation
-	if (gtk_widget_get_sensitive (dform->radio_pause)) {
+	if (gtk_widget_get_sensitive ((GtkWidget*) dform->start)) {
 		relation = ug_info_realloc(node_info, UgetRelationInfo);
-		if (relation->group & UGET_GROUP_PAUSED)
-			gtk_check_button_set_active (GTK_CHECK_BUTTON (dform->radio_pause), TRUE);
-		else
-			gtk_check_button_set_active (GTK_CHECK_BUTTON (dform->radio_runnable), TRUE);
+		gtk_switch_set_active (dform->start,
+				(relation->group & UGET_GROUP_PAUSED) == 0);
 	}
 
 	// enable changed flags
@@ -782,30 +546,13 @@ void  ugtk_download_form_set_multiple (UgtkDownloadForm* dform, gboolean multipl
 {
 //	dform->multiple = multiple_mode;
 
-	if (multiple_mode) {
-		gtk_widget_set_visible(dform->uri_label, FALSE);
-		gtk_widget_set_visible(dform->uri_entry, FALSE);
-		gtk_widget_set_visible(dform->mirrors_label, FALSE);
-		gtk_widget_set_visible(dform->mirrors_entry, FALSE);
-		gtk_widget_set_visible(dform->file_label, FALSE);
-		gtk_widget_set_visible(dform->file_entry, FALSE);
-	}
-	else {
-		gtk_widget_set_visible(dform->uri_label, TRUE);
-		gtk_widget_set_visible(dform->uri_entry, TRUE);
-		gtk_widget_set_visible(dform->mirrors_label, TRUE);
-		gtk_widget_set_visible(dform->mirrors_entry, TRUE);
-		gtk_widget_set_visible(dform->file_label, TRUE);
-		gtk_widget_set_visible(dform->file_entry, TRUE);
-	}
+	ugtk_card_set_row_visible (dform->uri_entry, !multiple_mode);
+	ugtk_card_set_row_visible (dform->mirrors_entry, !multiple_mode);
+	ugtk_card_set_row_visible (dform->file_entry, !multiple_mode);
 
-	multiple_mode = !multiple_mode;
-	gtk_widget_set_sensitive (dform->uri_label,  multiple_mode);
-	gtk_widget_set_sensitive (dform->uri_entry,  multiple_mode);
-	gtk_widget_set_sensitive (dform->mirrors_label, multiple_mode);
-	gtk_widget_set_sensitive (dform->mirrors_entry, multiple_mode);
-	gtk_widget_set_sensitive (dform->file_label, multiple_mode);
-	gtk_widget_set_sensitive (dform->file_entry, multiple_mode);
+	gtk_widget_set_sensitive (dform->uri_entry, !multiple_mode);
+	gtk_widget_set_sensitive (dform->mirrors_entry, !multiple_mode);
+	gtk_widget_set_sensitive (dform->file_entry, !multiple_mode);
 }
 
 void  ugtk_download_form_set_folders (UgtkDownloadForm* dform, UgtkSetting* setting)
@@ -964,11 +711,11 @@ static void dform_restore_resolve_icon (UgtkDownloadForm* dform)
 	// so the user can see that auto-pick applied a format selector.
 	fid = g_object_get_data (G_OBJECT (dform->uri_entry), "uget-format-id");
 	if (fid && fid[0]) {
-		icon = "object-select-symbolic";
+		icon = "uget-finished-symbolic";
 		tip  = _("Media format selected. Click to choose a different one.");
 	}
 	else {
-		icon = "edit-find-symbolic";
+		icon = "uget-search-symbolic";
 		tip  = _("Fetch media stream formats from this URL");
 	}
 	gtk_entry_set_icon_from_icon_name (GTK_ENTRY (dform->uri_entry),
@@ -1254,10 +1001,10 @@ static void dform_kick_resolver (UgtkDownloadForm* dform, gboolean auto_mode)
 	gtk_entry_set_icon_sensitive (GTK_ENTRY (dform->uri_entry),
 			GTK_ENTRY_ICON_SECONDARY, FALSE);
 	gtk_entry_set_icon_from_icon_name (GTK_ENTRY (dform->uri_entry),
-			GTK_ENTRY_ICON_SECONDARY, "content-loading-symbolic");
+			GTK_ENTRY_ICON_SECONDARY, "uget-waiting-symbolic");
 
 	uget_resolver_resolve_async (url,
-			gtk_check_button_get_active (dform->insecure),
+			gtk_switch_get_active (dform->insecure),
 			dform->cancellable, on_resolve_finished, dform);
 }
 
@@ -1273,10 +1020,10 @@ static void on_uri_resolve_pressed (GtkEntry* entry, GtkEntryIconPosition icon_p
 	dform_kick_resolver (dform, FALSE);
 }
 
-static void on_insecure_toggled (GtkCheckButton* button, UgtkDownloadForm* dform)
+static void on_insecure_changed (GObject* object, GParamSpec* pspec, UgtkDownloadForm* dform)
 {
-	gtk_widget_set_visible (dform->insecure_warning,
-			gtk_check_button_get_active (button));
+	ugtk_card_set_row_visible (dform->insecure_warning,
+			gtk_switch_get_active (dform->insecure));
 	if (dform->changed.enable)
 		dform->changed.insecure = TRUE;
 }

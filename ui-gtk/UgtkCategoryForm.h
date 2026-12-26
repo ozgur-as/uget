@@ -52,17 +52,13 @@ struct UgtkCategoryForm
 {
 	GtkWidget*	self;
 
-	GtkWidget*	name_label;
 	GtkWidget*	name_entry;
 	GtkWidget*	spin_active;
 	GtkWidget*	spin_finished;
 	GtkWidget*	spin_recycled;
 
-	GtkWidget*  hosts_label;
 	GtkWidget*  hosts_entry;
-	GtkWidget*  schemes_label;
 	GtkWidget*  schemes_entry;
-	GtkWidget*  types_label;
 	GtkWidget*  types_entry;
 };
 

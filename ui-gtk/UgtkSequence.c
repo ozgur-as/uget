@@ -35,16 +35,10 @@
  */
 
 #include <UgtkSequence.h>
+#include <UgtkCard.h>
 #include <UgUri.h>
 
 #include <glib/gi18n.h>
-
-static inline void set_margin_all(GtkWidget* w, int m) {
-	gtk_widget_set_margin_start(w, m);
-	gtk_widget_set_margin_end(w, m);
-	gtk_widget_set_margin_top(w, m);
-	gtk_widget_set_margin_bottom(w, m);
-}
 
 // ----------------------------------------------------------------------------
 // UgtkSeqRange
@@ -75,6 +69,7 @@ void   ugtk_seq_range_init (UgtkSeqRange* range, UgtkSequence* seq, GtkSizeGroup
 	adjustment = (GtkAdjustment *) gtk_adjustment_new (0.0, 0.0,
 				99999.0, 1.0, 5.0, 0.0);
 	range->spin_from = gtk_spin_button_new (adjustment, 1.0, 0);
+	gtk_editable_set_max_width_chars (GTK_EDITABLE (range->spin_from), 5);
 	gtk_size_group_add_widget (size_group, range->spin_from);
 	gtk_box_append (box, range->spin_from);
 	g_signal_connect_swapped (range->spin_from, "value-changed",
@@ -96,6 +91,7 @@ void   ugtk_seq_range_init (UgtkSeqRange* range, UgtkSequence* seq, GtkSizeGroup
 	adjustment = (GtkAdjustment *) gtk_adjustment_new (10.0, 1.0,
 				99999.0, 1.0, 5.0, 0.0);
 	range->spin_to = gtk_spin_button_new (adjustment, 1.0, 0);
+	gtk_editable_set_max_width_chars (GTK_EDITABLE (range->spin_to), 5);
 	gtk_box_append (box, range->spin_to);
 	gtk_size_group_add_widget (size_group, range->spin_to);
 	g_signal_connect_swapped (range->spin_to, "value-changed",
@@ -109,6 +105,7 @@ void   ugtk_seq_range_init (UgtkSeqRange* range, UgtkSequence* seq, GtkSizeGroup
 	adjustment = (GtkAdjustment *) gtk_adjustment_new (2.0, 1.0,
 			20.0, 1.0, 5.0, 0.0);
 	range->spin_digits = gtk_spin_button_new (adjustment, 1.0, 0);
+	gtk_editable_set_max_width_chars (GTK_EDITABLE (range->spin_digits), 5);
 	gtk_box_append (box, range->spin_digits);
 	g_signal_connect_swapped (range->spin_digits, "value-changed",
 			G_CALLBACK (ugtk_sequence_show_preview), seq);
@@ -125,6 +122,8 @@ void   ugtk_seq_range_init (UgtkSeqRange* range, UgtkSequence* seq, GtkSizeGroup
 	// label - case-sensitive
 	range->label_case = gtk_label_new (_("case-sensitive"));
 	gtk_box_append (box, range->label_case);
+
+	on_type_changed (NULL, NULL, range);
 }
 
 void   ugtk_seq_range_set_type (UgtkSeqRange* range, enum UgtkSeqType type)
@@ -146,55 +145,21 @@ static void on_show (GtkWidget *widget, UgtkSeqRange* range)
 // signal handler
 static void on_type_changed (GObject* object, GParamSpec* pspec, UgtkSeqRange* range)
 {
-	gint      type;
+	guint     type;
+	gboolean  is_number, is_character;
 
-	type = gtk_drop_down_get_selected (GTK_DROP_DOWN (object));
-	switch (type) {
-	case UGTK_SEQ_TYPE_NONE:
-		gtk_widget_set_sensitive (range->label_to, FALSE);
-		gtk_widget_set_sensitive (range->spin_from, FALSE);
-		gtk_widget_set_sensitive (range->spin_to, FALSE);
-		gtk_widget_set_sensitive (range->spin_digits, FALSE);
-		gtk_widget_set_sensitive (range->label_digits, FALSE);
-		gtk_widget_set_sensitive (range->entry_from, FALSE);
-		gtk_widget_set_sensitive (range->entry_to, FALSE);
-		gtk_widget_set_sensitive (range->label_case, FALSE);
-		if (gtk_widget_get_visible (range->spin_from) == TRUE) {
-			gtk_widget_set_visible (range->entry_from, FALSE);
-			gtk_widget_set_visible (range->entry_to, FALSE);
-			gtk_widget_set_visible (range->label_case, FALSE);
-		}
-		break;
+	type = gtk_drop_down_get_selected (GTK_DROP_DOWN (range->type));
+	is_number    = (type == UGTK_SEQ_TYPE_NUMBER);
+	is_character = (type == UGTK_SEQ_TYPE_CHARACTER);
 
-	case UGTK_SEQ_TYPE_NUMBER:
-		gtk_widget_set_sensitive (range->spin_from, TRUE);
-		gtk_widget_set_sensitive (range->label_to, TRUE);
-		gtk_widget_set_sensitive (range->spin_to, TRUE);
-		gtk_widget_set_sensitive (range->spin_digits, TRUE);
-		gtk_widget_set_sensitive (range->label_digits, TRUE);
-		gtk_widget_set_visible (range->spin_from, TRUE);
-		gtk_widget_set_visible (range->spin_to, TRUE);
-		gtk_widget_set_visible (range->spin_digits, TRUE);
-		gtk_widget_set_visible (range->label_digits, TRUE);
-		gtk_widget_set_visible (range->entry_from, FALSE);
-		gtk_widget_set_visible (range->entry_to, FALSE);
-		gtk_widget_set_visible (range->label_case, FALSE);
-		break;
-
-	case UGTK_SEQ_TYPE_CHARACTER:
-		gtk_widget_set_sensitive (range->entry_from, TRUE);
-		gtk_widget_set_sensitive (range->label_to, TRUE);
-		gtk_widget_set_sensitive (range->entry_to, TRUE);
-		gtk_widget_set_sensitive (range->label_case, TRUE);
-		gtk_widget_set_visible (range->spin_from, FALSE);
-		gtk_widget_set_visible (range->spin_to, FALSE);
-		gtk_widget_set_visible (range->spin_digits, FALSE);
-		gtk_widget_set_visible (range->label_digits, FALSE);
-		gtk_widget_set_visible (range->entry_from, TRUE);
-		gtk_widget_set_visible (range->entry_to, TRUE);
-		gtk_widget_set_visible (range->label_case, TRUE);
-		break;
-	}
+	gtk_widget_set_visible (range->label_to, is_number || is_character);
+	gtk_widget_set_visible (range->spin_from, is_number);
+	gtk_widget_set_visible (range->spin_to, is_number);
+	gtk_widget_set_visible (range->spin_digits, is_number);
+	gtk_widget_set_visible (range->label_digits, is_number);
+	gtk_widget_set_visible (range->entry_from, is_character);
+	gtk_widget_set_visible (range->entry_to, is_character);
+	gtk_widget_set_visible (range->label_case, is_character);
 }
 
 // ---------------------------------------------------------------------------
@@ -210,69 +175,52 @@ static void on_destroy (GtkWidget *widget, UgtkSequence* seq);
 
 void  ugtk_sequence_init (UgtkSequence* seq)
 {
-	GtkGrid*        grid;
-	GtkWidget*      label;
-	GtkWidget*      entry;
-	GtkWidget*      widget;
+	GtkListBox*     card;
+	GtkBox*         page;
 	GtkSizeGroup*   size_group;
+	GtkWidget*      label;
+	int             index;
 
 	// UgetSequence: call uget_sequence_final() in on_destroy()
 	uget_sequence_init (&seq->sequence);
 
 	// top widget
-	seq->self = gtk_grid_new ();
-	grid = (GtkGrid*) seq->self;
-	gtk_grid_set_row_homogeneous (grid, FALSE);
+	seq->self = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+	gtk_widget_add_css_class (seq->self, "uget-page");
+	page = GTK_BOX (seq->self);
 	g_signal_connect (seq->self, "realize", G_CALLBACK (on_realize), seq);
 	g_signal_connect (seq->self, "destroy", G_CALLBACK (on_destroy), seq);
 
+	card = ugtk_card_new (page, NULL, NULL);
 	// URI entry
-	entry = gtk_entry_new ();
-	label = gtk_label_new_with_mnemonic (_("_URI:"));
-	seq->entry = GTK_ENTRY (entry);
-	gtk_label_set_mnemonic_widget(GTK_LABEL (label), entry);
-	gtk_entry_set_activates_default (seq->entry, TRUE);
-	set_margin_all (label, 3);
-	set_margin_all (entry, 3);
-	g_object_set (entry, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, label, 0, 0, 1, 1);
-	gtk_grid_attach (grid, entry, 1, 0, 1, 1);
-	g_signal_connect_swapped (GTK_EDITABLE (entry), "changed",
+	seq->entry = ugtk_card_add_entry (card, _("_Link"));
+	gtk_entry_set_placeholder_text (seq->entry, "http://for.example/path/pre*.jpg");
+	g_signal_connect_swapped (seq->entry, "changed",
 			G_CALLBACK (ugtk_sequence_show_preview), seq);
-	// e.g.
-	label = gtk_label_new (_("e.g."));
-	set_margin_all (label, 3);
-	gtk_grid_attach (grid, label, 0, 1, 1, 1);
-	label = gtk_label_new ("http://for.example/path/pre*.jpg");
-	set_margin_all (label, 3);
-	gtk_grid_attach (grid, label, 1, 1, 1, 1);
-	// separator
-	widget = gtk_separator_new (GTK_ORIENTATION_HORIZONTAL);
-	gtk_grid_attach (grid, widget, 0, 2, 2, 1);
 
 	// ------------------------------------------------
 	// UgtkSeqRange
 	size_group = gtk_size_group_new (GTK_SIZE_GROUP_HORIZONTAL);
-	ugtk_seq_range_init (&seq->range[0], seq, size_group);
-	ugtk_seq_range_init (&seq->range[1], seq, size_group);
-	ugtk_seq_range_init (&seq->range[2], seq, size_group);
-	set_margin_all (seq->range[0].self, 3);
-	set_margin_all (seq->range[1].self, 3);
-	set_margin_all (seq->range[2].self, 3);
-	gtk_grid_attach (grid, seq->range[0].self, 0, 3, 2, 1);
-	gtk_grid_attach (grid, seq->range[1].self, 0, 4, 2, 1);
-	gtk_grid_attach (grid, seq->range[2].self, 0, 5, 2, 1);
+	for (index = 0;  index < 3;  index++) {
+		ugtk_seq_range_init (&seq->range[index], seq, size_group);
+		gtk_box_set_spacing (GTK_BOX (seq->range[index].self), 8);
+		ugtk_card_add_wide (card, seq->range[index].self);
+	}
 	g_object_unref (size_group);
 
 	// ------------------------------------------------
 	// preview
+	label = gtk_label_new (_("Preview"));
+	gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+	gtk_widget_add_css_class (label, "uget-heading");
+	gtk_box_append (page, label);
 	ugtk_sequence_preview_init (&seq->preview);
-	set_margin_all (seq->preview.self, 3);
-	g_object_set (seq->preview.self, "hexpand", TRUE, "vexpand", TRUE, NULL);
-	gtk_grid_attach (grid, seq->preview.self, 0, 6, 2, 1);
+	gtk_widget_add_css_class (seq->preview.self, "uget-list");
+	gtk_widget_set_overflow (seq->preview.self, GTK_OVERFLOW_HIDDEN);
+	gtk_widget_set_vexpand (seq->preview.self, TRUE);
+	gtk_box_append (page, seq->preview.self);
 
 	ugtk_sequence_show_preview (seq);
-	gtk_widget_set_visible(seq->self, TRUE);
 }
 
 void  ugtk_sequence_show_preview (UgtkSequence* seq)
@@ -392,7 +340,6 @@ static void ugtk_sequence_preview_init (struct UgtkSequencePreview* preview)
 	no_sel = gtk_no_selection_new (G_LIST_MODEL (preview->store));
 	preview->view = GTK_LIST_VIEW (gtk_list_view_new (GTK_SELECTION_MODEL (no_sel),
 	                               GTK_LIST_ITEM_FACTORY (factory)));
-	gtk_widget_set_size_request (GTK_WIDGET (preview->view), 140, 140);
 
 	preview->self = gtk_scrolled_window_new ();
 	gtk_widget_set_size_request (preview->self, 140, 140);
@@ -405,12 +352,11 @@ static void ugtk_sequence_preview_init (struct UgtkSequencePreview* preview)
 
 static void ugtk_sequence_preview_show (struct UgtkSequencePreview* preview, const gchar* message)
 {
-	const char* items[] = { "", NULL };
+	const char* items[] = { message, NULL };
 
 	// Clear and show message
 	gtk_string_list_splice (preview->store, 0,
 			g_list_model_get_n_items (G_LIST_MODEL (preview->store)), items);
-	gtk_string_list_append (preview->store, message);
 }
 
 // ----------------------------------------------------------------------------

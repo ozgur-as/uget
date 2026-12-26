@@ -1,7 +1,7 @@
 [Icon Theme]
 Name=hicolor
 Comment=Uget icons for hicolor
-Directories=16x16/apps,22x22/apps,24x24/apps,32x32/apps,48x48/apps,64x64/apps,96x96/apps,128x128/apps,scalable/apps
+Directories=16x16/apps,22x22/apps,24x24/apps,32x32/apps,48x48/apps,64x64/apps,96x96/apps,128x128/apps,scalable/apps,scalable/actions
 Inherits=default
 
 [16x16/apps]
@@ -51,3 +51,9 @@ MinSize=1
 MaxSize=256
 Context=Applications
 
+[scalable/actions]
+Size=16
+Type=Scalable
+MinSize=8
+MaxSize=512
+Context=Actions

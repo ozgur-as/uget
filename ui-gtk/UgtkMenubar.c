@@ -61,6 +61,17 @@ void ugtk_menubar_init_callback (UgtkMenubar* menubar, UgtkApp* app)
     (void)menubar;
 }
 
+void  ugtk_menubar_set_action_enabled (UgtkApp* app, const char* name, gboolean enabled)
+{
+	GAction*  action;
+
+	if (app->action_group == NULL)
+		return;
+	action = g_action_map_lookup_action (G_ACTION_MAP (app->action_group), name);
+	if (action)
+		g_simple_action_set_enabled (G_SIMPLE_ACTION (action), enabled);
+}
+
 void  ugtk_menubar_sync_category (UgtkMenubar* menubar, UgtkApp* app, gboolean reset)
 {
 	(void)menubar;  // Not using legacy menubar struct

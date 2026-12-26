@@ -3,28 +3,31 @@
 # This file is distributed under the same license as the PACKAGE package.
 #
 # Translators:
-# Nazir Ahmed Sabbir <na.sb1151@gmail.com>, 2015
-# Reazul Iqbal <reazuliqbal@yahoo.com>, 2015,2017
+# Nazir Ahmed Sabbir, 2015
+# Reazul Iqbal, 2015,2017
 # Towfique Anam, 2013
 msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-08-03 17:58+0300\n"
+"POT-Creation-Date: 2026-12-26 03:23+0300\n"
 "PO-Revision-Date: 2017-07-12 20:35+0000\n"
-"Last-Translator: Reazul Iqbal <reazuliqbal@yahoo.com>\n"
-"Language-Team: Bengali (Bangladesh) (http://www.transifex.com/uget/uget/"
-"language/bn_BD/)\n"
+"Last-Translator: Reazul Iqbal\n"
+"Language-Team: Bengali (Bangladesh) (http://www.transifex.com/uget/uget/language/bn_BD/)\n"
 "Language: bn_BD\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: tools/po-deepl-fill.py (DeepL) for entries added after 2.2\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: tools/po-deepl-fill.py (DeepL) for entries added after 2.2\n"
 
 #: uget/UgetApp.c:135
 msgid "All Category"
 msgstr "সকল বিভাগ"
+
+#: uget/UgetApp.c:1009
+msgid "MEGA links are not supported."
+msgstr "MEGA লিঙ্ক সমর্থিত নয়।"
 
 #. UGET_EVENT_NORMAL_CUSTOM
 #: uget/UgetEvent.c:58
@@ -37,7 +40,7 @@ msgid "Transmitting..."
 msgstr "প্রেরিত হচ্ছে..."
 
 #. UGET_EVENT_NORMAL_TRANSMIT,
-#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:199 ui-gtk/UgtkNodeView.c:675
+#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:729
 msgid "Retry"
 msgstr "পুনঃচেষ্টা"
 
@@ -47,7 +50,7 @@ msgid "Download completed"
 msgstr "ডাউনলোড সমাপ্ত"
 
 #. UGET_EVENT_NORMAL_COMPLETE,
-#: uget/UgetEvent.c:62 ui-gtk/UgtkNodeView.c:456
+#: uget/UgetEvent.c:62 ui-gtk/UgtkNodeView.c:483
 msgid "Finished"
 msgstr "সমাপ্ত"
 
@@ -58,12 +61,12 @@ msgid "Resumable"
 msgstr "পুনরায় আরম্ভযোগ্য"
 
 #. UGET_EVENT_NORMAL_RESUMABLE,
-#: uget/UgetEvent.c:65 uget/UgetPluginAria2.c:285
+#: uget/UgetEvent.c:65 uget/UgetPluginAria2.c:286
 msgid "Not Resumable"
 msgstr "পুনরয়ায় আরম্ভযোগ্য নয়"
 
 #. UGET_EVENT_WARNING_CUSTOM
-#: uget/UgetEvent.c:73 uget/UgetPluginAria2.c:292
+#: uget/UgetEvent.c:73 uget/UgetPluginAria2.c:293
 msgid "Output file can't be renamed."
 msgstr "আউটপুট ফাইল পুনরায় নামকরন করা যাবে না।"
 
@@ -73,7 +76,7 @@ msgid "couldn't connect to host."
 msgstr "হোস্টের সাথে যুক্ত হতে ব্যর্থ।"
 
 #. UGET_EVENT_ERROR_CONNECT_FAILED
-#: uget/UgetEvent.c:82 uget/UgetPluginAria2.c:296
+#: uget/UgetEvent.c:82 uget/UgetPluginAria2.c:297
 msgid "Folder can't be created."
 msgstr "ফোল্ডার তৈরী করা সম্ভব নয়।"
 
@@ -138,130 +141,135 @@ msgid "cookie file not found."
 msgstr "কুকি ফাইল পাওয়া যায়নি।"
 
 #. 1 - 10
-#: uget/UgetPluginAria2.c:278
+#: uget/UgetPluginAria2.c:279
 msgid "aria2: an unknown error occurred."
 msgstr "aria2: একটি অজানা ত্রুটি ঘটেছে।"
 
-#: uget/UgetPluginAria2.c:279
+#: uget/UgetPluginAria2.c:280
 msgid "aria2: time out occurred."
 msgstr "aria2: টাইম আউট হয়েছে।"
 
-#: uget/UgetPluginAria2.c:280
+#: uget/UgetPluginAria2.c:281
 msgid "aria2: resource was not found."
 msgstr "aria2: সম্পদ পাওয়া যায়নি।"
 
-#: uget/UgetPluginAria2.c:281
+#: uget/UgetPluginAria2.c:282
 msgid ""
 "aria2 saw the specified number of 'resource not found' error. See --max-file-"
 "not-found option"
-msgstr "aria2 নির্দিষ্ট সংখ্যক 'resource not found' ত্রুটি দেখল। --max-file-not-found অপশন দেখুন।"
+msgstr ""
+"aria2 নির্দিষ্ট সংখ্যক 'resource not found' ত্রুটি দেখল। --max-file-not-found"
+" অপশন দেখুন।"
 
-#: uget/UgetPluginAria2.c:282
+#: uget/UgetPluginAria2.c:283
 msgid "aria2: speed was too slow."
 msgstr "aria2: গতি খুব ধীর ছিল।"
 
-#: uget/UgetPluginAria2.c:283
+#: uget/UgetPluginAria2.c:284
 msgid "aria2: network problem occurred."
 msgstr "aria2: নেটওয়ার্ক সমস্যা ঘটেছে।"
 
-#: uget/UgetPluginAria2.c:284
+#: uget/UgetPluginAria2.c:285
 msgid "aria2: unfinished downloads."
 msgstr "aria2: অসম্পূর্ণ ডাউনলোড।"
 
 #. _("Not Resumable"),
-#: uget/UgetPluginAria2.c:286
+#: uget/UgetPluginAria2.c:287
 msgid "Out of resource"
 msgstr "সম্পদ ফুরিয়ে গেছে"
 
 #. _(),
-#: uget/UgetPluginAria2.c:287
+#: uget/UgetPluginAria2.c:288
 msgid "aria2: piece length was different from one in .aria2 control file."
-msgstr "aria2: টুকরো দৈর্ঘ্য .aria2 কন্ট্রোল ফাইলে থাকা দৈর্ঘ্য থেকে ভিন্ন ছিল।"
+msgstr ""
+"aria2: টুকরো দৈর্ঘ্য .aria2 কন্ট্রোল ফাইলে থাকা দৈর্ঘ্য থেকে ভিন্ন ছিল।"
 
 #. 11 - 20
-#: uget/UgetPluginAria2.c:289
+#: uget/UgetPluginAria2.c:290
 msgid "aria2 was downloading same file."
 msgstr "aria2 একই ফাইল ডাউনলোড করছিল।"
 
-#: uget/UgetPluginAria2.c:290
+#: uget/UgetPluginAria2.c:291
 msgid "aria2 was downloading same info hash torrent."
 msgstr "aria2 একই ইনফো হ্যাশ টরেন্ট ডাউনলোড করছিল।"
 
-#: uget/UgetPluginAria2.c:291
+#: uget/UgetPluginAria2.c:292
 msgid "aria2: file already existed. See --allow-overwrite option."
 msgstr "aria2: ফাইল ইতিমধ্যেই বিদ্যমান ছিল। --allow-overwrite অপশন দেখুন।"
 
 #. _("Output file can't be renamed."),
-#: uget/UgetPluginAria2.c:293
+#: uget/UgetPluginAria2.c:294
 msgid "aria2: could not open existing file."
 msgstr "aria2: বিদ্যমান ফাইল খুলতে পারল না।"
 
-#: uget/UgetPluginAria2.c:294
+#: uget/UgetPluginAria2.c:295
 msgid "aria2: could not create new file or truncate existing file."
 msgstr "aria2: নতুন ফাইল তৈরি করতে বা বিদ্যমান ফাইল সংক্ষিপ্ত করতে পারল না।"
 
-#: uget/UgetPluginAria2.c:295
+#: uget/UgetPluginAria2.c:296
 msgid "aria2: file I/O error occurred."
 msgstr "aria2: ফাইল I/O ত্রুটি ঘটেছে।"
 
 #. UGET_EVENT_ERROR_FOLDER_CREATE_FAILED
-#: uget/UgetPluginAria2.c:297
+#: uget/UgetPluginAria2.c:298
 msgid "aria2: name resolution failed."
 msgstr "aria2: নাম সমাধান ব্যর্থ হয়েছে।"
 
-#: uget/UgetPluginAria2.c:298
+#: uget/UgetPluginAria2.c:299
 msgid "aria2: could not parse Metalink document."
 msgstr "aria2: মেটালিংক ডকুমেন্ট পার্স করতে পারল না।"
 
 #. 21 - 30
-#: uget/UgetPluginAria2.c:300
+#: uget/UgetPluginAria2.c:301
 msgid "aria2: FTP command failed."
 msgstr "aria2: FTP কমান্ড ব্যর্থ হয়েছে।"
 
-#: uget/UgetPluginAria2.c:301
+#: uget/UgetPluginAria2.c:302
 msgid "aria2: HTTP response header was bad or unexpected."
 msgstr "aria2: HTTP প্রতিক্রিয়া হেডার খারাপ বা অপ্রত্যাশিত ছিল।"
 
-#: uget/UgetPluginAria2.c:302
+#: uget/UgetPluginAria2.c:303
 msgid "Too many redirections."
 msgstr "অনেক বেশী পুনঃনির্দেশ।"
 
-#: uget/UgetPluginAria2.c:303
+#: uget/UgetPluginAria2.c:304
 msgid "aria2: HTTP authorization failed."
 msgstr "aria2: HTTP অনুমোদন ব্যর্থ হয়েছে।"
 
-#: uget/UgetPluginAria2.c:304
+#: uget/UgetPluginAria2.c:305
 msgid "aria2: could not parse bencoded file(usually .torrent file)."
 msgstr "aria2: bencoded ফাইল (সাধারণত .torrent ফাইল) পার্স করতে পারেনি।"
 
-#: uget/UgetPluginAria2.c:305
+#: uget/UgetPluginAria2.c:306
 msgid "aria2: torrent file was corrupted or missing information."
 msgstr "aria2: টরেন্ট ফাইলটি বিকৃত ছিল বা তথ্যের অভাব ছিল।"
 
-#: uget/UgetPluginAria2.c:306
+#: uget/UgetPluginAria2.c:307
 msgid "aria2: Magnet URI was bad."
 msgstr "aria2: ম্যাগনেট URI ভুল ছিল।"
 
-#: uget/UgetPluginAria2.c:307
+#: uget/UgetPluginAria2.c:308
 msgid ""
 "aria2: bad/unrecognized option was given or unexpected option argument was "
 "given."
-msgstr "aria2: ভুল/অপরিচিত অপশন দেওয়া হয়েছে অথবা অপ্রত্যাশিত অপশন আর্গুমেন্ট দেওয়া হয়েছে।"
+msgstr ""
+"aria2: ভুল/অপরিচিত অপশন দেওয়া হয়েছে অথবা অপ্রত্যাশিত অপশন আর্গুমেন্ট দেওয়া"
+" হয়েছে।"
 
-#: uget/UgetPluginAria2.c:308
+#: uget/UgetPluginAria2.c:309
 msgid "aria2: remote server was unable to handle the request."
 msgstr "aria2: দূরবর্তী সার্ভার অনুরোধটি পরিচালনা করতে পারেনি।"
 
-#: uget/UgetPluginAria2.c:309
+#: uget/UgetPluginAria2.c:310
 msgid "aria2: could not parse JSON-RPC request."
 msgstr "aria2: JSON-RPC অনুরোধ পার্স করা যায়নি।"
 
-#: uget/UgetPluginAria2.c:312
+#: uget/UgetPluginAria2.c:313
 msgid "No response. Is aria2 shutdown?"
 msgstr "কোনো সাড়া নেই। aria2 কি বন্ধ?"
 
 #. debug
-#: uget/UgetPluginAria2.c:613
+#: uget/UgetPluginAria2.c:614
 msgid "aria2: gid was removed."
 msgstr "aria2: gid সরানো হয়েছে।"
 
@@ -289,250 +297,239 @@ msgstr "ডাউনলোড ম্যানেজার"
 msgid "translator-credits"
 msgstr ""
 
-#: ui-gtk/UgtkApp-timeout.c:262
+#: ui-gtk/UgtkApp-timeout.c:248
 msgid "tasks"
 msgstr "কাজসমূহ"
 
-#: ui-gtk/UgtkApp-timeout.c:399
+#: ui-gtk/UgtkApp-timeout.c:373
 msgid "New from Clipboard"
 msgstr "ক্লিপবোর্ড থেকে নতুন"
 
-#. Menu items (as flat buttons)
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:401 ui-gtk/UgtkApp-ui.c:342 ui-gtk/UgtkApp.c:870
-#: ui-gtk/UgtkMenubar-ui.c:66
+#: ui-gtk/UgtkApp-timeout.c:375 ui-gtk/UgtkApp.c:867 ui-gtk/UgtkMenubar-ui.c:79
 msgid "New Download"
 msgstr "নতুন ডাউনলোড"
 
-#: ui-gtk/UgtkApp-timeout.c:425 ui-gtk/UgtkApp.c:1693
-#: ui-gtk/UgtkSettingDialog.c:151
+#: ui-gtk/UgtkApp-timeout.c:399 ui-gtk/UgtkApp.c:1647
+#: ui-gtk/UgtkSettingDialog.c:155
 msgid "Clipboard"
 msgstr "ক্লিপবোর্ড"
 
-#: ui-gtk/UgtkApp-timeout.c:427
+#: ui-gtk/UgtkApp-timeout.c:401 ui-gtk/UgtkSettingForm.c:333
 msgid "Command line"
 msgstr "কমান্ড লাইন"
 
-#: ui-gtk/UgtkApp-timeout.c:767
+#: ui-gtk/UgtkApp-timeout.c:786
 msgid "Error Occurred"
 msgstr "ত্রুটি ঘটেছে"
 
-#: ui-gtk/UgtkApp-timeout.c:768
+#: ui-gtk/UgtkApp-timeout.c:787
 msgid "Error Occurred during downloading."
 msgstr "ডাউনলোড করার সময় ত্রুটি ঘটেছে।"
 
-#: ui-gtk/UgtkApp-timeout.c:769
+#: ui-gtk/UgtkApp-timeout.c:788
 msgid "Download Starting"
 msgstr "ডাউনলোড শুরু হচ্ছে"
 
-#: ui-gtk/UgtkApp-timeout.c:770
+#: ui-gtk/UgtkApp-timeout.c:789
 msgid "Starting download queue."
 msgstr "ডাউনলোডের তালিকা চালু"
 
-#: ui-gtk/UgtkApp-timeout.c:771
+#: ui-gtk/UgtkApp-timeout.c:790
 msgid "Download Completed"
 msgstr "ডাউনলোড সমাপ্ত"
 
-#: ui-gtk/UgtkApp-timeout.c:772
+#: ui-gtk/UgtkApp-timeout.c:791
 msgid "All queuing downloads have been completed."
 msgstr "তালিকাকৃত সকল ডাউনলোড সমাপ্ত"
 
-#. ----------------------------------------------------
-#. frame for Status (start mode)
-#: ui-gtk/UgtkApp-ui.c:231 ui-gtk/UgtkDownloadForm.c:236
+#: ui-gtk/UgtkApp-ui.c:485
 msgid "Status"
 msgstr "অবস্থা"
 
-#: ui-gtk/UgtkApp-ui.c:232 ui-gtk/UgtkMenubar-ui.c:171
-#: ui-gtk/UgtkMenubar-ui.c:179 ui-gtk/UgtkMenubar-ui.c:200
-#: ui-gtk/UgtkMenubar-ui.c:227 ui-gtk/UgtkNodeDialog.c:424
-#: ui-gtk/UgtkNodeView.c:679 ui-gtk/UgtkSummary.c:113
+#: ui-gtk/UgtkApp-ui.c:487 ui-gtk/UgtkMenubar-ui.c:184
+#: ui-gtk/UgtkMenubar-ui.c:192 ui-gtk/UgtkMenubar-ui.c:213
+#: ui-gtk/UgtkMenubar-ui.c:240 ui-gtk/UgtkNodeDialog.c:379
+#: ui-gtk/UgtkNodeDialog.c:439 ui-gtk/UgtkNodeDialog.c:441
+#: ui-gtk/UgtkNodeView.c:733 ui-gtk/UgtkSummary.c:122
 msgid "Category"
 msgstr "ক্যাটাগরি"
 
-#: ui-gtk/UgtkApp-ui.c:332
+#: ui-gtk/UgtkApp-ui.c:589 ui-gtk/UgtkApp.c:1695 ui-gtk/UgtkMenubar-ui.c:247
+#: ui-gtk/UgtkMenubar-ui.c:1161
+msgid "New"
+msgstr "নতুন"
+
+#: ui-gtk/UgtkApp-ui.c:593
 msgid "Create new download"
 msgstr "নতুন ডাউনলোড তৈরী"
 
-#: ui-gtk/UgtkApp-ui.c:346 ui-gtk/UgtkApp.c:795 ui-gtk/UgtkMenubar-ui.c:67
-#: ui-gtk/UgtkMenubar-ui.c:216 ui-gtk/UgtkMenubar-ui.c:1428
+#: ui-gtk/UgtkApp-ui.c:599 ui-gtk/UgtkApp.c:790 ui-gtk/UgtkMenubar-ui.c:80
+#: ui-gtk/UgtkMenubar-ui.c:229 ui-gtk/UgtkMenubar-ui.c:1140
 msgid "New Category"
 msgstr "নতুন ক্যাটাগরি"
 
-#: ui-gtk/UgtkApp-ui.c:350
-msgid "New Batch Sequence"
-msgstr "নতুন ব্যাচ ক্রম"
+#: ui-gtk/UgtkApp-ui.c:600 ui-gtk/UgtkApp.c:1640 ui-gtk/UgtkMenubar-ui.c:85
+msgid "Clipboard batch"
+msgstr "সাজানো ক্লিপবোর্ড"
 
-#: ui-gtk/UgtkApp-ui.c:354
-msgid "New Batch Clipboard"
-msgstr "নতুন ব্যাচ ক্লিপবোর্ড"
+#: ui-gtk/UgtkApp-ui.c:601 ui-gtk/UgtkApp.c:1588 ui-gtk/UgtkMenubar-ui.c:86
+msgid "URL Sequence batch"
+msgstr "ক্রমানুসারে সাজানো URL "
 
-#: ui-gtk/UgtkApp-ui.c:361 ui-gtk/UgtkApp.c:1245
+#: ui-gtk/UgtkApp-ui.c:605 ui-gtk/UgtkApp.c:1188
 msgid "New Torrent"
 msgstr "নতুন টরেন্ট"
 
-#: ui-gtk/UgtkApp-ui.c:365 ui-gtk/UgtkApp.c:1261
+#: ui-gtk/UgtkApp-ui.c:606 ui-gtk/UgtkApp.c:1204
 msgid "New Metalink"
 msgstr "নতুন মেটালিংক"
 
-#: ui-gtk/UgtkApp-ui.c:371 ui-gtk/UgtkMenubar-ui.c:86
-msgid "Save all settings"
-msgstr "সমস্ত সেটিংস সংরক্ষণ করুন"
-
-#: ui-gtk/UgtkApp-ui.c:379
+#: ui-gtk/UgtkApp-ui.c:620
 msgid "Start"
 msgstr "শুরু"
 
-#: ui-gtk/UgtkApp-ui.c:384 ui-gtk/UgtkMenubar-ui.c:248
-#: ui-gtk/UgtkMenubar-ui.c:1462
+#: ui-gtk/UgtkApp-ui.c:621 ui-gtk/UgtkMenubar-ui.c:260
+#: ui-gtk/UgtkMenubar-ui.c:1174
 msgid "Pause"
 msgstr "বিরতি"
 
-#: ui-gtk/UgtkApp-ui.c:389 ui-gtk/UgtkMenubar-ui.c:224
-#: ui-gtk/UgtkMenubar-ui.c:289 ui-gtk/UgtkMenubar-ui.c:1438
-#: ui-gtk/UgtkMenubar-ui.c:1503
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkMenubar-ui.c:237
+#: ui-gtk/UgtkMenubar-ui.c:301 ui-gtk/UgtkMenubar-ui.c:1150
+#: ui-gtk/UgtkMenubar-ui.c:1215
 msgid "Properties"
 msgstr "গুণাবলী"
 
-#: ui-gtk/UgtkApp-ui.c:397 ui-gtk/UgtkMenubar-ui.c:219
-#: ui-gtk/UgtkMenubar-ui.c:261 ui-gtk/UgtkMenubar-ui.c:1432
-#: ui-gtk/UgtkMenubar-ui.c:1475
+#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkMenubar-ui.c:232
+#: ui-gtk/UgtkMenubar-ui.c:273 ui-gtk/UgtkMenubar-ui.c:1144
+#: ui-gtk/UgtkMenubar-ui.c:1187
 msgid "Move Up"
-msgstr "এক ধাপ উপরে যান"
+msgstr "এক ধাপ উপরে সরান"
 
-#: ui-gtk/UgtkApp-ui.c:402 ui-gtk/UgtkMenubar-ui.c:220
-#: ui-gtk/UgtkMenubar-ui.c:262 ui-gtk/UgtkMenubar-ui.c:1433
-#: ui-gtk/UgtkMenubar-ui.c:1476
+#: ui-gtk/UgtkApp-ui.c:626 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkMenubar-ui.c:274 ui-gtk/UgtkMenubar-ui.c:1145
+#: ui-gtk/UgtkMenubar-ui.c:1188
 msgid "Move Down"
 msgstr "একটি অবস্থান নিচে সরান"
 
-#: ui-gtk/UgtkApp-ui.c:407
+#: ui-gtk/UgtkApp-ui.c:627
 msgid "Move Top"
-msgstr "তালিকার একেবারে শীর্ষে যান"
+msgstr "তালিকার একেবারে শীর্ষে সরান"
 
-#: ui-gtk/UgtkApp-ui.c:412
+#: ui-gtk/UgtkApp-ui.c:628
 msgid "Move Bottom"
 msgstr "তালিকার একেবারে নীচে সরুন"
 
-#: ui-gtk/UgtkApp.c:812
-msgid "Copy - "
-msgstr "কপি"
-
-#: ui-gtk/UgtkApp.c:1025
-msgid "Category Properties"
-msgstr "ক্যাটাগরি বৈশিষ্ট্য"
-
-#: ui-gtk/UgtkApp.c:1043
-msgid "Download Properties"
-msgstr "ডাউনলোড বৈশিষ্ট্য"
-
-#: ui-gtk/UgtkApp.c:1273
-msgid "Open Torrent file"
-msgstr "টরেন্ট ফাইল খুলুন"
-
-#: ui-gtk/UgtkApp.c:1279
-msgid "Torrent file (*.torrent)"
-msgstr "টরেন্ট ফাইল (*.torrent)"
-
-#: ui-gtk/UgtkApp.c:1299
-msgid "Open Metalink file"
-msgstr "মেটালিংক ফাইল খুলুন"
-
-#: ui-gtk/UgtkApp.c:1342
-msgid "Failed to save category file."
-msgstr "শ্রেণী ফাইল সংরক্ষণে ব্যর্থ।"
-
-#: ui-gtk/UgtkApp.c:1362
+#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1307
 msgid "Failed to load category file."
 msgstr "শ্রেণী ফাইল লোড করতে ব্যর্থ।"
 
-#: ui-gtk/UgtkApp.c:1373
-msgid "Save Category file"
-msgstr "সংরক্ষণ বিভাগ ফাইল"
+#: ui-gtk/UgtkApp.c:171
+msgid "Failed to save settings and downloads in this folder:"
+msgstr "এই ফোল্ডারে সেটিংস এবং ডাউনলোড সংরক্ষণ করা যায়নি:"
 
-#: ui-gtk/UgtkApp.c:1392
+#: ui-gtk/UgtkApp.c:807
+msgid "Copy - "
+msgstr "কপি"
+
+#: ui-gtk/UgtkApp.c:991
+msgid "Category Properties"
+msgstr "ক্যাটাগরি বৈশিষ্ট্য"
+
+#: ui-gtk/UgtkApp.c:1009
+msgid "Download Properties"
+msgstr "ডাউনলোড বৈশিষ্ট্য"
+
+#: ui-gtk/UgtkApp.c:1216
+msgid "Open Torrent file"
+msgstr "টরেন্ট ফাইল খুলুন"
+
+#: ui-gtk/UgtkApp.c:1222
+msgid "Torrent file (*.torrent)"
+msgstr "টরেন্ট ফাইল (*.torrent)"
+
+#: ui-gtk/UgtkApp.c:1242
+msgid "Open Metalink file"
+msgstr "মেটালিংক ফাইল খুলুন"
+
+#: ui-gtk/UgtkApp.c:1285
+msgid "Failed to save category file."
+msgstr "শ্রেণী ফাইল সংরক্ষণে ব্যর্থ।"
+
+#: ui-gtk/UgtkApp.c:1318
+msgid "Save Category file"
+msgstr "বিভাগ ফাইল সংরক্ষণ করুন"
+
+#: ui-gtk/UgtkApp.c:1337
 msgid "Open Category file"
 msgstr "ক্যাটাগরি ফাইল খুলুন"
 
-#: ui-gtk/UgtkApp.c:1398
+#: ui-gtk/UgtkApp.c:1343
 msgid "JSON file (*.json)"
 msgstr "JSON ফাইল (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1464
+#: ui-gtk/UgtkApp.c:1409
 msgid "Link <A>"
 msgstr "লিংক <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1469
+#: ui-gtk/UgtkApp.c:1414
 msgid "Image <IMG>"
 msgstr "ছবি <IMG>"
 
-#: ui-gtk/UgtkApp.c:1519
+#: ui-gtk/UgtkApp.c:1464
 msgid "Text File"
 msgstr "টেক্সট ফাইল"
 
-#: ui-gtk/UgtkApp.c:1574
+#: ui-gtk/UgtkApp.c:1519
 msgid "Import URLs from HTML file"
 msgstr "HTML ফাইল থেকে URL ইমপোর্ট"
 
-#: ui-gtk/UgtkApp.c:1580
+#: ui-gtk/UgtkApp.c:1525
 msgid "HTML file (*.htm, *.html)"
 msgstr "HTML ফাইল (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1600
+#: ui-gtk/UgtkApp.c:1545
 msgid "Import URLs from text file"
 msgstr "টেক্সট ফাইল থেকে URL ইমপোর্ট"
 
-#: ui-gtk/UgtkApp.c:1606
+#: ui-gtk/UgtkApp.c:1551
 msgid "Plain text file"
 msgstr "সরল টেক্সট ফাইল"
 
-#: ui-gtk/UgtkApp.c:1624
+#: ui-gtk/UgtkApp.c:1569
 msgid "Export URLs to text file"
 msgstr "ইউআরএলগুলো টেক্সট ফাইলে রপ্তানি করুন"
 
-#: ui-gtk/UgtkApp.c:1643 ui-gtk/UgtkMenubar-ui.c:73
-msgid "URL Sequence batch"
-msgstr "ক্রমানুসারে সাজানো URL "
-
-#: ui-gtk/UgtkApp.c:1672
+#: ui-gtk/UgtkApp.c:1626
 msgid "No URLs found in clipboard."
 msgstr "ক্লিপবোর্ডে কোন ইউআরএল পাওয়া যায়নি"
 
-#: ui-gtk/UgtkApp.c:1681
+#: ui-gtk/UgtkApp.c:1635
 msgid "All URLs had existed."
 msgstr "সব URL-ই বিদ্যমান ছিল।"
 
-#: ui-gtk/UgtkApp.c:1686 ui-gtk/UgtkMenubar-ui.c:72
-msgid "Clipboard batch"
-msgstr "সাজানো ক্লিপবোর্ড"
-
-#: ui-gtk/UgtkApp.c:1750 ui-gtk/UgtkMenubar-ui.c:234
-#: ui-gtk/UgtkMenubar-ui.c:1449
-msgid "New"
-msgstr "নতুন"
-
-#: ui-gtk/UgtkApp.c:1773 ui-gtk/UgtkNodeView.c:452
+#: ui-gtk/UgtkApp.c:1718 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "ত্রুটি"
 
-#: ui-gtk/UgtkApp.c:1775 ui-gtk/UgtkMenubar-ui.c:181 ui-gtk/UgtkSummary.c:154
+#: ui-gtk/UgtkApp.c:1720 ui-gtk/UgtkMenubar-ui.c:194 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "বার্তা"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1779 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:125 ui-gtk/UgtkSelector.c:368
-#: ui-gtk/UgtkSettingDialog.c:204
+#: ui-gtk/UgtkApp.c:1724 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkNodeDialog.c:118 ui-gtk/UgtkSelector.c:381
+#: ui-gtk/UgtkSettingDialog.c:176
 msgid "_OK"
 msgstr "_ঠিক আছে"
 
-#: ui-gtk/UgtkApp.c:1787 ui-gtk/UgtkMenubar-ui.c:158
+#: ui-gtk/UgtkApp.c:1732 ui-gtk/UgtkMenubar-ui.c:171
 msgid "Settings"
 msgstr "সেটিং"
 
-#: ui-gtk/UgtkApp.c:1901
+#: ui-gtk/UgtkApp.c:1847
 #, c-format
 msgid "Selected %d items"
 msgstr "%d সংখ্যক বস্তু নির্বাচিত"
@@ -545,761 +542,842 @@ msgstr "_পেছনে"
 #. forward button
 #: ui-gtk/UgtkBatchDialog.c:67
 msgid "_Forward"
-msgstr "_আগামী"
+msgstr "_এগিয়ে যান"
 
 #. cancel button
 #. OK & cancel buttons
-#: ui-gtk/UgtkBatchDialog.c:70 ui-gtk/UgtkFormatPicker.c:249
-#: ui-gtk/UgtkNodeDialog.c:123 ui-gtk/UgtkSelector.c:366
-#: ui-gtk/UgtkSettingDialog.c:202
+#: ui-gtk/UgtkBatchDialog.c:70 ui-gtk/UgtkConfirmDialog.c:132
+#: ui-gtk/UgtkFormatPicker.c:252 ui-gtk/UgtkNodeDialog.c:116
+#: ui-gtk/UgtkSelector.c:379 ui-gtk/UgtkSettingDialog.c:174
 msgid "_Cancel"
 msgstr "_বাতিল"
 
-#: ui-gtk/UgtkCategoryForm.c:71
+#: ui-gtk/UgtkCategoryForm.c:59
 msgid "Category _name:"
 msgstr "_শ্রেণীর নাম:"
 
-#: ui-gtk/UgtkCategoryForm.c:91
+#. ------------------------------------------------------------------------
+#. Capacity
+#. ----------------------------------------------------
+#. Limits
+#: ui-gtk/UgtkCategoryForm.c:63 ui-gtk/UgtkDownloadForm.c:188
+msgid "Limits"
+msgstr "সীমা"
+
+#: ui-gtk/UgtkCategoryForm.c:65
 msgid "Active _downloads:"
 msgstr "_সক্রিয় ডাউনলোড:"
 
-#: ui-gtk/UgtkCategoryForm.c:100
+#: ui-gtk/UgtkCategoryForm.c:65
+msgid "Others wait in the queue"
+msgstr "অন্যান্যগুলো সারিতে অপেক্ষা করে"
+
+#: ui-gtk/UgtkCategoryForm.c:68
 msgid "Capacity of Finished:"
 msgstr "সমাপ্তের ধারণক্ষমতা:"
 
-#: ui-gtk/UgtkCategoryForm.c:109
+#: ui-gtk/UgtkCategoryForm.c:68
+msgid "The oldest ones are removed from the list"
+msgstr "সবচেয়ে পুরনোগুলো তালিকা থেকে মুছে ফেলা হয়"
+
+#: ui-gtk/UgtkCategoryForm.c:71
 msgid "Capacity of Recycled:"
 msgstr "পুনঃব্যবহার ধারণক্ষমতা:"
 
 #. ------------------------------------------------------------------------
 #. URI Matching conditions
-#: ui-gtk/UgtkCategoryForm.c:118
+#: ui-gtk/UgtkCategoryForm.c:76
 msgid "URI Matching conditions"
 msgstr "ইউআরআই মিলানোর শর্তাবলী"
 
-#: ui-gtk/UgtkCategoryForm.c:125
+#: ui-gtk/UgtkCategoryForm.c:77
+msgid ""
+"Matching downloads are added to this category. Separate the values with ';'."
+msgstr ""
+"এই মানগুলির সাথে মেলে এমন ডাউনলোডগুলো এই ক্যাটাগরিতে যোগ করা হয়। একাধিক মান "
+"সেমিকোলন (;) দিয়ে আলাদা করুন।"
+
+#: ui-gtk/UgtkCategoryForm.c:79
 msgid "Matched _Hosts:"
 msgstr "_মিলিত হোস্টসমূহ:"
 
-#: ui-gtk/UgtkCategoryForm.c:137
+#: ui-gtk/UgtkCategoryForm.c:80
 msgid "Matched _Schemes:"
 msgstr "_মিলিত স্কিমসমূহ:"
 
-#: ui-gtk/UgtkCategoryForm.c:149
+#: ui-gtk/UgtkCategoryForm.c:81
 msgid "Matched _Types:"
 msgstr "_মিলিত ধরনসমূহ:"
 
-#: ui-gtk/UgtkConfirmDialog.c:64
+#: ui-gtk/UgtkConfirmDialog.c:69
 msgid "Really Quit?"
 msgstr "আসলেই প্রস্থান করবেন?"
 
-#: ui-gtk/UgtkConfirmDialog.c:65
+#: ui-gtk/UgtkConfirmDialog.c:70
 msgid "Are you sure you want to quit?"
 msgstr "আপনি কি নিশ্চিত যে আপনি প্রস্থান করতে চান?"
 
-#: ui-gtk/UgtkConfirmDialog.c:69
+#: ui-gtk/UgtkConfirmDialog.c:71
+msgid "Active downloads will stop and continue the next time you start uGet."
+msgstr ""
+"সক্রিয় ডাউনলোডগুলো বন্ধ হয়ে যাবে। পরেরবার uGet চালু হলে সেগুলো পুনরায় শুরু"
+" হবে।"
+
+#: ui-gtk/UgtkConfirmDialog.c:72
+msgid "_Quit"
+msgstr "_বন্ধ করুন"
+
+#: ui-gtk/UgtkConfirmDialog.c:76
 msgid "Really delete files?"
 msgstr "আসলেই ফাইলগুলো মুছতে চান?"
 
-#: ui-gtk/UgtkConfirmDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:77
 msgid "Are you sure you want to delete files?"
 msgstr "আপনি কি নিশ্চিত আপনি ফাইলগুলো মুছতে চান?"
 
-#: ui-gtk/UgtkConfirmDialog.c:74
-msgid "Really delete category?"
-msgstr "সত্যিই মুছে ফেলবেন ক্যাটাগরি?"
+#: ui-gtk/UgtkConfirmDialog.c:78
+msgid ""
+"Selected downloads and their files will be deleted. This cannot be undone."
+msgstr ""
+"নির্বাচিত ডাউনলোড এবং সেগুলোর ফাইল মুছে ফেলা হবে। এটি আর পূর্বাবস্থায় ফেরানো"
+" যাবে না।"
 
-#: ui-gtk/UgtkConfirmDialog.c:75
+#: ui-gtk/UgtkConfirmDialog.c:79 ui-gtk/UgtkConfirmDialog.c:86
+msgid "_Delete"
+msgstr "_মুছে ফেলুন"
+
+#: ui-gtk/UgtkConfirmDialog.c:83
+msgid "Really delete category?"
+msgstr "বিভাগটি কি সত্যিই মুছবেন?"
+
+#: ui-gtk/UgtkConfirmDialog.c:84
 msgid "Are you sure you want to delete category?"
 msgstr "আপনি কি নিশ্চিত যে আপনি ক্যাটাগরি মুছতে চান?"
 
-#. check button
-#: ui-gtk/UgtkConfirmDialog.c:109
+#: ui-gtk/UgtkConfirmDialog.c:85
+msgid "Downloads in this category will be removed from the list."
+msgstr "এই বিভাগের ডাউনলোডগুলো তালিকা থেকে মুছে ফেলা হবে।"
+
+#: ui-gtk/UgtkConfirmDialog.c:124
 msgid "Don't ask me again"
 msgstr "আমাকে আর জিজ্ঞাসা করবেন না"
 
-#: ui-gtk/UgtkConfirmDialog.c:119 ui-gtk/UgtkNodeDialog.c:214
-msgid "_No"
-msgstr "_না"
+#. URL
+#. URI entry
+#: ui-gtk/UgtkDownloadForm.c:115 ui-gtk/UgtkSequence.c:196
+msgid "_Link"
+msgstr "_লিঙ্ক"
 
-#: ui-gtk/UgtkConfirmDialog.c:121 ui-gtk/UgtkNodeDialog.c:214
-msgid "_Yes"
-msgstr "_হ্যাঁ"
-
-#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:929
+#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:719
 msgid "Fetch media stream formats from this URL"
 msgstr "এই URL থেকে মিডিয়া স্ট্রিম ফরম্যাটগুলো আনুন"
 
-#. URL - label
-#: ui-gtk/UgtkDownloadForm.c:129 ui-gtk/UgtkSequence.c:231
-msgid "_URI:"
-msgstr "_ইউআরআই:"
+#. File
+#: ui-gtk/UgtkDownloadForm.c:128
+msgid "File _name"
+msgstr "_ফাইলের নাম"
 
-#. Mirrors - label
-#: ui-gtk/UgtkDownloadForm.c:147
-msgid "Mirrors:"
-msgstr "মিররসমূহ:"
+#: ui-gtk/UgtkDownloadForm.c:129
+msgid "Same as on the server"
+msgstr "সার্ভারে যেমন আছে তেমনই"
 
-#: ui-gtk/UgtkDownloadForm.c:158
-msgid "Leave blank to use default filename ..."
-msgstr "ডিফল্ট ফাইলনাম ব্যবহার করতে ফাঁকা রাখুন ..."
-
-#. File - label
-#: ui-gtk/UgtkDownloadForm.c:166 ui-gtk/UgtkProxyForm.c:394
-msgid "File:"
-msgstr "ফাইল:"
-
-#: ui-gtk/UgtkDownloadForm.c:181 ui-gtk/UgtkDownloadForm.c:1268
-msgid "Select Folder"
-msgstr "ফোল্ডার নির্বাচন"
-
-#. Folder - label
-#: ui-gtk/UgtkDownloadForm.c:190
+#. Folder
+#: ui-gtk/UgtkDownloadForm.c:135
 msgid "_Folder:"
 msgstr "_ফোল্ডার:"
 
-#. Referrer - label
-#: ui-gtk/UgtkDownloadForm.c:206
-msgid "Referrer:"
-msgstr "রেফারকারী:"
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1082
+msgid "Select Folder"
+msgstr "ফোল্ডার নির্বাচন"
 
-#. "Max Connections:" - title label
-#: ui-gtk/UgtkDownloadForm.c:224
-msgid "_Max Connections:"
-msgstr "_সর্বোচ্চ সংযোগ:"
+#. start or pause
+#: ui-gtk/UgtkDownloadForm.c:145
+msgid "_Start right away"
+msgstr "_তাত্ক্ষণিক শুরু"
 
-#: ui-gtk/UgtkDownloadForm.c:241
-msgid "_Runnable"
-msgstr "_চালনাযোগ্য"
+#: ui-gtk/UgtkDownloadForm.c:146
+msgid "Turn off to add it paused"
+msgstr "যদি এটি বন্ধ থাকে, ডাউনলোডটি বিরতি অবস্থায় তালিকায় যুক্ত হবে"
 
-#: ui-gtk/UgtkDownloadForm.c:242
-msgid "P_ause"
-msgstr "_বিরতি"
+#: ui-gtk/UgtkDownloadForm.c:150
+msgid "_Connections"
+msgstr "_সংযোগসমূহ"
 
-#. ----------------------------------------------------
-#. frame for login
-#: ui-gtk/UgtkDownloadForm.c:250
+#: ui-gtk/UgtkDownloadForm.c:150
+msgid "More connections can be faster"
+msgstr "অধিক সংযোগ ডাউনলোড গতি বাড়াতে পারে"
+
+#: ui-gtk/UgtkDownloadForm.c:161
 msgid "Login"
 msgstr "লগইন"
 
-#. User - label
-#. user label & entry
-#: ui-gtk/UgtkDownloadForm.c:267 ui-gtk/UgtkProxyForm.c:147
+#. User
+#: ui-gtk/UgtkDownloadForm.c:163 ui-gtk/UgtkProxyForm.c:109
 msgid "User:"
 msgstr "ব্যবহারকারী:"
 
-#. Password - label
-#. password label & entry
-#: ui-gtk/UgtkDownloadForm.c:284 ui-gtk/UgtkProxyForm.c:158
+#. Password
+#: ui-gtk/UgtkDownloadForm.c:168 ui-gtk/UgtkProxyForm.c:110
 msgid "Password:"
 msgstr "পাসওয়ার্ড:"
 
-#. label - cookie file
-#: ui-gtk/UgtkDownloadForm.c:309
-msgid "Cookie file:"
-msgstr "কুকি ফাইল:"
+#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:236
+#: ui-gtk/UgtkSettingForm.c:392
+msgid "Max download speed"
+msgstr "সর্বোচ্চ ডাউনলোডের গতি"
 
-#: ui-gtk/UgtkDownloadForm.c:322 ui-gtk/UgtkDownloadForm.c:1309
-msgid "Select Cookie File"
-msgstr "কুকি ফাইল সিলেক্ট করুন"
+#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkDownloadForm.c:196
+#: ui-gtk/UgtkSettingForm.c:237 ui-gtk/UgtkSettingForm.c:393
+msgid "0 means no limit"
+msgstr "0 মানে কোনো সীমা নেই"
 
-#. label - post file
-#: ui-gtk/UgtkDownloadForm.c:332
-msgid "Post file:"
-msgstr "ফাইল পোস্ট:"
-
-#: ui-gtk/UgtkDownloadForm.c:345 ui-gtk/UgtkDownloadForm.c:1350
-msgid "Select Post File"
-msgstr "পোস্ট ফাইল নির্বাচন:"
-
-#. label - user agent
-#: ui-gtk/UgtkDownloadForm.c:356
-msgid "User Agent:"
-msgstr "ইউজার এজেন্ট:"
-
-#. Retry limit - label
-#: ui-gtk/UgtkDownloadForm.c:374
-msgid "Retry _limit:"
-msgstr "_পুনরায় চেষ্টা করার সীমা:"
-
-#. counts - label
-#: ui-gtk/UgtkDownloadForm.c:389
-msgid "counts"
-msgstr "গণনা"
-
-#. Retry delay - label
-#: ui-gtk/UgtkDownloadForm.c:397
-msgid "Retry _delay:"
-msgstr "_পুনরায় চেষ্টা করার বিলম্ব:"
-
-#. seconds - label
-#: ui-gtk/UgtkDownloadForm.c:412
-msgid "seconds"
-msgstr "সেকেন্ড"
-
-#. label - Max upload speed
-#: ui-gtk/UgtkDownloadForm.c:420
-msgid "Max upload speed:"
-msgstr "সর্বোচ্চ আপলোড গতি:"
-
-#. label - "KiB/s"
-#. Speed limit - KiB/s label
-#: ui-gtk/UgtkDownloadForm.c:431 ui-gtk/UgtkDownloadForm.c:450
-#: ui-gtk/UgtkScheduleForm.c:204 ui-gtk/UgtkSettingForm.c:309
-#: ui-gtk/UgtkSettingForm.c:324 ui-gtk/UgtkSettingForm.c:617
-#: ui-gtk/UgtkSettingForm.c:632
+#: ui-gtk/UgtkDownloadForm.c:191 ui-gtk/UgtkDownloadForm.c:194
+#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:237
+#: ui-gtk/UgtkSettingForm.c:239 ui-gtk/UgtkSettingForm.c:393
+#: ui-gtk/UgtkSettingForm.c:395
 msgid "KiB/s"
 msgstr "কিবাইট/সে"
 
-#. label - Max download speed
-#: ui-gtk/UgtkDownloadForm.c:439
-msgid "Max download speed:"
-msgstr "সর্বোচ্চ ডাউনলোডের গতি:"
+#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:238
+#: ui-gtk/UgtkSettingForm.c:394
+msgid "Max upload speed"
+msgstr "সর্বোচ্চ আপলোড গতি"
 
-#. Retrieve timestamp
-#: ui-gtk/UgtkDownloadForm.c:458
-msgid "Retrieve timestamp"
+#: ui-gtk/UgtkDownloadForm.c:196
+msgid "Retry _limit:"
+msgstr "_পুনরায় চেষ্টা করার সীমা:"
+
+#: ui-gtk/UgtkDownloadForm.c:201
+msgid "Retry _delay:"
+msgstr "_পুনরায় চেষ্টা করার বিলম্ব:"
+
+#: ui-gtk/UgtkDownloadForm.c:201
+msgid "seconds"
+msgstr "সেকেন্ড"
+
+#. ----------------------------------------------------
+#. Request
+#: ui-gtk/UgtkDownloadForm.c:208
+msgid "Request"
+msgstr "অনুরোধ"
+
+#. Mirrors
+#: ui-gtk/UgtkDownloadForm.c:210
+msgid "Mirrors:"
+msgstr "মিররসমূহ:"
+
+#. Referrer
+#: ui-gtk/UgtkDownloadForm.c:215
+msgid "Referrer:"
+msgstr "রেফারকারী:"
+
+#. user agent
+#: ui-gtk/UgtkDownloadForm.c:220
+msgid "User Agent:"
+msgstr "ইউজার এজেন্ট:"
+
+#. cookie file
+#: ui-gtk/UgtkDownloadForm.c:225
+msgid "Cookie file:"
+msgstr "কুকি ফাইল:"
+
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1129
+msgid "Select Cookie File"
+msgstr "কুকি ফাইল সিলেক্ট করুন"
+
+#. post file
+#: ui-gtk/UgtkDownloadForm.c:233
+msgid "Post file:"
+msgstr "ফাইল পোস্ট:"
+
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1176
+msgid "Select Post File"
+msgstr "পোস্ট ফাইল নির্বাচন:"
+
+#. ----------------------------------------------------
+#. Others
+#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:165
+msgid "Others"
+msgstr "অন্যান্য"
+
+#: ui-gtk/UgtkDownloadForm.c:245
+msgid "Keep the date of the file on the server"
 msgstr "টাইমস্ট্যাম্প তুলে আনুন"
 
-#: ui-gtk/UgtkDownloadForm.c:925
+#: ui-gtk/UgtkDownloadForm.c:248
+msgid "Do not check the server certificate"
+msgstr "সার্ভারের সার্টিফিকেট যাচাই করবেন না"
+
+#: ui-gtk/UgtkDownloadForm.c:249
+msgid "Use this only for servers you trust"
+msgstr ""
+"এটি শুধুমাত্র সেই সার্ভারগুলির জন্য ব্যবহার করুন যেগুলিতে আপনি বিশ্বাস করেন"
+
+#. warning
+#: ui-gtk/UgtkDownloadForm.c:253
+msgid ""
+"Warning: other people may be able to read or change the downloaded file and "
+"see your password."
+msgstr ""
+"সতর্কবার্তা: অন্য কেউ ডাউনলোড করা ফাইলটি পড়তে বা পরিবর্তন করতে পারে এবং "
+"আপনার পাসওয়ার্ড দেখতে পারে।"
+
+#: ui-gtk/UgtkDownloadForm.c:715
 msgid "Media format selected. Click to choose a different one."
 msgstr "মিডিয়া ফরম্যাট নির্বাচিত। অন্য একটি ফরম্যাট নির্বাচন করতে ক্লিক করুন।"
 
-#: ui-gtk/UgtkDownloadForm.c:1149
+#: ui-gtk/UgtkDownloadForm.c:940
 msgid "Could not fetch media formats"
 msgstr "মিডিয়া ফরম্যাট আনা যায়নি"
 
-#: ui-gtk/UgtkFormatPicker.c:176
+#: ui-gtk/UgtkFormatPicker.c:179
 msgid "Select media format"
 msgstr "মিডিয়া ফরম্যাট নির্বাচন করুন"
 
-#: ui-gtk/UgtkFormatPicker.c:254
+#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:146
 msgid "_Download"
 msgstr "_ডাউনলোড"
 
-#: ui-gtk/UgtkMenubar-ui.c:74
+#: ui-gtk/UgtkMenubar-ui.c:87
 msgid "Text file import (.txt)"
 msgstr "টেক্সট ফাইল আমদানি (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:75
+#: ui-gtk/UgtkMenubar-ui.c:88
 msgid "HTML file import (.html)"
 msgstr "HTML ফাইল আমদানি (.html)"
 
-#: ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkMenubar-ui.c:89
 msgid "Export to Text File (.txt)"
 msgstr "টেক্সট ফাইলে রপ্তানি (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:77
+#: ui-gtk/UgtkMenubar-ui.c:90
 msgid "Batch Downloads"
 msgstr "ব্যাচ ডাউনলোড"
 
-#: ui-gtk/UgtkMenubar-ui.c:84
+#: ui-gtk/UgtkMenubar-ui.c:97
 msgid "Open category"
-msgstr "খোলা বিভাগ"
+msgstr "বিভাগ খুলুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:85
+#: ui-gtk/UgtkMenubar-ui.c:98
 msgid "Save category as"
-msgstr "শ্রেণী হিসাবে সংরক্ষণ করুন"
+msgstr "বিভাগ এই নামে সংরক্ষণ করুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:92 ui-gtk/UgtkTrayIcon.c:510
+#: ui-gtk/UgtkMenubar-ui.c:99
+msgid "Save all settings"
+msgstr "সমস্ত সেটিংস সংরক্ষণ করুন"
+
+#: ui-gtk/UgtkMenubar-ui.c:105 ui-gtk/UgtkTrayIcon.c:510
 msgid "Offline Mode"
 msgstr "অফলাইন মোড"
 
-#: ui-gtk/UgtkMenubar-ui.c:98 ui-gtk/UgtkTrayIcon.c:513
+#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkTrayIcon.c:513
 msgid "Quit"
 msgstr "বন্ধ করুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:102 ui-gtk/UgtkSummary.c:96
+#: ui-gtk/UgtkMenubar-ui.c:115 ui-gtk/UgtkSummary.c:107
 msgid "File"
 msgstr "ফাইল"
 
 #. Clipboard options, skip/apply
-#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkTrayIcon.c:477
+#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:101
+#: ui-gtk/UgtkTrayIcon.c:477
 msgid "Clipboard Monitor"
 msgstr "ক্লিপবোর্ড মনিটর"
 
-#: ui-gtk/UgtkMenubar-ui.c:112 ui-gtk/UgtkTrayIcon.c:481
+#: ui-gtk/UgtkMenubar-ui.c:125 ui-gtk/UgtkTrayIcon.c:481
 msgid "Clipboard works quietly"
 msgstr "ক্লিপবোর্ড নীরবে কাজ করে"
 
-#: ui-gtk/UgtkMenubar-ui.c:113 ui-gtk/UgtkTrayIcon.c:485
+#: ui-gtk/UgtkMenubar-ui.c:126 ui-gtk/UgtkTrayIcon.c:485
 msgid "Command-line works quietly"
 msgstr "কমান্ড-লাইন নীরবে কাজ করে"
 
-#: ui-gtk/UgtkMenubar-ui.c:114 ui-gtk/UgtkTrayIcon.c:489
+#: ui-gtk/UgtkMenubar-ui.c:127 ui-gtk/UgtkTrayIcon.c:489
 msgid "Skip existing URI"
 msgstr "বিদ্যমান URI এড়িয়ে যান"
 
-#: ui-gtk/UgtkMenubar-ui.c:115 ui-gtk/UgtkSettingForm.c:221
+#: ui-gtk/UgtkMenubar-ui.c:128 ui-gtk/UgtkSettingForm.c:183
 #: ui-gtk/UgtkTrayIcon.c:493
 msgid "Apply recent download settings"
 msgstr "সাম্প্রতিক ডাউনলোড সেটিং প্রয়োগ"
 
-#: ui-gtk/UgtkMenubar-ui.c:122
+#: ui-gtk/UgtkMenubar-ui.c:135
 msgid "Disable"
 msgstr "অক্ষম করুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:126
+#: ui-gtk/UgtkMenubar-ui.c:139
 msgid "Hibernate"
 msgstr "হাইবারনেট"
 
-#: ui-gtk/UgtkMenubar-ui.c:130
+#: ui-gtk/UgtkMenubar-ui.c:143
 msgid "Suspend"
 msgstr "স্থগিত"
 
-#: ui-gtk/UgtkMenubar-ui.c:134
+#: ui-gtk/UgtkMenubar-ui.c:147
 msgid "Shutdown"
 msgstr "শাটডাউন"
 
-#: ui-gtk/UgtkMenubar-ui.c:138
+#: ui-gtk/UgtkMenubar-ui.c:151
 msgid "Reboot"
 msgstr "পুনরায় বুট"
 
-#: ui-gtk/UgtkMenubar-ui.c:142
+#: ui-gtk/UgtkMenubar-ui.c:155
 msgid "Custom"
 msgstr "কাস্টম"
 
-#: ui-gtk/UgtkMenubar-ui.c:147
+#: ui-gtk/UgtkMenubar-ui.c:160
 msgid "Remember"
 msgstr "এই পছন্দটি মনে রাখুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:148 ui-gtk/UgtkMenubar-ui.c:309
+#: ui-gtk/UgtkMenubar-ui.c:161 ui-gtk/UgtkMenubar-ui.c:321
 msgid "Help"
 msgstr "সহায়তা"
 
-#: ui-gtk/UgtkMenubar-ui.c:151 ui-gtk/UgtkSettingForm.c:350
+#: ui-gtk/UgtkMenubar-ui.c:164 ui-gtk/UgtkSettingForm.c:262
 msgid "Completion Auto-Actions"
 msgstr "সম্পূর্ণতার স্বয়ংক্রিয় ক্রিয়া"
 
-#: ui-gtk/UgtkMenubar-ui.c:162
+#: ui-gtk/UgtkMenubar-ui.c:175
 msgid "Edit"
 msgstr "সম্পাদনা"
 
-#: ui-gtk/UgtkMenubar-ui.c:169
+#: ui-gtk/UgtkMenubar-ui.c:182
 msgid "Toolbar"
 msgstr "টুলবার"
 
-#: ui-gtk/UgtkMenubar-ui.c:170
+#: ui-gtk/UgtkMenubar-ui.c:183
 msgid "Statusbar"
 msgstr "স্ট্যাটাসবার"
 
-#: ui-gtk/UgtkMenubar-ui.c:172
+#: ui-gtk/UgtkMenubar-ui.c:185
 msgid "Summary"
 msgstr "সারসংক্ষেপ"
 
-#: ui-gtk/UgtkMenubar-ui.c:177 ui-gtk/UgtkNodeView.c:635
-#: ui-gtk/UgtkSummary.c:92
+#: ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkNodeView.c:689
+#: ui-gtk/UgtkSummary.c:103
 msgid "Name"
 msgstr "নাম"
 
-#: ui-gtk/UgtkMenubar-ui.c:178 ui-gtk/UgtkSummary.c:106
+#: ui-gtk/UgtkMenubar-ui.c:191 ui-gtk/UgtkSummary.c:116
 msgid "Folder"
 msgstr "ফোল্ডার"
 
-#: ui-gtk/UgtkMenubar-ui.c:180 ui-gtk/UgtkMenubar-ui.c:201
-#: ui-gtk/UgtkNodeView.c:683 ui-gtk/UgtkSettingForm.c:580
-#: ui-gtk/UgtkSummary.c:126
+#: ui-gtk/UgtkMenubar-ui.c:193 ui-gtk/UgtkMenubar-ui.c:214
+#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:387
+#: ui-gtk/UgtkSummary.c:134
 msgid "URI"
 msgstr "ইউআরআই"
 
-#: ui-gtk/UgtkMenubar-ui.c:182
+#: ui-gtk/UgtkMenubar-ui.c:195
 msgid "Summary Items"
 msgstr "সারসংক্ষেপ আইটেমসমূহ"
 
-#: ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkNodeView.c:639
+#: ui-gtk/UgtkMenubar-ui.c:203 ui-gtk/UgtkNodeView.c:693
 msgid "Complete"
 msgstr "সমাপ্ত"
 
-#: ui-gtk/UgtkMenubar-ui.c:191
+#: ui-gtk/UgtkMenubar-ui.c:204
 msgid "Total"
 msgstr "মোট"
 
-#: ui-gtk/UgtkMenubar-ui.c:192
+#: ui-gtk/UgtkMenubar-ui.c:205
 msgid "Percent"
 msgstr "শতাংশ"
 
-#: ui-gtk/UgtkMenubar-ui.c:193 ui-gtk/UgtkNodeView.c:651
+#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:705
 msgid "Elapsed"
 msgstr "অতিক্রান্ত হয়েছে"
 
-#: ui-gtk/UgtkMenubar-ui.c:194
+#: ui-gtk/UgtkMenubar-ui.c:207
 msgid "Remaining"
 msgstr "বাকি"
 
-#: ui-gtk/UgtkMenubar-ui.c:195 ui-gtk/UgtkNodeView.c:659
+#: ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:713
 msgid "Speed"
 msgstr "গতি"
 
-#: ui-gtk/UgtkMenubar-ui.c:196
+#: ui-gtk/UgtkMenubar-ui.c:209
 msgid "Upload Speed"
 msgstr "আপলোড গতি"
 
-#: ui-gtk/UgtkMenubar-ui.c:197 ui-gtk/UgtkNodeView.c:667
+#: ui-gtk/UgtkMenubar-ui.c:210 ui-gtk/UgtkNodeView.c:721
 msgid "Uploaded"
 msgstr "আপলোডেড"
 
-#: ui-gtk/UgtkMenubar-ui.c:198 ui-gtk/UgtkNodeView.c:671
+#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:725
 msgid "Ratio"
 msgstr "অনুপাত"
 
-#: ui-gtk/UgtkMenubar-ui.c:202 ui-gtk/UgtkNodeView.c:687
+#: ui-gtk/UgtkMenubar-ui.c:215 ui-gtk/UgtkNodeView.c:741
 msgid "Added On"
 msgstr "শুরু হয়েছে"
 
-#: ui-gtk/UgtkMenubar-ui.c:203 ui-gtk/UgtkNodeView.c:691
+#: ui-gtk/UgtkMenubar-ui.c:216 ui-gtk/UgtkNodeView.c:745
 msgid "Completed On"
 msgstr "সমাপ্ত হয়েছে"
 
-#: ui-gtk/UgtkMenubar-ui.c:204
+#: ui-gtk/UgtkMenubar-ui.c:217
 msgid "Download Columns"
 msgstr "ডাউনলোড কলাম"
 
-#: ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:222
 msgid "View"
 msgstr "ভিউ"
 
-#: ui-gtk/UgtkMenubar-ui.c:217 ui-gtk/UgtkMenubar-ui.c:1429
+#: ui-gtk/UgtkMenubar-ui.c:230 ui-gtk/UgtkMenubar-ui.c:1141
 msgid "Delete Category"
 msgstr "শ্রেণী মুছুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:235 ui-gtk/UgtkMenubar-ui.c:1450
+#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
 msgid "Delete Entry"
 msgstr "প্রবেশ মুছুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkMenubar-ui.c:1451
+#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
 msgid "Delete Entry and File"
 msgstr "এন্ট্রি এবং ফাইল মুছুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:240 ui-gtk/UgtkMenubar-ui.c:1454
+#: ui-gtk/UgtkMenubar-ui.c:252 ui-gtk/UgtkMenubar-ui.c:1166
 msgid "Open"
 msgstr "খুলুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:241 ui-gtk/UgtkMenubar-ui.c:1455
+#: ui-gtk/UgtkMenubar-ui.c:253 ui-gtk/UgtkMenubar-ui.c:1167
 msgid "Open Containing Folder"
 msgstr "অন্তর্ভুক্ত ফোল্ডার খুলুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:246 ui-gtk/UgtkMenubar-ui.c:1460
+#: ui-gtk/UgtkMenubar-ui.c:258 ui-gtk/UgtkMenubar-ui.c:1172
 msgid "Force Start"
 msgstr "জোরপূর্বক আরম্ভ"
 
-#: ui-gtk/UgtkMenubar-ui.c:247 ui-gtk/UgtkMenubar-ui.c:1461
+#: ui-gtk/UgtkMenubar-ui.c:259 ui-gtk/UgtkMenubar-ui.c:1173
 msgid "Runnable"
 msgstr "চালনাযোগ্য"
 
-#: ui-gtk/UgtkMenubar-ui.c:256 ui-gtk/UgtkMenubar-ui.c:1470
+#: ui-gtk/UgtkMenubar-ui.c:268 ui-gtk/UgtkMenubar-ui.c:1182
 msgid "Move To"
 msgstr "স্থানান্তর করুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:263 ui-gtk/UgtkMenubar-ui.c:1477
+#: ui-gtk/UgtkMenubar-ui.c:275 ui-gtk/UgtkMenubar-ui.c:1189
 msgid "Move to Top"
 msgstr "শীর্ষে সরান"
 
-#: ui-gtk/UgtkMenubar-ui.c:264 ui-gtk/UgtkMenubar-ui.c:1478
+#: ui-gtk/UgtkMenubar-ui.c:276 ui-gtk/UgtkMenubar-ui.c:1190
 msgid "Move to Bottom"
 msgstr "নীচে সরান"
 
-#: ui-gtk/UgtkMenubar-ui.c:271 ui-gtk/UgtkMenubar-ui.c:1485
+#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
 msgid "High"
 msgstr "উচ্চ"
 
-#. Normal - label
-#: ui-gtk/UgtkMenubar-ui.c:275 ui-gtk/UgtkMenubar-ui.c:1489
-#: ui-gtk/UgtkScheduleForm.c:175
+#. colors
+#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
+#: ui-gtk/UgtkScheduleForm.c:124
 msgid "Normal"
 msgstr "স্বাভাবিক"
 
-#: ui-gtk/UgtkMenubar-ui.c:279 ui-gtk/UgtkMenubar-ui.c:1493
+#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
 msgid "Low"
 msgstr "নিম্ন"
 
-#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1497
+#: ui-gtk/UgtkMenubar-ui.c:295 ui-gtk/UgtkMenubar-ui.c:1209
 msgid "Priority"
 msgstr "অগ্রাধিকার"
 
-#: ui-gtk/UgtkMenubar-ui.c:293
+#: ui-gtk/UgtkMenubar-ui.c:305
 msgid "Download"
 msgstr "ডাউনলোড"
 
-#: ui-gtk/UgtkMenubar-ui.c:300
+#: ui-gtk/UgtkMenubar-ui.c:312
 msgid "Documentation"
 msgstr "ডকুমেন্টেশন"
 
-#: ui-gtk/UgtkMenubar-ui.c:301
+#: ui-gtk/UgtkMenubar-ui.c:313
 msgid "Report an Issue"
 msgstr "একটি সমস্যা রিপোর্ট করুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:302
+#: ui-gtk/UgtkMenubar-ui.c:314
 msgid "Check for Updates"
 msgstr "আপডেট চেক করুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:305 ui-gtk/UgtkTrayIcon.c:502
+#: ui-gtk/UgtkMenubar-ui.c:317 ui-gtk/UgtkTrayIcon.c:502
 msgid "About"
 msgstr "সম্পর্কে"
 
-#: ui-gtk/UgtkMenubar-ui.c:1514
+#: ui-gtk/UgtkMenubar-ui.c:1226
 msgid "Copy"
 msgstr "কপি"
 
-#: ui-gtk/UgtkMenubar-ui.c:1515
+#: ui-gtk/UgtkMenubar-ui.c:1227
 msgid "Copy All"
 msgstr "সব কপি করুন"
 
-#: ui-gtk/UgtkMenubar-ui.c:1536 ui-gtk/UgtkMenubar.c:78
+#: ui-gtk/UgtkMenubar-ui.c:1248 ui-gtk/UgtkMenubar.c:89
 msgid "Unnamed"
 msgstr "নামবিহীন"
 
-#: ui-gtk/UgtkNodeDialog.c:210
+#: ui-gtk/UgtkNodeDialog.c:204
 msgid "URI had existed"
 msgstr "URI বিদ্যমান ছিল"
 
-#: ui-gtk/UgtkNodeDialog.c:212
+#: ui-gtk/UgtkNodeDialog.c:206
 msgid "This URI had existed, are you sure to continue?"
 msgstr "এই URIটি বিদ্যমান ছিল, আপনি কি নিশ্চিত যে চালিয়ে যেতে চান?"
 
-#: ui-gtk/UgtkNodeDialog.c:369
+#: ui-gtk/UgtkNodeDialog.c:208
+msgid "_No"
+msgstr "_না"
+
+#: ui-gtk/UgtkNodeDialog.c:208
+msgid "_Yes"
+msgstr "_হ্যাঁ"
+
+#: ui-gtk/UgtkNodeDialog.c:382
+msgid "New downloads"
+msgstr "নতুন ডাউনলোড"
+
+#: ui-gtk/UgtkNodeDialog.c:382
 msgid "General"
 msgstr "সাধারণ"
 
-#: ui-gtk/UgtkNodeDialog.c:371
+#: ui-gtk/UgtkNodeDialog.c:384
+msgid "Login and proxy"
+msgstr "লগইন এবং প্রক্সি"
+
+#: ui-gtk/UgtkNodeDialog.c:386
 msgid "Advanced"
 msgstr "অগ্রবর্তী"
 
-#: ui-gtk/UgtkNodeDialog.c:380
-msgid "Category settings"
-msgstr "ক্যাটাগরি সেটিংস"
-
-#: ui-gtk/UgtkNodeDialog.c:382
-msgid "Default for new download 1"
-msgstr "নতুন ডাউনলোড 1 এর জন্য পূর্বনির্ধারিত"
-
-#: ui-gtk/UgtkNodeDialog.c:384
-msgid "Default 2"
-msgstr "পূর্বনির্ধারিত 2"
-
-#: ui-gtk/UgtkNodeView.c:142 ui-gtk/UgtkNodeView.c:517 ui-gtk/UgtkSummary.c:99
+#: ui-gtk/UgtkNodeDialog.c:420 ui-gtk/UgtkNodeView.c:169
+#: ui-gtk/UgtkNodeView.c:543 ui-gtk/UgtkSummary.c:110
 msgid "unnamed"
 msgstr "নামবিহীন"
 
-#: ui-gtk/UgtkNodeView.c:453
+#: ui-gtk/UgtkNodeView.c:480
 msgid "Paused"
 msgstr "স্থগিত"
 
-#: ui-gtk/UgtkNodeView.c:454
+#: ui-gtk/UgtkNodeView.c:481
 msgid "Uploading"
 msgstr "আপলোড"
 
-#: ui-gtk/UgtkNodeView.c:455
+#: ui-gtk/UgtkNodeView.c:482
 msgid "Completed"
 msgstr "সম্পন্ন"
 
-#: ui-gtk/UgtkNodeView.c:457
+#: ui-gtk/UgtkNodeView.c:484
 msgid "Recycled"
 msgstr "পুনঃচালনা"
 
-#: ui-gtk/UgtkNodeView.c:458
+#: ui-gtk/UgtkNodeView.c:485
 msgid "Queuing"
 msgstr "সারিবদ্ধ করা হচ্ছে"
 
-#: ui-gtk/UgtkNodeView.c:459
+#: ui-gtk/UgtkNodeView.c:486
 msgid "Active"
 msgstr "সক্রিয়"
 
 #. name
-#: ui-gtk/UgtkNodeView.c:561
+#: ui-gtk/UgtkNodeView.c:588
 msgid "All Status"
 msgstr "সমস্ত অবস্থা"
 
-#: ui-gtk/UgtkNodeView.c:643
+#: ui-gtk/UgtkNodeView.c:697
 msgid "Size"
 msgstr "আকার"
 
-#: ui-gtk/UgtkNodeView.c:647
-msgid "%"
-msgstr "%"
+#: ui-gtk/UgtkNodeView.c:701
+msgid "Progress"
+msgstr "অগ্রগতি"
 
-#: ui-gtk/UgtkNodeView.c:655
+#: ui-gtk/UgtkNodeView.c:709
 msgid "Left"
 msgstr "বাকি আছে"
 
-#: ui-gtk/UgtkNodeView.c:663
+#: ui-gtk/UgtkNodeView.c:717
 msgid "Up Speed"
 msgstr "আপলোড গতি"
 
-#. proxy type label & dropdown
-#: ui-gtk/UgtkProxyForm.c:71
-msgid "Proxy:"
-msgstr "প্রক্সি:"
-
-#: ui-gtk/UgtkProxyForm.c:74
+#: ui-gtk/UgtkProxyForm.c:68
 msgid "Don't use"
 msgstr "ব্যবহৃত হবে না"
 
-#: ui-gtk/UgtkProxyForm.c:74
+#: ui-gtk/UgtkProxyForm.c:68
 msgid "Default"
 msgstr "পূর্বনির্ধারিত"
 
-#. host label & entry
-#: ui-gtk/UgtkProxyForm.c:120
+#: ui-gtk/UgtkProxyForm.c:79
+msgid "Proxy"
+msgstr "প্রক্সি"
+
+#: ui-gtk/UgtkProxyForm.c:81
+msgid "Type"
+msgstr "ধরন"
+
+#: ui-gtk/UgtkProxyForm.c:106
 msgid "Host:"
 msgstr "হোস্ট"
 
-#. port label & entry
-#: ui-gtk/UgtkProxyForm.c:131
+#: ui-gtk/UgtkProxyForm.c:107
 msgid "Port:"
 msgstr "পোর্ট:"
 
-#: ui-gtk/UgtkProxyForm.c:357
+#: ui-gtk/UgtkProxyForm.c:297
 msgid "Socket:"
 msgstr "সকেট:"
 
-#: ui-gtk/UgtkProxyForm.c:368
+#: ui-gtk/UgtkProxyForm.c:308
 msgid "Socket args:"
 msgstr "সকেট আর্গুমেন্ট:"
 
-#: ui-gtk/UgtkProxyForm.c:379
+#: ui-gtk/UgtkProxyForm.c:319
 msgid "Element:"
 msgstr "উপাদান:"
 
-#: ui-gtk/UgtkScheduleForm.c:66
+#: ui-gtk/UgtkProxyForm.c:334
+msgid "File:"
+msgstr "ফাইল:"
+
+#: ui-gtk/UgtkScheduleForm.c:47
 msgid "Mon"
 msgstr "সোম"
 
-#: ui-gtk/UgtkScheduleForm.c:67
+#: ui-gtk/UgtkScheduleForm.c:48
 msgid "Tue"
 msgstr "মঙ্গল"
 
-#: ui-gtk/UgtkScheduleForm.c:68
+#: ui-gtk/UgtkScheduleForm.c:49
 msgid "Wed"
 msgstr "বুধ"
 
-#: ui-gtk/UgtkScheduleForm.c:69
+#: ui-gtk/UgtkScheduleForm.c:50
 msgid "Thu"
 msgstr "বৃহঃ"
 
-#: ui-gtk/UgtkScheduleForm.c:70
+#: ui-gtk/UgtkScheduleForm.c:51
 msgid "Fri"
 msgstr "শুক্র"
 
-#: ui-gtk/UgtkScheduleForm.c:71
+#: ui-gtk/UgtkScheduleForm.c:52
 msgid "Sat"
 msgstr "শনি"
 
-#: ui-gtk/UgtkScheduleForm.c:72
+#: ui-gtk/UgtkScheduleForm.c:53
 msgid "Sun"
 msgstr "রবি"
 
-#: ui-gtk/UgtkScheduleForm.c:112
+#. Enable Scheduler
+#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:159
+msgid "Scheduler"
+msgstr "শিডিওলার"
+
+#: ui-gtk/UgtkScheduleForm.c:102
 msgid "_Enable Scheduler"
 msgstr "_শিডিউলার সক্ষম করুন"
 
-#. Turn off - label
-#: ui-gtk/UgtkScheduleForm.c:158
-msgid "Turn off"
-msgstr "বন্ধ করুন"
+#: ui-gtk/UgtkScheduleForm.c:125
+msgid "Run downloads normally"
+msgstr "কাজ স্বাভাবিকভাবে চালান"
 
-#. Turn off - help label
-#: ui-gtk/UgtkScheduleForm.c:164
-msgid "- stop all task"
-msgstr "-সব কাজ বন্ধ করুন"
-
-#. Normal - help label
-#: ui-gtk/UgtkScheduleForm.c:181
-msgid "- run task normally"
-msgstr "-কাজ স্বাভাবিকভাবে চালান"
-
-#. Speed limit - label
-#: ui-gtk/UgtkScheduleForm.c:191
+#: ui-gtk/UgtkScheduleForm.c:135
 msgid "Limited speed"
 msgstr "সীমিত গতি"
 
-#: ui-gtk/UgtkSelector.c:290
+#: ui-gtk/UgtkScheduleForm.c:137
+msgid "Turn off"
+msgstr "বন্ধ করুন"
+
+#: ui-gtk/UgtkScheduleForm.c:138
+msgid "Stop all downloads"
+msgstr "সব কাজ বন্ধ করুন"
+
+#: ui-gtk/UgtkSelector.c:295
 msgid "Mark by filter"
 msgstr "ফিল্টারের মাধ্যমে মার্ক করুন"
 
-#: ui-gtk/UgtkSelector.c:304
+#: ui-gtk/UgtkSelector.c:312
 msgid "Mark URLs by host AND filename extension."
 msgstr "URL কে হোস্ট এবং ফাইলনেম দিয়ে মার্ক করুন"
 
-#: ui-gtk/UgtkSelector.c:306
+#: ui-gtk/UgtkSelector.c:316
 msgid "This will reset all marks of URLs."
 msgstr "এটি সকল URL এর মার্ক রিসে্ট করবে।"
 
-#: ui-gtk/UgtkSelector.c:316
+#: ui-gtk/UgtkSelector.c:329
 msgid "Host"
 msgstr "হোস্ট"
 
-#: ui-gtk/UgtkSelector.c:323 ui-gtk/UgtkSelector.c:346
+#: ui-gtk/UgtkSelector.c:338 ui-gtk/UgtkSelector.c:363
 msgid "All"
 msgstr "সব"
 
-#: ui-gtk/UgtkSelector.c:327 ui-gtk/UgtkSelector.c:350 ui-gtk/UgtkSequence.c:65
+#: ui-gtk/UgtkSelector.c:342 ui-gtk/UgtkSelector.c:367 ui-gtk/UgtkSequence.c:59
 msgid "None"
 msgstr "কোনটাই না"
 
-#: ui-gtk/UgtkSelector.c:339
+#: ui-gtk/UgtkSelector.c:354
 msgid "File Ext."
 msgstr "ফাইল এক্সট."
 
-#: ui-gtk/UgtkSelector.c:758
+#: ui-gtk/UgtkSelector.c:774
 msgid "Base hypertext reference"
 msgstr "মূল হাইপারটেক্সট রেফারেন্স"
 
 #. select all
-#: ui-gtk/UgtkSelector.c:774
+#: ui-gtk/UgtkSelector.c:795
 msgid "Mark _All"
 msgstr "_সবগুলো চিহ্নিত করুন"
 
 #. select none
-#: ui-gtk/UgtkSelector.c:778
+#: ui-gtk/UgtkSelector.c:799
 msgid "Mark _None"
-msgstr "_মার্ক নেই"
+msgstr "_কোনোটিই চিহ্নিত নয়"
 
 #. select by filter
-#: ui-gtk/UgtkSelector.c:782
+#: ui-gtk/UgtkSelector.c:803
 msgid "_Mark by filter..."
 msgstr "_ফিল্টার দ্বারা চিহ্নিত করুন..."
 
-#: ui-gtk/UgtkSequence.c:65
+#: ui-gtk/UgtkSequence.c:59
 msgid "Num"
 msgstr "সংখ্যা"
 
-#: ui-gtk/UgtkSequence.c:65
+#: ui-gtk/UgtkSequence.c:59
 msgid "Char"
 msgstr "অক্ষর"
 
 #. Label - To
-#: ui-gtk/UgtkSequence.c:92
+#: ui-gtk/UgtkSequence.c:87
 msgid "To:"
 msgstr "প্রতি:"
 
 #. label - digits
-#: ui-gtk/UgtkSequence.c:105
+#: ui-gtk/UgtkSequence.c:101
 msgid "digits:"
 msgstr "সংখ্যা:"
 
 #. label - case-sensitive
-#: ui-gtk/UgtkSequence.c:126
+#: ui-gtk/UgtkSequence.c:123
 msgid "case-sensitive"
 msgstr "কেস-সংবেদনশীল"
 
-#. e.g.
-#: ui-gtk/UgtkSequence.c:243
-msgid "e.g."
-msgstr "যেমন:"
+#. ------------------------------------------------
+#. preview
+#: ui-gtk/UgtkSequence.c:213
+msgid "Preview"
+msgstr "প্রিভিউ"
 
-#: ui-gtk/UgtkSequence.c:292
+#: ui-gtk/UgtkSequence.c:240
 msgid "URI is not valid."
 msgstr "ইউআরআই বৈধ নয়।"
 
-#: ui-gtk/UgtkSequence.c:299
+#: ui-gtk/UgtkSequence.c:247
 msgid "No wildcard(*) character in URI entry."
-msgstr "ইউআরআই এন্ট্রিতে ওয়াইল্ডকার্ড (*) অক্ষর ব্যবহার করবেন না।"
+msgstr "URI ঘরে কোনো ওয়াইল্ডকার্ড (*) অক্ষর নেই।"
 
-#: ui-gtk/UgtkSequence.c:306
+#: ui-gtk/UgtkSequence.c:254
 msgid "No character in 'From' or 'To' entry."
 msgstr "'from' বা 'to' এন্ট্রিতে কোন বর্ণ নেই।"
 
-#: ui-gtk/UgtkSettingDialog.c:145
+#: ui-gtk/UgtkSettingDialog.c:153
 msgid "User Interface"
 msgstr "ব্যবহারকারী ইন্টারফেস"
 
@@ -1307,246 +1385,263 @@ msgstr "ব্যবহারকারী ইন্টারফেস"
 msgid "Bandwidth"
 msgstr "ব্যান্ডউইথ"
 
-#: ui-gtk/UgtkSettingDialog.c:163
-msgid "Scheduler"
-msgstr "শিডিওলার"
-
-#: ui-gtk/UgtkSettingDialog.c:169
+#: ui-gtk/UgtkSettingDialog.c:161 ui-gtk/UgtkSettingForm.c:376
 msgid "Plug-in"
 msgstr "প্লাগ-ইন"
 
-#: ui-gtk/UgtkSettingDialog.c:175
+#: ui-gtk/UgtkSettingDialog.c:163 ui-gtk/UgtkSettingForm.c:537
 msgid "Media"
 msgstr "মিডিয়া"
 
-#: ui-gtk/UgtkSettingDialog.c:181
-msgid "Others"
-msgstr "অন্যান্য"
-
-#. Monitor button
-#: ui-gtk/UgtkSettingForm.c:69
-msgid "_Enable clipboard monitor"
+#: ui-gtk/UgtkSettingForm.c:102
+msgid "_Watch the clipboard for links"
 msgstr "_ক্লিপবোর্ড মনিটর সক্ষম করুন"
 
-#. quiet mode
-#: ui-gtk/UgtkSettingForm.c:74
-msgid "_Quiet mode"
-msgstr "_নীরব মোড"
+#: ui-gtk/UgtkSettingForm.c:103
+msgid "Copied links open the download window"
+msgstr "কপি করা লিঙ্কগুলি ডাউনলোড উইন্ডো খুলে"
 
-#: ui-gtk/UgtkSettingForm.c:80 ui-gtk/UgtkSettingForm.c:487
+#: ui-gtk/UgtkSettingForm.c:104
+msgid "_Add links without asking"
+msgstr "_কপি করা লিঙ্কগুলির স্বয়ংক্রিয় সংযোজন"
+
+#: ui-gtk/UgtkSettingForm.c:105
+msgid "_Include links of video pages"
+msgstr "_ভিডিও পৃষ্ঠার লিঙ্কও অন্তর্ভুক্ত করুন"
+
+#: ui-gtk/UgtkSettingForm.c:106
+msgid "Requires yt-dlp"
+msgstr "yt-dlp প্রয়োজন"
+
+#. Nth category
+#. --category-index
+#: ui-gtk/UgtkSettingForm.c:108 ui-gtk/UgtkSettingForm.c:338
 msgid "Default category index"
 msgstr "ডিফল্ট বিভাগ সূচক"
 
-#: ui-gtk/UgtkSettingForm.c:92 ui-gtk/UgtkSettingForm.c:499
+#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
 msgid "Adding to Nth category if no matched category."
 msgstr "যদি কোনো মিলিত বিভাগ না থাকে, তবে Nতম বিভাগে যোগ করুন।"
 
-#: ui-gtk/UgtkSettingForm.c:97
-msgid "_Monitor URL of website"
-msgstr "_ওয়েবসাইটের URL মনিটর করুন"
+#. file type pattern
+#: ui-gtk/UgtkSettingForm.c:113
+msgid "File types"
+msgstr "ফাইলের ধরন"
 
-#: ui-gtk/UgtkSettingForm.c:112
+#: ui-gtk/UgtkSettingForm.c:114
 msgid "Monitor clipboard for specified file types:"
 msgstr "নির্দিষ্ট ফাইল ধরণের জন্য ক্লিপবোর্ড মনিটর করুন:"
 
-#: ui-gtk/UgtkSettingForm.c:130
-msgid "Separate the types with character '|'."
-msgstr "টাইপগুলোকে '|' দিয়ে আলাদা করুন"
+#: ui-gtk/UgtkSettingForm.c:115
+msgid ""
+"Separate the types with character '|'. You can use regular expressions here."
+msgstr ""
+"টাইপগুলোকে '|' দিয়ে আলাদা করুন এখানে রেগুলার এক্সপ্রেশন ব্যবহার করতে পারেন।"
 
-#: ui-gtk/UgtkSettingForm.c:134
-msgid "You can use regular expressions here."
-msgstr "এখানে রেগুলার এক্সপ্রেশন ব্যবহার করতে পারেন।"
-
-#: ui-gtk/UgtkSettingForm.c:179
+#. Confirmation
+#: ui-gtk/UgtkSettingForm.c:158
 msgid "Confirmation"
 msgstr "নিশ্চিতকরণ"
 
-#. Confirmation check buttons
-#: ui-gtk/UgtkSettingForm.c:185
-msgid "Show confirmation dialog on exit"
+#: ui-gtk/UgtkSettingForm.c:160
+msgid "Ask before quitting"
 msgstr "প্রস্থান করার সময় নিশ্চিতকরণ ডায়ালগ দেখান"
 
-#: ui-gtk/UgtkSettingForm.c:188
-msgid "Confirm when deleting files"
+#: ui-gtk/UgtkSettingForm.c:162
+msgid "Ask before deleting files"
 msgstr "ফাইল ডিলিট করার আগে নিশ্চিত করুন"
 
-#: ui-gtk/UgtkSettingForm.c:194
+#. System Tray
+#: ui-gtk/UgtkSettingForm.c:164
 msgid "System Tray"
 msgstr "সিস্টেম ট্রে"
 
-#. System Tray check buttons
-#: ui-gtk/UgtkSettingForm.c:200
+#: ui-gtk/UgtkSettingForm.c:166
 msgid "Always show tray icon"
 msgstr "সবসময় ট্রে আইকন দেখান"
 
-#: ui-gtk/UgtkSettingForm.c:203
-msgid "Minimize to tray on startup"
+#: ui-gtk/UgtkSettingForm.c:168
+msgid "Start in the tray"
 msgstr "স্টার্টআপে ট্রেতে মিনিমাইজ করুন"
 
-#: ui-gtk/UgtkSettingForm.c:206
-msgid "Close to tray on window close"
+#: ui-gtk/UgtkSettingForm.c:170
+msgid "Keep running when the window is closed"
 msgstr "উইন্ডো বন্ধ করার সময় ট্রে-র কাছে"
 
-#: ui-gtk/UgtkSettingForm.c:212
-msgid "Enable offline mode on startup"
-msgstr "স্টার্টআপে অফলাইন মুড চালু করুন"
+#: ui-gtk/UgtkSettingForm.c:171
+msgid "uGet stays in the tray"
+msgstr "uGet ট্রেতে থাকে"
 
-#: ui-gtk/UgtkSettingForm.c:215
-msgid "Download starting notification"
+#. Notifications
+#: ui-gtk/UgtkSettingForm.c:173
+msgid "Notifications"
+msgstr "অবহিতকরণ"
+
+#: ui-gtk/UgtkSettingForm.c:175
+msgid "Notify when a download starts"
 msgstr "ডাউনলোড শুরু হবার নোটিফিকেশন"
 
-#: ui-gtk/UgtkSettingForm.c:218
-msgid "Sound when download is finished"
+#: ui-gtk/UgtkSettingForm.c:177
+msgid "Play a sound when a download is finished"
 msgstr "ডাউনলোড সমাপ্ত হলে শব্দ বাজান"
 
-#. widget = gtk_check_button_new_with_label (_("Skip existing URI from clipboard and command-line"));
-#. uiform->skip_existing = (GtkCheckButton*) widget;
-#. gtk_box_append (vbox, widget);
-#: ui-gtk/UgtkSettingForm.c:227
-msgid "Display large icon"
-msgstr "বড় আইকন প্রদর্শন করুন"
+#. Others
+#: ui-gtk/UgtkSettingForm.c:179
+msgid "Downloads"
+msgstr "ডাউনলোডসমূহ"
 
-#: ui-gtk/UgtkSettingForm.c:286
-msgid "These will affect all plug-ins."
-msgstr "এগুলো সব প্লাগ-ইনকে প্রভাবিত করবে।"
+#: ui-gtk/UgtkSettingForm.c:181
+msgid "Start in offline mode"
+msgstr "স্টার্টআপে অফলাইন মুড চালু করুন"
 
-#. Global speed limit
-#: ui-gtk/UgtkSettingForm.c:292
+#: ui-gtk/UgtkSettingForm.c:184
+msgid "New downloads use the settings of the last one"
+msgstr "নতুন ডাউনলোডগুলো শেষেরটির সেটিংস ব্যবহার করে"
+
+#: ui-gtk/UgtkSettingForm.c:234
 msgid "Global speed limit"
 msgstr "গ্লোবাল গতি সীমা"
 
-#: ui-gtk/UgtkSettingForm.c:300 ui-gtk/UgtkSettingForm.c:608
-msgid "Max upload speed"
-msgstr "সর্বোচ্চ আপলোড গতি"
+#: ui-gtk/UgtkSettingForm.c:235
+msgid "These will affect all plug-ins."
+msgstr "এগুলো সব প্লাগ-ইনকে প্রভাবিত করবে।"
 
-#: ui-gtk/UgtkSettingForm.c:315 ui-gtk/UgtkSettingForm.c:623
-msgid "Max download speed"
-msgstr "সর্বোচ্চ ডাউনলোডের গতি"
+#: ui-gtk/UgtkSettingForm.c:263
+msgid "Commands for the action \"Custom\" in the Edit menu."
+msgstr "'সম্পাদনা' মেনুর 'কাস্টম' ক্রিয়ার জন্য কমান্ড।"
 
-#: ui-gtk/UgtkSettingForm.c:358
-msgid "Custom command:"
-msgstr "কাস্টম কমান্ড:"
+#: ui-gtk/UgtkSettingForm.c:264
+msgid "Command"
+msgstr "কাস্টম কমান্ড"
 
-#: ui-gtk/UgtkSettingForm.c:371
-msgid "Custom command if error occurred:"
-msgstr "ত্রুটি ঘটলে কাস্টম কমান্ড:"
+#: ui-gtk/UgtkSettingForm.c:265
+msgid "Command after an error"
+msgstr "ত্রুটি ঘটলে কাস্টম কমান্ড"
 
-#: ui-gtk/UgtkSettingForm.c:422
-msgid "_Autosave"
-msgstr "_স্বয়ং-সংরক্ষণ"
+#: ui-gtk/UgtkSettingForm.c:303
+msgid "Autosave"
+msgstr "স্বয়ং-সংরক্ষণ"
 
-#. auto save interval label
-#: ui-gtk/UgtkSettingForm.c:434
+#: ui-gtk/UgtkSettingForm.c:305
+msgid "_Save downloads and settings regularly"
+msgstr "_ডাউনলোড এবং সেটিংস নিয়মিত সংরক্ষণ"
+
+#: ui-gtk/UgtkSettingForm.c:306
 msgid "_Interval:"
 msgstr "_ব্যবধান:"
 
-#. auto save interval unit label
-#: ui-gtk/UgtkSettingForm.c:445
+#: ui-gtk/UgtkSettingForm.c:307
 msgid "minutes"
 msgstr "মিনিট"
 
-#. Commandline Settings
-#: ui-gtk/UgtkSettingForm.c:474
-msgid "Commandline Settings"
-msgstr "কমান্ডলাইন সেটিংস"
-
 #. --quiet
-#: ui-gtk/UgtkSettingForm.c:481
-msgid "Use '--quiet' by default"
-msgstr "'--quiet' পূর্বনির্ধারিতভাবে ব্যবহার করুন"
+#: ui-gtk/UgtkSettingForm.c:335
+msgid "Add downloads without asking"
+msgstr "ডাউনলোডগুলির স্বয়ংক্রিয় সংযোজন"
 
-#: ui-gtk/UgtkSettingForm.c:553
+#: ui-gtk/UgtkSettingForm.c:336
+msgid "Same as '--quiet'"
+msgstr "'--quiet'-এর মতোই"
+
+#: ui-gtk/UgtkSettingForm.c:378
 msgid "Plug-in matching order:"
 msgstr "প্লাগইন মিলানোর ক্রম:"
 
-#: ui-gtk/UgtkSettingForm.c:573
+#: ui-gtk/UgtkSettingForm.c:379
+msgid "aria2 is needed for BitTorrent and Metalink"
+msgstr "বিটটরেন্ট এবং মেটালিংকের জন্য aria2 প্রয়োজন।"
+
+#: ui-gtk/UgtkSettingForm.c:386
 msgid "Aria2 plug-in options"
 msgstr "Aria2 প্লাগ-ইন বিকল্পসমূহ"
 
-#: ui-gtk/UgtkSettingForm.c:590
-msgid "RPC authorization secret token"
-msgstr "RPC অনুমোদন গোপন টোকেন"
+#: ui-gtk/UgtkSettingForm.c:388
+msgid "Secret token"
+msgstr "গোপন টোকেন"
 
-#. ------------------------------------------------------------------------
 #. Speed Limits
-#: ui-gtk/UgtkSettingForm.c:600
+#: ui-gtk/UgtkSettingForm.c:391
 msgid "Global speed limit for aria2 only"
 msgstr "শুধুমাত্র aria2-এর জন্য সাধারণ গতি সীমা"
 
-#. ------------------------------------------------------------------------
 #. aria2 works on local device
-#. launch
-#: ui-gtk/UgtkSettingForm.c:638
-msgid "_Launch aria2 on startup"
-msgstr "_স্টার্টআপে aria2 চালু করুন"
-
-#. shutdown
-#: ui-gtk/UgtkSettingForm.c:644
-msgid "_Shutdown aria2 on exit"
-msgstr "_প্রস্থান করার সময় aria2 বন্ধ করুন"
-
-#. ------------------------------------------------------------------------
-#. Local options
-#: ui-gtk/UgtkSettingForm.c:650
+#: ui-gtk/UgtkSettingForm.c:398
 msgid "Launch aria2 on local device"
 msgstr "স্থানীয় ডিভাইসে aria2 চালু করুন"
 
-#: ui-gtk/UgtkSettingForm.c:659
+#: ui-gtk/UgtkSettingForm.c:399
+msgid "_Launch aria2 on startup"
+msgstr "_স্টার্টআপে aria2 চালু করুন"
+
+#: ui-gtk/UgtkSettingForm.c:400
+msgid "_Shutdown aria2 on exit"
+msgstr "_প্রস্থান করার সময় aria2 বন্ধ করুন"
+
+#: ui-gtk/UgtkSettingForm.c:403 ui-gtk/UgtkSettingForm.c:555
 msgid "Path"
 msgstr "পথ"
 
-#: ui-gtk/UgtkSettingForm.c:678
+#: ui-gtk/UgtkSettingForm.c:404
 msgid "Arguments"
 msgstr "আর্গুমেন্টসমূহ"
 
-#. Arguments - hint
-#: ui-gtk/UgtkSettingForm.c:683
+#: ui-gtk/UgtkSettingForm.c:405
 msgid "You must restart uGet after modifying it."
 msgstr "পরিবর্তনের পর আপনাকে uGet পুনরায় চালু করতে হবে।"
 
-#: ui-gtk/UgtkSettingForm.c:799
-msgid "Status: media extractor is available."
-msgstr "স্ট্যাটাস: মিডিয়া এক্সট্র্যাক্টর উপলব্ধ।"
+#: ui-gtk/UgtkSettingForm.c:513
+msgid "yt-dlp is ready to use."
+msgstr "yt-dlp ব্যবহারের জন্য প্রস্তুত।"
 
-#: ui-gtk/UgtkSettingForm.c:802
-msgid ""
-"Status: media extractor not found in PATH. Install yt-dlp (or set a path "
-"below) to enable media downloads."
-msgstr "অবস্থা: PATH-এ মিডিয়া এক্সট্র্যাক্টর পাওয়া যায়নি। মিডিয়া ডাউনলোড সক্ষম করতে yt-dlp ইনস্টল করুন (অথবা নীচে একটি পথ সেট করুন)।"
+#: ui-gtk/UgtkSettingForm.c:516
+msgid "yt-dlp was not found. Install it or set its path above."
+msgstr "yt-dlp পাওয়া যায়নি। এটি ইনস্টল করুন অথবা উপরের পথ সেট করুন।"
 
-#: ui-gtk/UgtkSettingForm.c:822
-msgid "_Enable media extraction (via yt-dlp)"
-msgstr "_মিডিয়া এক্সট্র্যাকশন সক্ষম করুন (yt-dlp এর মাধ্যমে)"
-
-#: ui-gtk/UgtkSettingForm.c:830
-msgid ""
-"When enabled, clicking the \"find\" icon in the URL field of the New "
-"Download dialog will query an external extractor to fetch available stream "
-"formats from media page URLs."
-msgstr "সক্রিয় থাকলে, নতুন ডাউনলোড ডায়ালগের URL ফিল্ডে \"find\" আইকনে ক্লিক করলে এটি একটি বাহ্যিক এক্সট্র্যাক্টরকে মিডিয়া পৃষ্ঠার URL-গুলো থেকে উপলব্ধ স্ট্রিম ফরম্যাটগুলো আনতে অনুরোধ করবে।"
-
-#. Max height
-#: ui-gtk/UgtkSettingForm.c:846
-msgid "Max resolution:"
-msgstr "সর্বোচ্চ রেজোলিউশন:"
-
-#: ui-gtk/UgtkSettingForm.c:850 ui-gtk/UgtkSettingForm.c:861
+#: ui-gtk/UgtkSettingForm.c:527 ui-gtk/UgtkSettingForm.c:529
 msgid "Best"
 msgstr "সর্বোত্তম উপলব্ধ"
 
-#. Preferred container
-#: ui-gtk/UgtkSettingForm.c:857
+#: ui-gtk/UgtkSettingForm.c:539
+msgid "_Find videos in web pages"
+msgstr "_ওয়েব পৃষ্ঠায় ভিডিও অনুসন্ধান"
+
+#: ui-gtk/UgtkSettingForm.c:540
+msgid ""
+"The magnifier in the link field of a new download lists the available formats"
+msgstr ""
+"নতুন ডাউনলোডের লিঙ্ক ফিল্ডে ম্যাগনিফায়ার উপলব্ধ ফরম্যাটগুলো তালিকাভুক্ত করে।"
+
+#: ui-gtk/UgtkSettingForm.c:544
+msgid "Format"
+msgstr "ফরম্যাট"
+
+#: ui-gtk/UgtkSettingForm.c:546
+msgid "_Choose the best format automatically"
+msgstr "_সেরা ফরম্যাটের স্বয়ংক্রিয় নির্বাচন"
+
+#: ui-gtk/UgtkSettingForm.c:547
+msgid "Applies to pasted links"
+msgstr "পেস্ট করা লিঙ্কগুলিতে প্রযোজ্য"
+
+#: ui-gtk/UgtkSettingForm.c:549
+msgid "Max resolution:"
+msgstr "সর্বোচ্চ রেজোলিউশন:"
+
+#: ui-gtk/UgtkSettingForm.c:551
 msgid "Preferred container:"
 msgstr "প্রাধান্যপ্রাপ্ত কন্টেইনার:"
 
-#: ui-gtk/UgtkSettingForm.c:869
-msgid "_Auto-pick best matching format (skip selector)"
-msgstr "_স্বয়ংক্রিয়ভাবে সেরা মিলিত ফরম্যাট নির্বাচন করুন (নির্বাচনকারী এড়িয়ে)"
+#: ui-gtk/UgtkSummary.c:59
+msgid "Select a download to see its details"
+msgstr "একটি ডাউনলোড নির্বাচন করুন তার বিবরণ দেখতে"
 
-#. Path
-#: ui-gtk/UgtkSettingForm.c:875
-msgid "Extractor:"
-msgstr "এক্সট্র্যাক্টর:"
+#: ui-gtk/UgtkTraveler.c:85
+msgid "No downloads"
+msgstr "কোনও ডাউনলোড নেই"
+
+#: ui-gtk/UgtkTraveler.c:88
+msgid "Copy a link, or choose New to add one."
+msgstr "একটি লিঙ্ক কপি করুন, অথবা ডাউনলোড যোগ করতে 'নতুন' নির্বাচন করুন।"
 
 #: ui-gtk/UgtkTrayIcon.c:461
 msgid "New Download..."

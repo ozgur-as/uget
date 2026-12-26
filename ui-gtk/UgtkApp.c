@@ -423,6 +423,11 @@ void  ugtk_app_set_column_setting (UgtkApp* app, UgtkSetting* setting)
 {
 	GtkColumnView* view = app->traveler.download.view;
 
+	// widths saved by older versions are too narrow for icon and progress bar
+	if (setting->download_column.width.state > 0 && setting->download_column.width.state < 36)
+		setting->download_column.width.state = 36;
+	if (setting->download_column.width.percent > 0 && setting->download_column.width.percent < 110)
+		setting->download_column.width.percent = 110;
 	set_cv_column_width (view, UGTK_NODE_COLUMN_STATE, setting->download_column.width.state);
 	set_cv_column_width (view, UGTK_NODE_COLUMN_NAME, setting->download_column.width.name);
 	set_cv_column_width (view, UGTK_NODE_COLUMN_COMPLETE, setting->download_column.width.complete);
@@ -550,14 +555,8 @@ void  ugtk_app_set_plugin_setting (UgtkApp* app, UgtkSetting* setting)
 
 //	app->aria2.remote_updated = FALSE;
 	ugtk_tray_icon_set_plugin_sensitive (&app->trayicon, sensitive);
-	if (app->menubar.file.create_torrent)
-		gtk_widget_set_sensitive ((GtkWidget*) app->menubar.file.create_torrent, sensitive);
-	if (app->menubar.file.create_metalink)
-		gtk_widget_set_sensitive ((GtkWidget*) app->menubar.file.create_metalink, sensitive);
-	if (app->toolbar.create_torrent)
-		gtk_widget_set_sensitive ((GtkWidget*) app->toolbar.create_torrent, sensitive);
-	if (app->toolbar.create_metalink)
-		gtk_widget_set_sensitive ((GtkWidget*) app->toolbar.create_metalink, sensitive);
+	ugtk_menubar_set_action_enabled (app, "new-torrent", sensitive);
+	ugtk_menubar_set_action_enabled (app, "new-metalink", sensitive);
 }
 
 void  ugtk_app_set_other_setting (UgtkApp* app, UgtkSetting* setting)

@@ -49,16 +49,27 @@ static void ugtk_summary_clear (UgtkSummary* summary);
 void  ugtk_summary_init (UgtkSummary* summary, gpointer accel_group)
 {
 	GtkScrolledWindow*	scroll;
+	GtkWidget*  box;
+	GtkWidget*  label;
 
 	summary->list_box = GTK_LIST_BOX (gtk_list_box_new ());
 	gtk_list_box_set_selection_mode (summary->list_box, GTK_SELECTION_SINGLE);
+	gtk_widget_add_css_class (GTK_WIDGET (summary->list_box), "uget-card");
+	gtk_widget_set_valign (GTK_WIDGET (summary->list_box), GTK_ALIGN_START);
+	label = gtk_label_new (_("Select a download to see its details"));
+	gtk_widget_add_css_class (label, "uget-hint");
+	gtk_list_box_set_placeholder (summary->list_box, label);
+	box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+	gtk_widget_add_css_class (box, "uget-summary");
+	gtk_box_append (GTK_BOX (box), GTK_WIDGET (summary->list_box));
+	summary->names = gtk_size_group_new (GTK_SIZE_GROUP_HORIZONTAL);
 
 	summary->self = gtk_scrolled_window_new ();
 	scroll = GTK_SCROLLED_WINDOW (summary->self);
 	gtk_scrolled_window_set_policy (scroll,
-			GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-	gtk_scrolled_window_set_child (scroll, GTK_WIDGET (summary->list_box));
-	gtk_widget_set_size_request (summary->self, 200, 90);
+			GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+	gtk_scrolled_window_set_child (scroll, box);
+	gtk_widget_set_size_request (summary->self, 200, 130);
 
 	// visible
 	summary->visible.name = 1;
@@ -89,28 +100,26 @@ void  ugtk_summary_show (UgtkSummary* summary, UgetNode* node)
 	// Summary Name
 	if (summary->visible.name) {
 		if (temp.common && temp.common->name) {
-			name = g_strconcat (_("Name"), ":", NULL);
+			name = _("Name");
 			value = temp.common->name;
 		}
 		else {
-			name = g_strconcat (_("File"), ":", NULL);
+			name = _("File");
 			value = (temp.common) ? temp.common->file : NULL;
 			if (value == NULL)
 				value = _("unnamed");
 		}
-		ugtk_summary_add_row (summary, "text-x-generic-symbolic", name, value);
-		g_free (name);
+		ugtk_summary_add_row (summary, "uget-download-symbolic", name, value);
 	}
 	// Summary Folder
 	if (summary->visible.folder) {
-		name = g_strconcat (_("Folder"), ":", NULL);
+		name = _("Folder");
 		value = (temp.common) ? temp.common->folder : NULL;
-		ugtk_summary_add_row (summary, "folder-symbolic", name, value);
-		g_free (name);
+		ugtk_summary_add_row (summary, "uget-folder-symbolic", name, value);
 	}
 	// Summary Category
 	if (summary->visible.category) {
-		name = g_strconcat (_("Category"), ":", NULL);
+		name = _("Category");
 		if (node->parent) {
 			temp.common = ug_info_get (node->parent->info, UgetCommonInfo);
 			value = (temp.common) ? temp.common->name : NULL;
@@ -118,15 +127,13 @@ void  ugtk_summary_show (UgtkSummary* summary, UgetNode* node)
 		}
 		else
 			value = NULL;
-		ugtk_summary_add_row (summary, "view-list-symbolic", name, value);
-		g_free (name);
+		ugtk_summary_add_row (summary, "uget-all-symbolic", name, value);
 	}
 	// Summary URL
 	if (summary->visible.uri) {
-		name = g_strconcat (_("URI"), ":", NULL);
+		name = _("URI");
 		value = (temp.common) ? temp.common->uri : NULL;
-		ugtk_summary_add_row (summary, "network-workgroup-symbolic", name, value);
-		g_free (name);
+		ugtk_summary_add_row (summary, "uget-link-symbolic", name, value);
 	}
 	// Summary Message
 	temp.log = ug_info_get (node->info, UgetLogInfo);
@@ -134,26 +141,25 @@ void  ugtk_summary_show (UgtkSummary* summary, UgetNode* node)
 		temp.event = (UgetEvent*) temp.log->messages.head;
 	if (summary->visible.message) {
 		if (temp.event == NULL) {
-			stock = "dialog-information-symbolic";
+			stock = "uget-info-symbolic";
 			value = NULL;
 		}
 		else {
 			value = temp.event->string;
 			switch (temp.event->type) {
 			case UGET_EVENT_ERROR:
-				stock = "dialog-error-symbolic";
+				stock = "uget-error-symbolic";
 				break;
 			case UGET_EVENT_WARNING:
-				stock = "dialog-warning-symbolic";
+				stock = "uget-error-symbolic";
 				break;
 			default:
-				stock = "dialog-information-symbolic";
+				stock = "uget-info-symbolic";
 				break;
 			}
 		}
-		name = g_strconcat (_("Message"), ":", NULL);
+		name = _("Message");
 		ugtk_summary_add_row (summary, stock, name, value);
-		g_free (name);
 	}
 }
 
@@ -180,7 +186,7 @@ gchar*  ugtk_summary_get_text_selected (UgtkSummary* summary)
 	if (child)
 		value = gtk_label_get_text (GTK_LABEL (child));
 
-	return g_strconcat (name ? name : "", " ", value ? value : "", NULL);
+	return g_strconcat (name ? name : "", ": ", value ? value : "", NULL);
 }
 
 gchar*  ugtk_summary_get_text_all (UgtkSummary* summary)
@@ -212,7 +218,7 @@ gchar*  ugtk_summary_get_text_all (UgtkSummary* summary)
 		if (name)
 			g_string_append (gstr, name);
 		if (value) {
-			g_string_append_c (gstr, ' ');
+			g_string_append (gstr, ": ");
 			g_string_append (gstr, value);
 		}
 		g_string_append_c (gstr, '\n');
@@ -241,17 +247,21 @@ static void ugtk_summary_add_row (UgtkSummary* summary,
 	GtkWidget*  name_label;
 	GtkWidget*  value_label;
 
-	box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+	box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 10);
+	gtk_widget_add_css_class (box, "uget-summary-row");
 	image = gtk_image_new_from_icon_name (icon_name);
 	gtk_box_append (GTK_BOX (box), image);
 
 	name_label = gtk_label_new (name);
 	gtk_label_set_xalign (GTK_LABEL (name_label), 0.0);
+	gtk_size_group_add_widget (summary->names, name_label);
 	gtk_box_append (GTK_BOX (box), name_label);
 
 	value_label = gtk_label_new (value);
 	gtk_label_set_xalign (GTK_LABEL (value_label), 0.0);
 	gtk_label_set_ellipsize (GTK_LABEL (value_label), PANGO_ELLIPSIZE_END);
+	gtk_widget_set_tooltip_text (value_label, value);
+	gtk_widget_add_css_class (value_label, "uget-value");
 	gtk_widget_set_hexpand (value_label, TRUE);
 	gtk_box_append (GTK_BOX (box), value_label);
 

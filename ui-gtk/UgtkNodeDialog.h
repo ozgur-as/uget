@@ -59,12 +59,13 @@ typedef enum {
 
 #define UGTK_NODE_DIALOG_MEMBERS  \
 	GtkWindow*    self;           \
-	GtkBox*       hbox;           \
-	GtkWidget*    notebook;       \
+	GtkBox*       content;        \
+	GtkWidget*    pages;          \
 	GtkBox*       button_box;     \
 	GtkWidget*    ok_button;      \
 	GtkWidget*    cancel_button;  \
-	GtkWidget*    node_view;       \
+	GtkListBox*   category_card;  \
+	GtkDropDown*  category_menu;  \
 	UgtkNodeTree* node_tree;      \
 	gulong        handler_id[3];  \
 	UgtkApp*      app;            \
@@ -80,8 +81,8 @@ struct UgtkNodeDialog
 	UGTK_NODE_DIALOG_MEMBERS;
 /*	// ------ UgtkNodeDialog members ------
 	GtkWindow*    self;
-	GtkBox*       hbox;
-	GtkWidget*    notebook;
+	GtkBox*       content;
+	GtkWidget*    pages;
 	GtkBox*       button_box;
 	GtkWidget*    ok_button;
 	GtkWidget*    cancel_button;
@@ -97,7 +98,7 @@ UgtkNodeDialog*  ugtk_node_dialog_new (const char* title,
 
 void             ugtk_node_dialog_free (UgtkNodeDialog* ndialog);
 
-// enable/disable category node list view in left side
+// enable/disable category menu
 // return index of selected category
 int   ugtk_node_dialog_get_category (UgtkNodeDialog* ndialog, UgetNode** cnode);
 void  ugtk_node_dialog_set_category (UgtkNodeDialog* ndialog, UgetNode* cnode);

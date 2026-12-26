@@ -22,6 +22,7 @@
 #include <UgString.h>
 #include <UgtkFormatPicker.h>
 #include <UgtkUtil.h>
+#include <UgtkCard.h>
 
 typedef struct {
 	GtkWindow*                self;
@@ -157,6 +158,7 @@ GtkWindow* ugtk_format_picker_show (GtkWindow*               parent,
                                     void*                    user_data)
 {
 	FormatPicker* picker;
+	GtkWidget*    outer;
 	GtkWidget*    vbox;
 	GtkWidget*    title_label;
 	GtkWidget*    scrolled;
@@ -184,23 +186,26 @@ GtkWindow* ugtk_format_picker_show (GtkWindow*               parent,
 			G_CALLBACK (on_close_request), picker);
 
 	// Layout
-	vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-	g_object_set (vbox, "margin-start", 12, "margin-end", 12,
-	                    "margin-top", 12,   "margin-bottom", 12, NULL);
-	gtk_window_set_child (picker->self, vbox);
+	outer = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+	gtk_window_set_child (picker->self, outer);
+	vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+	gtk_widget_add_css_class (vbox, "uget-page");
+	gtk_box_append (GTK_BOX (outer), vbox);
 
 	// Title row
 	if (result->title) {
 		title_label = gtk_label_new (result->title);
 		gtk_label_set_xalign (GTK_LABEL (title_label), 0.0);
 		gtk_label_set_ellipsize (GTK_LABEL (title_label), PANGO_ELLIPSIZE_END);
-		gtk_widget_add_css_class (title_label, "title-4");
+		gtk_widget_add_css_class (title_label, "uget-heading");
 		gtk_box_append (GTK_BOX (vbox), title_label);
 	}
 
 	// Scrolled list
 	scrolled = gtk_scrolled_window_new ();
 	gtk_widget_set_vexpand (scrolled, TRUE);
+	gtk_widget_add_css_class (scrolled, "uget-list");
+	gtk_widget_set_overflow (scrolled, GTK_OVERFLOW_HIDDEN);
 	gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scrolled),
 			GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
 	gtk_box_append (GTK_BOX (vbox), scrolled);
@@ -208,7 +213,6 @@ GtkWindow* ugtk_format_picker_show (GtkWindow*               parent,
 	list_box = gtk_list_box_new ();
 	picker->list_box = GTK_LIST_BOX (list_box);
 	gtk_list_box_set_selection_mode (picker->list_box, GTK_SELECTION_BROWSE);
-	gtk_widget_add_css_class (list_box, "boxed-list");
 	gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scrolled), list_box);
 	g_signal_connect (list_box, "row-activated",
 			G_CALLBACK (on_row_activated), picker);
@@ -226,8 +230,6 @@ GtkWindow* ugtk_format_picker_show (GtkWindow*               parent,
 		label = gtk_label_new (desc);
 		gtk_label_set_xalign (GTK_LABEL (label), 0.0);
 		gtk_label_set_ellipsize (GTK_LABEL (label), PANGO_ELLIPSIZE_END);
-		g_object_set (label, "margin-start", 12, "margin-end", 12,
-		                     "margin-top", 8,    "margin-bottom", 8, NULL);
 		ug_free (desc);
 
 		row = gtk_list_box_row_new ();
@@ -244,9 +246,8 @@ GtkWindow* ugtk_format_picker_show (GtkWindow*               parent,
 	}
 
 	// Button row
-	button_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-	gtk_widget_set_halign (button_box, GTK_ALIGN_END);
-	gtk_box_append (GTK_BOX (vbox), button_box);
+	button_box = (GtkWidget*) ugtk_dialog_button_box_new ();
+	gtk_box_append (GTK_BOX (outer), button_box);
 
 	cancel_button = gtk_button_new_with_mnemonic (_("_Cancel"));
 	gtk_box_append (GTK_BOX (button_box), cancel_button);

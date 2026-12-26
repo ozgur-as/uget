@@ -38,6 +38,8 @@
 #include <UgtkNodeObject.h>
 #include <UgtkApp.h>
 
+#include <glib/gi18n.h>
+
 // signal handlers
 static void on_state_selection_changed (GtkSelectionModel* model, guint pos, guint n_items, UgtkTraveler* traveler);
 static void on_category_selection_changed (GtkSelectionModel* model, guint pos, guint n_items, UgtkTraveler* traveler);
@@ -64,6 +66,38 @@ static UgetNode* get_node_at (GListModel* model, guint pos)
 static void traveler_set_state (UgtkTraveler* traveler, guint selected);
 static void traveler_update_cursor (UgtkTraveler* traveler);
 static void traveler_init_sorter (UgtkTraveler* traveler);
+
+static GtkWidget*  download_hint_new (void)
+{
+	GtkWidget*  box;
+	GtkWidget*  widget;
+
+	box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
+	gtk_widget_set_halign (box, GTK_ALIGN_CENTER);
+	gtk_widget_set_valign (box, GTK_ALIGN_CENTER);
+	// events go to the list
+	gtk_widget_set_can_target (box, FALSE);
+
+	widget = gtk_image_new_from_icon_name ("uget-download-symbolic");
+	gtk_image_set_pixel_size (GTK_IMAGE (widget), 64);
+	gtk_widget_add_css_class (widget, "uget-hint");
+	gtk_box_append (GTK_BOX (box), widget);
+	widget = gtk_label_new (_("No downloads"));
+	gtk_widget_add_css_class (widget, "uget-empty-title");
+	gtk_box_append (GTK_BOX (box), widget);
+	widget = gtk_label_new (_("Copy a link, or choose New to add one."));
+	gtk_widget_add_css_class (widget, "uget-hint");
+	gtk_box_append (GTK_BOX (box), widget);
+	return box;
+}
+
+static void on_download_items_changed (GListModel* model, guint pos,
+                                       guint removed, guint added,
+                                       UgtkTraveler* traveler)
+{
+	gtk_widget_set_visible (traveler->download.hint,
+			g_list_model_get_n_items (model) == 0);
+}
 
 void  ugtk_traveler_init (UgtkTraveler* traveler, UgtkApp* app)
 {
@@ -118,6 +152,10 @@ void  ugtk_traveler_init (UgtkTraveler* traveler, UgtkApp* app)
 	gtk_scrolled_window_set_policy (scroll,
 			GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
 	gtk_scrolled_window_set_child (scroll, GTK_WIDGET (traveler->download.view));
+
+	traveler->download.hint = download_hint_new ();
+	g_signal_connect (traveler->download.model, "items-changed",
+			G_CALLBACK (on_download_items_changed), traveler);
 
 	// cursor position (must be set before signals fire)
 	traveler->state.cursor.pos = -1;

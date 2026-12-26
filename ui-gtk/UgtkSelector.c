@@ -38,6 +38,7 @@
 #include <UgetData.h>
 #include <UgtkSelector.h>
 #include <UgtkUtil.h>
+#include <UgtkCard.h>
 #include <UgUri.h>
 #include <UgtkApp.h>        // UGTK_APP_NAME
 
@@ -207,6 +208,7 @@ UgtkSelectorPage*  ugtk_selector_add_page (UgtkSelector* selector, const gchar* 
 	page->selector = selector;
 
 	gtk_notebook_append_page (selector->notebook, page->self, gtk_label_new (title));
+	gtk_notebook_set_show_tabs (selector->notebook, array->len > 1);
 	return page;
 }
 
@@ -282,6 +284,7 @@ static void ugtk_selector_filter_init (struct UgtkSelectorFilter* filter, UgtkSe
 {
 	GtkWindow*  window;
 	GtkWidget*  widget;
+	GtkBox*     outer;
 	GtkBox*     vbox;
 	GtkBox*     hbox;
 	GtkBox*     button_box;
@@ -301,28 +304,37 @@ static void ugtk_selector_filter_init (struct UgtkSelectorFilter* filter, UgtkSe
 	filter->dialog = window;
 
 	// main layout
-	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
-	gtk_window_set_child (window, (GtkWidget*) vbox);
-	gtk_box_append (vbox,
-			gtk_label_new (_("Mark URLs by host AND filename extension.")));
-	gtk_box_append (vbox,
-			gtk_label_new (_("This will reset all marks of URLs.")));
+	outer = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+	gtk_window_set_child (window, (GtkWidget*) outer);
+	vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+	gtk_widget_add_css_class ((GtkWidget*) vbox, "uget-page");
+	gtk_box_append (outer, (GtkWidget*) vbox);
+	widget = gtk_label_new (_("Mark URLs by host AND filename extension."));
+	gtk_label_set_xalign (GTK_LABEL (widget), 0.0);
+	gtk_widget_add_css_class (widget, "uget-heading");
+	gtk_box_append (vbox, widget);
+	widget = gtk_label_new (_("This will reset all marks of URLs."));
+	gtk_label_set_xalign (GTK_LABEL (widget), 0.0);
+	gtk_widget_add_css_class (widget, "uget-description");
+	gtk_box_append (vbox, widget);
 
-	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
+	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
 	gtk_widget_set_vexpand ((GtkWidget*) hbox, TRUE);
 	gtk_box_append (vbox, (GtkWidget*) hbox);
 
 	// filter views - host
 	filter->host_list = GTK_LIST_BOX (gtk_list_box_new ());
 	{
-		GtkBox* host_vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
+		GtkBox* host_vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
 		gtk_box_append (host_vbox, gtk_label_new (_("Host")));
 		GtkWidget* host_scroll = gtk_scrolled_window_new ();
 		gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (host_scroll), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
 		gtk_widget_set_vexpand (host_scroll, TRUE);
+		gtk_widget_add_css_class (host_scroll, "uget-list");
+		gtk_widget_set_overflow (host_scroll, GTK_OVERFLOW_HIDDEN);
 		gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (host_scroll), GTK_WIDGET (filter->host_list));
 		gtk_box_append (host_vbox, host_scroll);
-		GtkBox* host_btn_box = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
+		GtkBox* host_btn_box = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
 		widget = gtk_button_new_with_label (_("All"));
 		g_object_set_data (G_OBJECT (widget), "filter-list", filter->host_list);
 		g_signal_connect (widget, "clicked", G_CALLBACK (on_filter_button_all), NULL);
@@ -338,14 +350,16 @@ static void ugtk_selector_filter_init (struct UgtkSelectorFilter* filter, UgtkSe
 	// filter views - ext
 	filter->ext_list = GTK_LIST_BOX (gtk_list_box_new ());
 	{
-		GtkBox* ext_vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
+		GtkBox* ext_vbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
 		gtk_box_append (ext_vbox, gtk_label_new (_("File Ext.")));
 		GtkWidget* ext_scroll = gtk_scrolled_window_new ();
 		gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (ext_scroll), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
 		gtk_widget_set_vexpand (ext_scroll, TRUE);
+		gtk_widget_add_css_class (ext_scroll, "uget-list");
+		gtk_widget_set_overflow (ext_scroll, GTK_OVERFLOW_HIDDEN);
 		gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (ext_scroll), GTK_WIDGET (filter->ext_list));
 		gtk_box_append (ext_vbox, ext_scroll);
-		GtkBox* ext_btn_box = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
+		GtkBox* ext_btn_box = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
 		widget = gtk_button_new_with_label (_("All"));
 		g_object_set_data (G_OBJECT (widget), "filter-list", filter->ext_list);
 		g_signal_connect (widget, "clicked", G_CALLBACK (on_filter_button_all), NULL);
@@ -360,12 +374,8 @@ static void ugtk_selector_filter_init (struct UgtkSelectorFilter* filter, UgtkSe
 	}
 
 	// button box
-	button_box = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-	gtk_widget_set_halign ((GtkWidget*) button_box, GTK_ALIGN_END);
-	gtk_widget_set_margin_top ((GtkWidget*) button_box, 6);
-	gtk_widget_set_margin_bottom ((GtkWidget*) button_box, 6);
-	gtk_widget_set_margin_end ((GtkWidget*) button_box, 6);
-	gtk_box_append (vbox, (GtkWidget*) button_box);
+	button_box = ugtk_dialog_button_box_new ();
+	gtk_box_append (outer, (GtkWidget*) button_box);
 	cancel_button = gtk_button_new_with_mnemonic (_("_Cancel"));
 	gtk_box_append (button_box, cancel_button);
 	ok_button = gtk_button_new_with_mnemonic (_("_OK"));
@@ -755,10 +765,11 @@ static void ugtk_selector_init_ui (UgtkSelector* selector)
 	GtkWidget*  widget;
 	gchar*      string;
 
-	selector->self = gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
+	selector->self = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
+	gtk_widget_add_css_class (selector->self, "uget-page");
 	vbox = (GtkBox*) selector->self;
 
-	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
+	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
 	gtk_box_append (vbox, (GtkWidget*) hbox);
 	string = g_strconcat (_("Base hypertext reference"), " <base href> :", NULL);
 	selector->href_label = gtk_label_new (string);
@@ -771,10 +782,14 @@ static void ugtk_selector_init_ui (UgtkSelector* selector)
 	gtk_box_append (vbox, selector->href_separator);
 
 	selector->notebook = (GtkNotebook*) gtk_notebook_new ();
+	gtk_notebook_set_show_tabs (selector->notebook, FALSE);
+	gtk_notebook_set_show_border (selector->notebook, FALSE);
+	gtk_widget_add_css_class ((GtkWidget*) selector->notebook, "uget-list");
+	gtk_widget_set_overflow ((GtkWidget*) selector->notebook, GTK_OVERFLOW_HIDDEN);
 	gtk_widget_set_vexpand ((GtkWidget*) selector->notebook, TRUE);
 	gtk_box_append (vbox, (GtkWidget*) selector->notebook);
 
-	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
+	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
 	gtk_box_append (vbox, (GtkWidget*) hbox);
 	// select all
 	widget = gtk_button_new_with_mnemonic (_("Mark _All"));

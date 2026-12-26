@@ -42,123 +42,43 @@
 #include <UgString.h>
 #include <UgtkCategoryForm.h>
 
-#include <glib/gi18n.h>
+#include <UgtkCard.h>
 
-static inline void set_margin_all(GtkWidget* w, int m) {
-	gtk_widget_set_margin_start(w, m);
-	gtk_widget_set_margin_end(w, m);
-	gtk_widget_set_margin_top(w, m);
-	gtk_widget_set_margin_bottom(w, m);
-}
+#include <glib/gi18n.h>
 
 static gchar* string_from_ug_array (UgArrayStr* uarray);
 static void   string_to_ug_array (const gchar* string, UgArrayStr* uarray);
 
 void  ugtk_category_form_init (UgtkCategoryForm* cform)
 {
-	GtkWidget*	label;
-	GtkWidget*  entry;
-	GtkGrid*	top_grid;
-	GtkGrid*	grid;
-	GtkWidget*  widget;
+	GtkListBox*  card;
+	GtkBox*      page;
 
-	cform->self = gtk_grid_new ();
-	top_grid  = (GtkGrid*) cform->self;
-	gtk_grid_set_row_spacing (top_grid, 2);
-	gtk_grid_set_column_spacing (top_grid, 2);
-	g_object_set (top_grid, "margin-start", 2, "margin-end", 2, "margin-top", 2, "margin-bottom", 2, NULL);
-
-	label = gtk_label_new_with_mnemonic (_("Category _name:"));
-	entry = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
-	gtk_label_set_mnemonic_widget (GTK_LABEL (label), entry);
-	set_margin_all (label, 2);
-	set_margin_all (entry, 2);
-	g_object_set (entry, "hexpand", TRUE, NULL);
-	gtk_grid_attach (top_grid, label, 0, 0, 1, 1);
-	gtk_grid_attach (top_grid, entry, 1, 0, 1, 1);
-	cform->name_entry = entry;
-	cform->name_label = label;
+	cform->self = ugtk_card_page_new (&page);
+	card = ugtk_card_new (page, NULL, NULL);
+	cform->name_entry = (GtkWidget*) ugtk_card_add_entry (card, _("Category _name:"));
 
 	// ------------------------------------------------------------------------
 	// Capacity
-	grid = (GtkGrid*) gtk_grid_new ();
-	g_object_set (grid, "margin-top", 2, "margin-bottom", 2, NULL);
-	gtk_grid_attach (top_grid, GTK_WIDGET (grid), 0, 1, 2, 1);
-
-	cform->spin_active = gtk_spin_button_new_with_range (1.0, 20.0, 1.0);
-	gtk_spin_button_set_activates_default (GTK_SPIN_BUTTON (cform->spin_active), TRUE);
-	label = gtk_label_new_with_mnemonic (_("Active _downloads:"));
-	gtk_label_set_mnemonic_widget (GTK_LABEL(label), cform->spin_active);
-	set_margin_all (label, 2);
-	g_object_set (cform->spin_active, "margin-top", 2, "margin-bottom", 2, NULL);
-	gtk_grid_attach (grid, label, 0, 0, 1, 1);
-	gtk_grid_attach (grid, cform->spin_active, 1, 0, 1, 1);
-
-	cform->spin_finished = gtk_spin_button_new_with_range (0.0, 99999.0, 1.0);
-	gtk_spin_button_set_activates_default (GTK_SPIN_BUTTON (cform->spin_finished), TRUE);
-	label = gtk_label_new_with_mnemonic (_("Capacity of Finished:"));
-	gtk_label_set_mnemonic_widget (GTK_LABEL(label), cform->spin_finished);
-	set_margin_all (label, 2);
-	g_object_set (cform->spin_finished, "margin-top", 2, "margin-bottom", 2, NULL);
-	gtk_grid_attach (grid, label, 0, 1, 1, 1);
-	gtk_grid_attach (grid, cform->spin_finished, 1, 1, 1, 1);
-
-	cform->spin_recycled = gtk_spin_button_new_with_range (0.0, 99999.0, 1.0);
-	gtk_spin_button_set_activates_default (GTK_SPIN_BUTTON (cform->spin_recycled), TRUE);
-	label = gtk_label_new_with_mnemonic (_("Capacity of Recycled:"));
-	gtk_label_set_mnemonic_widget (GTK_LABEL(label), cform->spin_recycled);
-	set_margin_all (label, 2);
-	g_object_set (cform->spin_recycled, "margin-top", 2, "margin-bottom", 2, NULL);
-	gtk_grid_attach (grid, label, 0, 2, 1, 1);
-	gtk_grid_attach (grid, cform->spin_recycled, 1, 2, 1, 1);
+	card = ugtk_card_new (page, _("Limits"), NULL);
+	cform->spin_active = (GtkWidget*) ugtk_card_add_spin (card,
+			_("Active _downloads:"), _("Others wait in the queue"),
+			1.0, 20.0, 1.0, NULL);
+	cform->spin_finished = (GtkWidget*) ugtk_card_add_spin (card,
+			_("Capacity of Finished:"), _("The oldest ones are removed from the list"),
+			0.0, 99999.0, 1.0, NULL);
+	cform->spin_recycled = (GtkWidget*) ugtk_card_add_spin (card,
+			_("Capacity of Recycled:"), NULL,
+			0.0, 99999.0, 1.0, NULL);
 
 	// ------------------------------------------------------------------------
 	// URI Matching conditions
-	widget = gtk_frame_new (_("URI Matching conditions"));
-	g_object_set (grid, "margin-top", 4, "margin-bottom", 4, NULL);
-	gtk_grid_attach (top_grid, widget, 0, 2, 2, 1);
-	grid = (GtkGrid*) gtk_grid_new ();
-	g_object_set (grid, "margin-top", 2, "margin-bottom", 2, NULL);
-	gtk_frame_set_child (GTK_FRAME (widget), (GtkWidget*) grid);
-
-	label = gtk_label_new_with_mnemonic (_("Matched _Hosts:"));
-	entry = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
-	gtk_label_set_mnemonic_widget (GTK_LABEL (label), entry);
-	set_margin_all (label, 2);
-	set_margin_all (entry, 2);
-	g_object_set (entry, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, label, 0, 0, 1, 1);
-	gtk_grid_attach (grid, entry, 1, 0, 1, 1);
-	cform->hosts_entry = entry;
-	cform->hosts_label = label;
-
-	label = gtk_label_new_with_mnemonic (_("Matched _Schemes:"));
-	entry = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
-	gtk_label_set_mnemonic_widget (GTK_LABEL (label), entry);
-	set_margin_all (label, 2);
-	set_margin_all (entry, 2);
-	g_object_set (entry, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, label, 0, 1, 1, 1);
-	gtk_grid_attach (grid, entry, 1, 1, 1, 1);
-	cform->schemes_entry = entry;
-	cform->schemes_label = label;
-
-	label = gtk_label_new_with_mnemonic (_("Matched _Types:"));
-	entry = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
-	gtk_label_set_mnemonic_widget (GTK_LABEL (label), entry);
-	set_margin_all (label, 2);
-	set_margin_all (entry, 2);
-	g_object_set (entry, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, label, 0, 2, 1, 1);
-	gtk_grid_attach (grid, entry, 1, 2, 1, 1);
-	cform->types_entry = entry;
-	cform->types_label = label;
-
-	gtk_widget_set_visible(GTK_WIDGET (top_grid), TRUE);
+	card = ugtk_card_new (page, _("URI Matching conditions"),
+			_("Matching downloads are added to this category. "
+			  "Separate the values with ';'."));
+	cform->hosts_entry = (GtkWidget*) ugtk_card_add_entry (card, _("Matched _Hosts:"));
+	cform->schemes_entry = (GtkWidget*) ugtk_card_add_entry (card, _("Matched _Schemes:"));
+	cform->types_entry = (GtkWidget*) ugtk_card_add_entry (card, _("Matched _Types:"));
 }
 
 void  ugtk_category_form_get (UgtkCategoryForm* cform, UgInfo* cnode_info)
@@ -234,18 +154,8 @@ void  ugtk_category_form_set (UgtkCategoryForm* cform, UgInfo* cnode_info)
 
 void  ugtk_category_form_set_multiple (UgtkCategoryForm*  cform, gboolean multiple_mode)
 {
-	if (multiple_mode) {
-		gtk_widget_set_visible (cform->name_entry, FALSE);
-		gtk_widget_set_visible (cform->name_label, FALSE);
-		gtk_widget_set_sensitive (cform->name_entry, FALSE);
-		gtk_widget_set_sensitive (cform->name_label, FALSE);
-	}
-	else {
-		gtk_widget_set_visible (cform->name_entry, TRUE);
-		gtk_widget_set_visible (cform->name_label, TRUE);
-		gtk_widget_set_sensitive (cform->name_entry, TRUE);
-		gtk_widget_set_sensitive (cform->name_label, TRUE);
-	}
+	ugtk_card_set_row_visible (cform->name_entry, !multiple_mode);
+	gtk_widget_set_sensitive (cform->name_entry, !multiple_mode);
 }
 
 // ----------------------------------------------------------------------------

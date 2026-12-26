@@ -63,7 +63,7 @@ struct UgtkSettingDialog
 	GtkListView*       list_view;
 	GtkStringList*     string_list;
 	GtkSingleSelection* selection;
-	GtkNotebook*   notebook;
+	GtkStack*   stack;
 
 	struct UgtkUserInterfaceForm  ui;
 	struct UgtkClipboardForm      clipboard;

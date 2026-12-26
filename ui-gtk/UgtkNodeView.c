@@ -72,19 +72,44 @@ static void setup_label (GtkSignalListItemFactory* factory, GtkListItem* item, g
 	gtk_list_item_set_child (item, label);
 }
 
-static void setup_label_right (GtkSignalListItemFactory* factory, GtkListItem* item, gpointer data)
+static void setup_number (GtkSignalListItemFactory* factory, GtkListItem* item, gpointer data)
 {
-	GtkWidget* label = gtk_label_new (NULL);
-	gtk_label_set_xalign (GTK_LABEL (label), 1.0);
-	gtk_list_item_set_child (item, label);
+	setup_label (factory, item, data);
+	gtk_widget_add_css_class (gtk_list_item_get_child (item), "uget-number");
 }
 
 static void setup_progress (GtkSignalListItemFactory* factory, GtkListItem* item, gpointer data)
 {
+	GtkWidget* box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
 	GtkWidget* bar = gtk_progress_bar_new ();
-	gtk_progress_bar_set_show_text (GTK_PROGRESS_BAR (bar), TRUE);
+	GtkWidget* label = gtk_label_new (NULL);
+
+	gtk_widget_set_hexpand (bar, TRUE);
 	gtk_widget_set_valign (bar, GTK_ALIGN_CENTER);
-	gtk_list_item_set_child (item, bar);
+	gtk_label_set_width_chars (GTK_LABEL (label), 4);
+	gtk_label_set_xalign (GTK_LABEL (label), 1.0);
+	gtk_widget_add_css_class (label, "uget-number");
+	gtk_box_append (GTK_BOX (box), bar);
+	gtk_box_append (GTK_BOX (box), label);
+	gtk_list_item_set_child (item, box);
+}
+
+// CSS class for icon and progress bar
+static void set_group_class (GtkWidget* widget, int group)
+{
+	const char*  classes[] = {NULL, NULL};
+
+	if (group & UGET_GROUP_ERROR)
+		classes[0] = "uget-failed";
+	else if (group & (UGET_GROUP_PAUSED | UGET_GROUP_RECYCLED))
+		classes[0] = "uget-waiting";
+	else if (group & (UGET_GROUP_FINISHED | UGET_GROUP_COMPLETED))
+		classes[0] = "uget-finished";
+	else if (group & UGET_GROUP_ACTIVE)
+		classes[0] = "uget-active";
+	else
+		classes[0] = "uget-waiting";
+	gtk_widget_set_css_classes (widget, classes);
 }
 
 // ------------------------------------
@@ -92,14 +117,14 @@ static void setup_progress (GtkSignalListItemFactory* factory, GtkListItem* item
 
 static const UgPair state_icon_pair[] =
 {
-	{(void*)(intptr_t) UGET_GROUP_FINISHED,  "go-last-symbolic"},
-	{(void*)(intptr_t) UGET_GROUP_RECYCLED,  "list-remove-symbolic"},
-	{(void*)(intptr_t) UGET_GROUP_PAUSED,    "media-playback-pause-symbolic"},
-	{(void*)(intptr_t) UGET_GROUP_ERROR,     "dialog-error-symbolic"},
-	{(void*)(intptr_t) UGET_GROUP_UPLOADING, "go-up-symbolic"},
-	{(void*)(intptr_t) UGET_GROUP_COMPLETED, "object-select-symbolic"},
-	{(void*)(intptr_t) UGET_GROUP_QUEUING,   "text-x-generic-symbolic"},
-	{(void*)(intptr_t) UGET_GROUP_ACTIVE,    "media-playback-start-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_FINISHED,  "uget-finished-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_RECYCLED,  "uget-trash-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_PAUSED,    "uget-pause-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_ERROR,     "uget-error-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_UPLOADING, "uget-uploading-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_COMPLETED, "uget-finished-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_QUEUING,   "uget-waiting-symbolic"},
+	{(void*)(intptr_t) UGET_GROUP_ACTIVE,    "uget-start-symbolic"},
 };
 static const int state_icon_pair_len = sizeof (state_icon_pair) / sizeof (UgPair);
 
@@ -117,7 +142,7 @@ static void bind_icon (GtkSignalListItemFactory* factory, GtkListItem* item, gpo
 	if (node == NULL)
 		return;
 	node = node->base;
-	icon_name = "text-x-generic-symbolic";
+	icon_name = "uget-waiting-symbolic";
 	for (index = 0;  index < state_icon_pair_len;  index++) {
 		key = (intptr_t)state_icon_pair[index].key;
 		relation = ug_info_realloc(node->info, UgetRelationInfo);
@@ -127,6 +152,8 @@ static void bind_icon (GtkSignalListItemFactory* factory, GtkListItem* item, gpo
 		}
 	}
 	gtk_image_set_from_icon_name (GTK_IMAGE (gtk_list_item_get_child (item)), icon_name);
+	relation = ug_info_realloc (node->info, UgetRelationInfo);
+	set_group_class (gtk_list_item_get_child (item), relation->group);
 }
 
 static void bind_name (GtkSignalListItemFactory* factory, GtkListItem* item, gpointer data)
@@ -196,31 +223,31 @@ static void bind_total (GtkSignalListItemFactory* factory, GtkListItem* item, gp
 static void bind_percent (GtkSignalListItemFactory* factory, GtkListItem* item, gpointer data)
 {
 	UgetNode*       node;
-	UgetProgress*   progress;
-	GtkProgressBar* bar;
+	UgetProgress*   progress = NULL;
+	UgetRelation*   relation;
+	GtkWidget*      box;
+	GtkWidget*      bar;
 	char*           string;
 
+	box = gtk_list_item_get_child (item);
+	bar = gtk_widget_get_first_child (box);
 	node = get_node_from_item (item);
-	bar = GTK_PROGRESS_BAR (gtk_list_item_get_child (item));
-	if (node == NULL) {
-		gtk_progress_bar_set_fraction (bar, 0.0);
-		gtk_progress_bar_set_text (bar, "");
+	if (node) {
+		node = node->base;
+		progress = ug_info_get (node->info, UgetProgressInfo);
+	}
+	if (progress == NULL || progress->total == 0) {
+		gtk_widget_set_visible (box, FALSE);
 		return;
 	}
-	node = node->base;
-	progress = ug_info_get (node->info, UgetProgressInfo);
-	if (progress && progress->total) {
-		string = ug_strdup_printf ("%d%c", progress->percent, '%');
-		gtk_progress_bar_set_fraction (bar, progress->percent / 100.0);
-		gtk_progress_bar_set_text (bar, string);
-		gtk_widget_set_visible (GTK_WIDGET (bar), TRUE);
-		ug_free (string);
-	}
-	else {
-		gtk_progress_bar_set_fraction (bar, 0.0);
-		gtk_progress_bar_set_text (bar, "");
-		gtk_widget_set_visible (GTK_WIDGET (bar), FALSE);
-	}
+
+	relation = ug_info_realloc (node->info, UgetRelationInfo);
+	set_group_class (bar, relation->group);
+	gtk_progress_bar_set_fraction (GTK_PROGRESS_BAR (bar), progress->percent / 100.0);
+	string = ug_strdup_printf ("%d%c", progress->percent, '%');
+	gtk_label_set_text (GTK_LABEL (gtk_widget_get_next_sibling (bar)), string);
+	ug_free (string);
+	gtk_widget_set_visible (box, TRUE);
 }
 
 static void bind_elapsed (GtkSignalListItemFactory* factory, GtkListItem* item, gpointer data)
@@ -465,18 +492,17 @@ static const int state_name_pair_len = sizeof (state_name_pair) / sizeof (UgPair
 
 static void setup_sidebar_row (GtkSignalListItemFactory* factory, GtkListItem* item, gpointer data)
 {
-	GtkWidget* box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 4);
+	GtkWidget* box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 10);
 	GtkWidget* image = gtk_image_new ();
 	GtkWidget* name = gtk_label_new (NULL);
 	GtkWidget* qty = gtk_label_new (NULL);
 
 	gtk_image_set_pixel_size (GTK_IMAGE (image), 16);
-	gtk_widget_set_margin_start (box, 4);
-	gtk_widget_set_margin_end (box, 4);
 	gtk_label_set_xalign (GTK_LABEL (name), 0.0);
 	gtk_label_set_ellipsize (GTK_LABEL (name), PANGO_ELLIPSIZE_END);
 	gtk_widget_set_hexpand (name, TRUE);
-	gtk_label_set_xalign (GTK_LABEL (qty), 1.0);
+	gtk_widget_add_css_class (qty, "uget-badge");
+	gtk_widget_set_valign (qty, GTK_ALIGN_CENTER);
 
 	gtk_box_append (GTK_BOX (box), image);
 	gtk_box_append (GTK_BOX (box), name);
@@ -505,9 +531,9 @@ static void bind_category_row (GtkSignalListItemFactory* factory, GtkListItem* i
 
 	// icon
 	if (uget_node_get_group(node) & UGET_GROUP_PAUSED)
-		gtk_image_set_from_icon_name (GTK_IMAGE (image), "media-playback-pause-symbolic");
+		gtk_image_set_from_icon_name (GTK_IMAGE (image), "uget-pause-symbolic");
 	else
-		gtk_image_set_from_icon_name (GTK_IMAGE (image), "view-list-symbolic");
+		gtk_image_set_from_icon_name (GTK_IMAGE (image), (gtk_list_item_get_position (item) == 0) ? "uget-all-symbolic" : "uget-folder-symbolic");
 
 	// name
 	common = ug_info_get(node->base->info, UgetCommonInfo);
@@ -519,6 +545,7 @@ static void bind_category_row (GtkSignalListItemFactory* factory, GtkListItem* i
 	// quantity
 	quantity = ug_strdup_printf ("%u", node->n_children);
 	gtk_label_set_text (GTK_LABEL (qty_label), quantity);
+	gtk_widget_set_visible (qty_label, node->n_children > 0);
 	ug_free (quantity);
 }
 
@@ -544,7 +571,7 @@ static void bind_state_row (GtkSignalListItemFactory* factory, GtkListItem* item
 	qty_label = gtk_widget_get_next_sibling (name_label);
 
 	// icon
-	icon_name = "view-list-symbolic";
+	icon_name = "uget-all-symbolic";
 	if (node->real) {
 		group = uget_node_get_group(node);
 		for (index = 0;  index < state_icon_pair_len;  index++) {
@@ -574,6 +601,7 @@ static void bind_state_row (GtkSignalListItemFactory* factory, GtkListItem* item
 	// quantity
 	quantity = ug_strdup_printf ("%u", node->n_children);
 	gtk_label_set_text (GTK_LABEL (qty_label), quantity);
+	gtk_widget_set_visible (qty_label, node->n_children > 0);
 	ug_free (quantity);
 }
 
@@ -651,55 +679,54 @@ GtkWidget* ugtk_node_view_new_for_download (void)
 	GtkListItemFactory* factory;
 
 	view = GTK_COLUMN_VIEW (gtk_column_view_new (NULL));
-	gtk_column_view_set_show_column_separators (view, TRUE);
 
 	// UGTK_NODE_COLUMN_STATE (icon)
 	factory = make_factory (G_CALLBACK (setup_icon), G_CALLBACK (bind_icon));
-	add_column (view, "", factory, 28, FALSE, FALSE);
+	add_column (view, "", factory, 36, FALSE, FALSE);
 
 	// UGTK_NODE_COLUMN_NAME
 	factory = make_factory (G_CALLBACK (setup_label), G_CALLBACK (bind_name));
 	add_column (view, _("Name"), factory, 180, TRUE, TRUE);
 
 	// UGTK_NODE_COLUMN_COMPLETE
-	factory = make_factory (G_CALLBACK (setup_label_right), G_CALLBACK (bind_complete));
-	add_column (view, _("Complete"), factory, 70, TRUE, FALSE);
+	factory = make_factory (G_CALLBACK (setup_number), G_CALLBACK (bind_complete));
+	add_column (view, _("Complete"), factory, 90, TRUE, FALSE);
 
 	// UGTK_NODE_COLUMN_TOTAL
-	factory = make_factory (G_CALLBACK (setup_label_right), G_CALLBACK (bind_total));
-	add_column (view, _("Size"), factory, 70, TRUE, FALSE);
+	factory = make_factory (G_CALLBACK (setup_number), G_CALLBACK (bind_total));
+	add_column (view, _("Size"), factory, 90, TRUE, FALSE);
 
 	// UGTK_NODE_COLUMN_PERCENT
 	factory = make_factory (G_CALLBACK (setup_progress), G_CALLBACK (bind_percent));
-	add_column (view, _("%"), factory, 60, TRUE, FALSE);
+	add_column (view, _("Progress"), factory, 150, TRUE, FALSE);
 
 	// UGTK_NODE_COLUMN_ELAPSED
-	factory = make_factory (G_CALLBACK (setup_label_right), G_CALLBACK (bind_elapsed));
-	add_column (view, _("Elapsed"), factory, 65, TRUE, FALSE);
+	factory = make_factory (G_CALLBACK (setup_number), G_CALLBACK (bind_elapsed));
+	add_column (view, _("Elapsed"), factory, 85, TRUE, FALSE);
 
 	// UGTK_NODE_COLUMN_LEFT
-	factory = make_factory (G_CALLBACK (setup_label_right), G_CALLBACK (bind_left));
-	add_column (view, _("Left"), factory, 65, TRUE, FALSE);
+	factory = make_factory (G_CALLBACK (setup_number), G_CALLBACK (bind_left));
+	add_column (view, _("Left"), factory, 85, TRUE, FALSE);
 
 	// UGTK_NODE_COLUMN_SPEED
-	factory = make_factory (G_CALLBACK (setup_label_right), G_CALLBACK (bind_speed));
-	add_column (view, _("Speed"), factory, 80, TRUE, FALSE);
+	factory = make_factory (G_CALLBACK (setup_number), G_CALLBACK (bind_speed));
+	add_column (view, _("Speed"), factory, 100, TRUE, FALSE);
 
 	// UGTK_NODE_COLUMN_UPLOAD_SPEED
-	factory = make_factory (G_CALLBACK (setup_label_right), G_CALLBACK (bind_upload_speed));
-	add_column (view, _("Up Speed"), factory, 80, TRUE, FALSE);
+	factory = make_factory (G_CALLBACK (setup_number), G_CALLBACK (bind_upload_speed));
+	add_column (view, _("Up Speed"), factory, 100, TRUE, FALSE);
 
 	// UGTK_NODE_COLUMN_UPLOADED
-	factory = make_factory (G_CALLBACK (setup_label_right), G_CALLBACK (bind_uploaded));
-	add_column (view, _("Uploaded"), factory, 70, TRUE, FALSE);
+	factory = make_factory (G_CALLBACK (setup_number), G_CALLBACK (bind_uploaded));
+	add_column (view, _("Uploaded"), factory, 90, TRUE, FALSE);
 
 	// UGTK_NODE_COLUMN_RATIO
-	factory = make_factory (G_CALLBACK (setup_label_right), G_CALLBACK (bind_ratio));
-	add_column (view, _("Ratio"), factory, 45, TRUE, FALSE);
+	factory = make_factory (G_CALLBACK (setup_number), G_CALLBACK (bind_ratio));
+	add_column (view, _("Ratio"), factory, 65, TRUE, FALSE);
 
 	// UGTK_NODE_COLUMN_RETRY
-	factory = make_factory (G_CALLBACK (setup_label_right), G_CALLBACK (bind_retry));
-	add_column (view, _("Retry"), factory, 45, TRUE, FALSE);
+	factory = make_factory (G_CALLBACK (setup_number), G_CALLBACK (bind_retry));
+	add_column (view, _("Retry"), factory, 65, TRUE, FALSE);
 
 	// UGTK_NODE_COLUMN_CATEGORY
 	factory = make_factory (G_CALLBACK (setup_label), G_CALLBACK (bind_category));

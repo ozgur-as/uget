@@ -69,32 +69,24 @@ void  ugtk_app_init_ui (UgtkApp* app)
 	// See UgtkMenubar-ui.c for details on GTK4 migration requirements (GtkShortcutController).
 	app->accel_group = NULL;
 
-	// Add icon search path so "uget-icon" is found when running uninstalled.
-	// UG_DATADIR icons may not be installed yet; fall back to source tree.
+	// Icons are not in the default search path if uGet is installed in other
+	// prefix. Use the source tree if uGet is not installed.
 	{
-		gchar* installed = g_build_filename (UG_DATADIR, "icons",
-		                       "hicolor", "48x48", "apps", "uget-icon.png", NULL);
-		if (!g_file_test (installed, G_FILE_TEST_IS_REGULAR)) {
-			GtkIconTheme* icon_theme;
-			icon_theme = gtk_icon_theme_get_for_display (gdk_display_get_default ());
-			gchar* cwd = g_get_current_dir ();
-			gchar* path = g_build_filename (cwd, "pixmaps", "icons", NULL);
-			gchar* check = g_build_filename (path, "hicolor", NULL);
-			if (!g_file_test (check, G_FILE_TEST_IS_DIR)) {
-				g_free (path);
-				g_free (check);
-				gchar* parent = g_path_get_dirname (cwd);
-				path = g_build_filename (parent, "pixmaps", "icons", NULL);
-				check = g_build_filename (path, "hicolor", NULL);
-				g_free (parent);
-			}
-			if (g_file_test (check, G_FILE_TEST_IS_DIR))
-				gtk_icon_theme_add_search_path (icon_theme, path);
+		GtkIconTheme* icon_theme;
+		gchar*  path;
+		gchar*  check;
+
+		icon_theme = gtk_icon_theme_get_for_display (gdk_display_get_default ());
+		path = g_build_filename (ugtk_get_data_dir (), "icons", NULL);
+		check = g_build_filename (path, "hicolor", "scalable", "actions",
+		                          "uget-new-symbolic.svg", NULL);
+		if (g_file_test (check, G_FILE_TEST_IS_REGULAR) == FALSE) {
 			g_free (path);
-			g_free (check);
-			g_free (cwd);
+			path = g_build_filename (UG_SOURCE_DIR, "pixmaps", "icons", NULL);
 		}
-		g_free (installed);
+		gtk_icon_theme_add_search_path (icon_theme, path);
+		g_free (check);
+		g_free (path);
 	}
 
 	// tray icon
@@ -161,12 +153,38 @@ static void ugtk_app_init_ui_win32 (UgtkApp* app, int screen_width)
 // ----------------------------------------------------------------------------
 // UgtkWindow
 
-// Install app-wide CSS:
-//  - sidebar section titles ("Status"/"Category") use the toolbar/chrome
-//    background so they read as headers
-//  - sidebar nav lists keep the accent selection color even when unfocused,
-//    instead of the theme's gray backdrop selection
-//  - the top toolbar gets a bottom border to match its top edge
+// Install app-wide CSS
+// Shadow and round corners of popovers are black if the display can't draw
+// transparent windows.
+static void ugtk_install_opaque_css (GdkDisplay* display)
+{
+	GtkCssProvider*  provider;
+
+#if !(defined _WIN32 || defined _WIN64)
+	if (gdk_display_is_composited (display) && gdk_display_is_rgba (display))
+		return;
+#endif
+	provider = gtk_css_provider_new ();
+	gtk_css_provider_load_from_string (provider,
+		"popover, popover.menu { padding: 0; } "
+		"popover > contents, popover.menu > contents { "
+		"  border: 1px solid mix(@theme_bg_color, @theme_fg_color, 0.25); "
+		"  border-radius: 0; "
+		"  box-shadow: none; "
+		"  margin: 0; "
+		"} "
+		"popover > arrow, popover.menu > arrow { "
+		"  background: none; "
+		"  border: none; "
+		"  min-height: 0; "
+		"  min-width: 0; "
+		"} ");
+	gtk_style_context_add_provider_for_display (display,
+			GTK_STYLE_PROVIDER (provider),
+			GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
+	g_object_unref (provider);
+}
+
 static void ugtk_install_app_css (void)
 {
 	static gboolean installed = FALSE;
@@ -176,17 +194,234 @@ static void ugtk_install_app_css (void)
 
 	GtkCssProvider* css = gtk_css_provider_new ();
 	gtk_css_provider_load_from_string (css,
-		".uget-sidebar-title { "
+		// main window
+		".uget-sidebar { "
 		"  background-color: @theme_bg_color; "
-		"  padding: 4px 6px; "
+		"  padding: 0 8px 8px 8px; "
 		"} "
-		".uget-sidebar-nav row:selected, "
-		".uget-download-list row:selected { "
+		".uget-sidebar-title { "
+		"  font-size: 0.85em; "
+		"  font-weight: bold; "
+		"  opacity: 0.6; "
+		"  margin: 12px 10px 4px 10px; "
+		"} "
+		"listview.uget-sidebar-nav, .uget-sidebar-nav listview { "
+		"  background-color: transparent; "
+		"} "
+		".uget-sidebar-nav row { "
+		"  border-radius: 8px; "
+		"  padding: 7px 10px; "
+		"  margin: 1px 0; "
+		"} "
+		".uget-sidebar-nav row:selected { "
 		"  background-color: @theme_selected_bg_color; "
 		"  color: @theme_selected_fg_color; "
 		"} "
+		".uget-badge { "
+		"  background-color: alpha(@theme_fg_color, 0.1); "
+		"  border-radius: 99px; "
+		"  font-size: 0.85em; "
+		"  padding: 1px 8px; "
+		"} "
+		"row:selected .uget-badge { "
+		"  background-color: alpha(@theme_selected_fg_color, 0.25); "
+		"} "
 		".uget-toolbar { "
-		"  border-bottom: 1px solid @borders; "
+		"  border-top: 1px solid alpha(@theme_fg_color, 0.12); "
+		"  border-bottom: 1px solid alpha(@theme_fg_color, 0.12); "
+		"  padding: 6px 10px; "
+		"} "
+		".uget-toolbar separator { "
+		"  background-color: alpha(@theme_fg_color, 0.12); "
+		"  margin: 4px 6px; "
+		"} "
+		"columnview.uget-download-list { "
+		"  background-color: @theme_base_color; "
+		"} "
+		"columnview.uget-download-list > header { "
+		"  border-bottom: 1px solid alpha(@theme_fg_color, 0.1); "
+		"} "
+		"columnview.uget-download-list > header > button { "
+		"  background: none; "
+		"  border: none; "
+		"  box-shadow: none; "
+		"  font-size: 0.9em; "
+		"  opacity: 0.7; "
+		"  padding: 6px 10px; "
+		"} "
+		"columnview.uget-download-list > listview > row > cell { "
+		"  border: none; "
+		"  padding: 9px 10px; "
+		"} "
+		"columnview.uget-download-list > listview > row { "
+		"  border: none; "
+		"} "
+		"columnview.uget-download-list > listview > row:hover:not(:selected) { "
+		"  background-color: alpha(@theme_fg_color, 0.04); "
+		"} "
+		"columnview.uget-download-list > listview > row:selected { "
+		"  background-color: alpha(@theme_selected_bg_color, 0.18); "
+		"  color: @theme_fg_color; "
+		"} "
+		".uget-number { font-feature-settings: 'tnum'; } "
+		"image.uget-active { color: #3584e4; } "
+		"image.uget-finished { color: #26a269; } "
+		"image.uget-failed { color: #e01b24; } "
+		"image.uget-waiting { opacity: 0.55; } "
+		".uget-download-list progressbar, .uget-download-list trough { "
+		"  min-width: 30px; "
+		"} "
+		".uget-download-list trough { "
+		"  background: alpha(@theme_fg_color, 0.12); "
+		"  border: none; "
+		"  border-radius: 99px; "
+		"  min-height: 6px; "
+		"} "
+		".uget-download-list trough > progress { "
+		"  background: #3584e4; "
+		"  border: none; "
+		"  border-radius: 99px; "
+		"  margin: 0; "
+		"  min-height: 6px; "
+		"  min-width: 6px; "
+		"} "
+		"progressbar.uget-finished > trough > progress { background: #26a269; } "
+		"progressbar.uget-failed > trough > progress { background: #e01b24; } "
+		"progressbar.uget-waiting > trough > progress { "
+		"  background: alpha(@theme_fg_color, 0.35); "
+		"} "
+		".uget-empty-title { "
+		"  font-size: 1.4em; "
+		"  font-weight: bold; "
+		"} "
+		".uget-hint { opacity: 0.6; } "
+		".uget-card > .uget-hint { margin: 14px; } "
+		".uget-summary { "
+		"  background-color: @theme_bg_color; "
+		"  padding: 0 12px 12px 12px; "
+		"} "
+		".uget-summary-row { "
+		"  padding: 7px 12px; "
+		"} "
+		".uget-value { opacity: 0.75; } "
+		".uget-statusbar { "
+		"  border-top: 1px solid alpha(@theme_fg_color, 0.12); "
+		"  font-size: 0.92em; "
+		"  padding: 5px 14px; "
+		"} "
+		// forms, see UgtkCard.h
+		".uget-stack { "
+		"  background-color: @theme_bg_color; "
+		"} "
+		".uget-stack.uget-redraw { "
+		"  background-color: alpha(@theme_bg_color, 0.99); "
+		"} "
+		".uget-page { "
+		"  padding: 6px 18px 18px 18px; "
+		"} "
+		".uget-heading { "
+		"  font-weight: bold; "
+		"  margin: 16px 2px 6px 2px; "
+		"} "
+		".uget-description { "
+		"  margin: 0 2px 8px 2px; "
+		"  opacity: 0.7; "
+		"} "
+		".uget-subtitle, .uget-unit { "
+		"  opacity: 0.65; "
+		"  font-size: 0.9em; "
+		"} "
+		"list.uget-card { "
+		"  background-color: @theme_base_color; "
+		"  border: 1px solid alpha(@theme_fg_color, 0.12); "
+		"  border-radius: 10px; "
+		"  margin-top: 12px; "
+		"} "
+		".uget-heading + list.uget-card, "
+		".uget-description + list.uget-card { "
+		"  margin-top: 0; "
+		"} "
+		"list.uget-card > row { "
+		"  padding: 0; "
+		"} "
+		"list.uget-card > row:not(:selected) { "
+		"  background-color: transparent; "
+		"} "
+		"list.uget-card > row:selected { "
+		"  background-color: alpha(@theme_selected_bg_color, 0.18); "
+		"  color: @theme_fg_color; "
+		"} "
+		"list.uget-card > row:not(:first-child) { "
+		"  border-top: 1px solid alpha(@theme_fg_color, 0.08); "
+		"} "
+		"list.uget-card > row:first-child { border-radius: 10px 10px 0 0; } "
+		"list.uget-card > row:last-child { border-radius: 0 0 10px 10px; } "
+		"list.uget-card > row:only-child { border-radius: 10px; } "
+		"list.uget-card > row.activatable:hover { "
+		"  background-color: alpha(@theme_fg_color, 0.04); "
+		"} "
+		".uget-row { "
+		"  padding: 8px 12px; "
+		"  min-height: 34px; "
+		"} "
+		".uget-buttons { "
+		"  padding: 12px 18px; "
+		"} "
+		".uget-buttons > button, .uget-tabs button { "
+		"  min-width: 72px; "
+		"} "
+		".uget-tabs { "
+		"  padding: 12px 18px 0 18px; "
+		"} "
+		".uget-settings-sidebar { "
+		"  background-color: @theme_base_color; "
+		"  border-right: 1px solid alpha(@theme_fg_color, 0.12); "
+		"  padding: 8px; "
+		"} "
+		".uget-settings-sidebar row { "
+		"  border-radius: 8px; "
+		"  padding: 8px 10px; "
+		"  margin: 1px 0; "
+		"} "
+		".uget-text { "
+		"  border: 1px solid alpha(@theme_fg_color, 0.15); "
+		"  border-radius: 6px; "
+		"} "
+		".uget-text textview { "
+		"  padding: 6px 8px; "
+		"} "
+		".uget-list { "
+		"  background-color: @theme_base_color; "
+		"  border: 1px solid alpha(@theme_fg_color, 0.12); "
+		"  border-radius: 10px; "
+		"} "
+		".uget-list listview, .uget-list list { "
+		"  background-color: transparent; "
+		"} "
+		".uget-list listview > row, .uget-list list > row { "
+		"  padding: 6px 12px; "
+		"} "
+		".uget-page.uget-page-top { "
+		"  padding-bottom: 0; "
+		"} "
+		// transparent parts of a popup are black on Windows
+		"dropdown > popover { "
+		"  margin-top: 0; "
+		"  padding-top: 0; "
+		"} "
+		"popover.menu modelbutton arrow.right { "
+		"  -gtk-icon-source: -gtk-icontheme('uget-next-symbolic'); "
+		"  -gtk-icon-size: 16px; "
+		"  min-height: 16px; "
+		"  min-width: 16px; "
+		"  opacity: 0.7; "
+		"} "
+		"popover.menu modelbutton arrow.right:dir(rtl) { "
+		"  -gtk-icon-transform: scaleX(-1); "
+		"} "
+		".uget-question { "
+		"  font-weight: bold; "
+		"  font-size: 1.2em; "
 		"} "
 	);
 	gtk_style_context_add_provider_for_display (
@@ -196,11 +431,22 @@ static void ugtk_install_app_css (void)
 	g_object_unref (css);
 }
 
+static GtkWidget*  sidebar_title_new (const char* title)
+{
+	GtkWidget*  label;
+
+	label = gtk_label_new (title);
+	gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+	gtk_widget_add_css_class (label, "uget-sidebar-title");
+	return label;
+}
+
 static void ugtk_window_init_ui (struct UgtkWindow* window, UgtkApp* app)
 {
 	GtkBox*  vbox;
 	GtkBox*  lbox;    // left side vbox
 	GtkBox*  rbox;    // right side vbox
+	GtkWidget*  overlay;
 
 	window->self = (GtkWindow*) gtk_window_new ();
 	gtk_window_set_title (window->self, UGTK_APP_NAME);
@@ -215,45 +461,48 @@ static void ugtk_window_init_ui (struct UgtkWindow* window, UgtkApp* app)
 	// banner + menubar
 	gtk_box_append (vbox, app->banner.self);
 	gtk_box_append (vbox, app->menubar.self);
+	gtk_box_append (vbox, app->toolbar.self);
 
 	// hpaned
 	window->hpaned = (GtkPaned*) gtk_paned_new (GTK_ORIENTATION_HORIZONTAL);
 	gtk_widget_set_hexpand (GTK_WIDGET (window->hpaned), TRUE);
 	gtk_widget_set_vexpand (GTK_WIDGET (window->hpaned), TRUE);
 	gtk_box_append (vbox, GTK_WIDGET (window->hpaned));
-	lbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
+	lbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
 	rbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
 	gtk_paned_set_start_child (window->hpaned, GTK_WIDGET (lbox));
 	gtk_paned_set_end_child (window->hpaned, GTK_WIDGET (rbox));
+	gtk_paned_set_resize_start_child (window->hpaned, FALSE);
+	gtk_paned_set_shrink_start_child (window->hpaned, FALSE);
 
 	ugtk_install_app_css ();
+	ugtk_install_opaque_css (gdk_display_get_default ());
 
-	GtkWidget*  status_title   = gtk_label_new (_("Status"));
-	GtkWidget*  category_title = gtk_label_new (_("Category"));
-	gtk_widget_add_css_class (status_title,   "uget-sidebar-title");
-	gtk_widget_add_css_class (category_title, "uget-sidebar-title");
-	gtk_widget_set_halign (status_title,   GTK_ALIGN_FILL);
-	gtk_widget_set_halign (category_title, GTK_ALIGN_FILL);
-	gtk_label_set_xalign (GTK_LABEL (status_title),   0.5f);
-	gtk_label_set_xalign (GTK_LABEL (category_title), 0.5f);
+	// sidebar
+	gtk_widget_add_css_class (GTK_WIDGET (lbox), "uget-sidebar");
 	gtk_widget_add_css_class (app->traveler.state.self,    "uget-sidebar-nav");
 	gtk_widget_add_css_class (app->traveler.category.self, "uget-sidebar-nav");
-
-	gtk_box_append (lbox, status_title);
+	gtk_box_append (lbox, sidebar_title_new (_("Status")));
 	gtk_box_append (lbox, app->traveler.state.self);
-	gtk_box_append (lbox, category_title);
+	gtk_box_append (lbox, sidebar_title_new (_("Category")));
 	gtk_widget_set_hexpand (app->traveler.category.self, TRUE);
 	gtk_widget_set_vexpand (app->traveler.category.self, TRUE);
 	gtk_box_append (lbox, app->traveler.category.self);
-	gtk_box_append (rbox, app->toolbar.self);
+
+	// download list, there is a hint if it is empty
+	overlay = gtk_overlay_new ();
+	gtk_overlay_set_child (GTK_OVERLAY (overlay), app->traveler.download.self);
+	gtk_overlay_add_overlay (GTK_OVERLAY (overlay), app->traveler.download.hint);
 
 	// vpaned
 	window->vpaned = (GtkPaned*) gtk_paned_new (GTK_ORIENTATION_VERTICAL);
 	gtk_widget_set_hexpand ((GtkWidget*) window->vpaned, TRUE);
 	gtk_widget_set_vexpand ((GtkWidget*) window->vpaned, TRUE);
 	gtk_box_append (rbox, (GtkWidget*) window->vpaned);
-	gtk_paned_set_start_child (window->vpaned, app->traveler.download.self);
+	gtk_paned_set_start_child (window->vpaned, overlay);
 	gtk_paned_set_end_child (window->vpaned, app->summary.self);
+	gtk_paned_set_resize_end_child (window->vpaned, FALSE);
+	gtk_paned_set_shrink_end_child (window->vpaned, FALSE);
 
 	gtk_box_append (vbox, GTK_WIDGET (app->statusbar.self));
 	gtk_widget_set_visible ((GtkWidget*) vbox, TRUE);
@@ -270,8 +519,7 @@ static void ugtk_statusbar_init_ui (struct UgtkStatusbar* sbar)
 	int            text_width;
 
 	sbar->self = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 4);
-	g_object_set (sbar->self, "margin-start", 6, "margin-end", 6,
-	              "margin-top", 2, "margin-bottom", 2, NULL);
+	gtk_widget_add_css_class ((GtkWidget*) sbar->self, "uget-statusbar");
 
 	// calculate text width for speed labels
 	context = gtk_widget_get_pango_context (GTK_WIDGET (sbar->self));
@@ -290,7 +538,6 @@ static void ugtk_statusbar_init_ui (struct UgtkStatusbar* sbar)
 	gtk_box_append (sbar->self, widget);
 
 	// download speed arrow + label
-	gtk_box_append (sbar->self, gtk_separator_new (GTK_ORIENTATION_VERTICAL));
 	gtk_box_append (sbar->self, gtk_label_new ("\xE2\x86\x93"));
 	widget = gtk_label_new ("");
 	sbar->down_speed = (GtkLabel*) widget;
@@ -299,7 +546,6 @@ static void ugtk_statusbar_init_ui (struct UgtkStatusbar* sbar)
 	gtk_box_append (sbar->self, widget);
 
 	// upload speed arrow + label
-	gtk_box_append (sbar->self, gtk_separator_new (GTK_ORIENTATION_VERTICAL));
 	gtk_box_append (sbar->self, gtk_label_new ("\xE2\x86\x91"));
 	widget = gtk_label_new ("");
 	sbar->up_speed = (GtkLabel*) widget;
@@ -311,107 +557,73 @@ static void ugtk_statusbar_init_ui (struct UgtkStatusbar* sbar)
 // ----------------------------------------------------------------------------
 // UgtkToolbar
 //
-static void ugtk_toolbar_init_ui (struct UgtkToolbar* ugt, gpointer accel_group)
+static GtkWidget*  toolbar_add_button (GtkWidget* toolbar, const char* icon_name,
+                                       const char* tooltip)
 {
-	// GtkToolbar*   toolbar;
-	// GtkToolItem*  tool_item;
-	// GtkWidget*    image;
-	// GtkWidget*    menu;
-	// GtkWidget*    menu_item;
+	GtkWidget*  button;
 
-	// toolbar
-	ugt->toolbar = (GtkWidget*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-    gtk_widget_add_css_class (ugt->toolbar, "toolbar");
-	gtk_widget_add_css_class (ugt->toolbar, "uget-toolbar");
-	ugt->self = (GtkWidget*) ugt->toolbar;
-	gtk_widget_set_visible (ugt->self, TRUE);
-
-	// New button (Menu Button)
-	ugt->create = gtk_menu_button_new ();
-    gtk_menu_button_set_icon_name (GTK_MENU_BUTTON (ugt->create), "document-new-symbolic");
-	gtk_widget_set_tooltip_text (ugt->create, _("Create new download"));
-	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->create);
-
-    // Create Popover for "New" menu
-    GtkWidget *popover = gtk_popover_new ();
-    GtkWidget *menu_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
-    gtk_popover_set_child (GTK_POPOVER (popover), menu_box);
-    gtk_menu_button_set_popover (GTK_MENU_BUTTON (ugt->create), popover);
-
-	// Menu items (as flat buttons)
-	ugt->create_download = gtk_button_new_with_label (_("New Download"));
-    gtk_widget_add_css_class (ugt->create_download, "flat");
-    gtk_box_append (GTK_BOX (menu_box), ugt->create_download);
-
-	ugt->create_category = gtk_button_new_with_label (_("New Category"));
-    gtk_widget_add_css_class (ugt->create_category, "flat");
-    gtk_box_append (GTK_BOX (menu_box), ugt->create_category);
-
-	ugt->create_sequence = gtk_button_new_with_label (_("New Batch Sequence"));
-    gtk_widget_add_css_class (ugt->create_sequence, "flat");
-    gtk_box_append (GTK_BOX (menu_box), ugt->create_sequence);
-
-	ugt->create_clipboard = gtk_button_new_with_label (_("New Batch Clipboard"));
-    gtk_widget_add_css_class (ugt->create_clipboard, "flat");
-    gtk_box_append (GTK_BOX (menu_box), ugt->create_clipboard);
-    
-    // Separator?
-    gtk_box_append (GTK_BOX (menu_box), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
-
-	ugt->create_torrent = gtk_button_new_with_label (_("New Torrent"));
-    gtk_widget_add_css_class (ugt->create_torrent, "flat");
-    gtk_box_append (GTK_BOX (menu_box), ugt->create_torrent);
-
-	ugt->create_metalink = gtk_button_new_with_label (_("New Metalink"));
-    gtk_widget_add_css_class (ugt->create_metalink, "flat");
-    gtk_box_append (GTK_BOX (menu_box), ugt->create_metalink);
-
-	// Save
-	ugt->save = gtk_button_new_from_icon_name ("document-save-symbolic");
-	gtk_widget_set_tooltip_text (ugt->save, _("Save all settings"));
-	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->save);
-
-	// Separator
-	gtk_box_append (GTK_BOX (ugt->toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL));
-
-	// Runnable (Start)
-	ugt->runnable = gtk_button_new_from_icon_name ("media-playback-start-symbolic");
-	gtk_widget_set_tooltip_text (ugt->runnable, _("Start"));
-	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->runnable);
-
-	// Pause
-	ugt->pause = gtk_button_new_from_icon_name ("media-playback-pause-symbolic");
-	gtk_widget_set_tooltip_text (ugt->pause, _("Pause"));
-	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->pause);
-
-	// Properties
-	ugt->properties = gtk_button_new_from_icon_name ("document-properties-symbolic");
-	gtk_widget_set_tooltip_text (ugt->properties, _("Properties"));
-	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->properties);
-
-	// Separator
-	gtk_box_append (GTK_BOX (ugt->toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL));
-
-	// Move Up
-	ugt->move_up = gtk_button_new_from_icon_name ("go-up-symbolic");
-	gtk_widget_set_tooltip_text (ugt->move_up, _("Move Up"));
-	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->move_up);
-
-	// Move Down
-	ugt->move_down = gtk_button_new_from_icon_name ("go-down-symbolic");
-	gtk_widget_set_tooltip_text (ugt->move_down, _("Move Down"));
-	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->move_down);
-
-	// Move Top
-	ugt->move_top = gtk_button_new_from_icon_name ("go-top-symbolic");
-	gtk_widget_set_tooltip_text (ugt->move_top, _("Move Top"));
-	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->move_top);
-
-	// Move Bottom
-	ugt->move_bottom = gtk_button_new_from_icon_name ("go-bottom-symbolic");
-	gtk_widget_set_tooltip_text (ugt->move_bottom, _("Move Bottom"));
-	gtk_box_append (GTK_BOX (ugt->toolbar), ugt->move_bottom);
+	button = gtk_button_new_from_icon_name (icon_name);
+	gtk_widget_add_css_class (button, "flat");
+	gtk_widget_set_tooltip_text (button, tooltip);
+	gtk_box_append (GTK_BOX (toolbar), button);
+	return button;
 }
 
+static void ugtk_toolbar_init_ui (struct UgtkToolbar* ugt, gpointer accel_group)
+{
+	GtkWidget*  widget;
+	GtkWidget*  toolbar;
+	GtkPopover* popover;
+	GMenu*      menu;
+	GMenu*      section;
 
+	// toolbar
+	toolbar = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
+	gtk_widget_add_css_class (toolbar, "uget-toolbar");
+	ugt->toolbar = toolbar;
+	ugt->self = toolbar;
 
+	// New Download
+	widget = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+	gtk_box_append (GTK_BOX (widget), gtk_image_new_from_icon_name ("uget-new-symbolic"));
+	gtk_box_append (GTK_BOX (widget), gtk_label_new (_("New")));
+	ugt->create_download = gtk_button_new ();
+	gtk_button_set_child (GTK_BUTTON (ugt->create_download), widget);
+	gtk_widget_add_css_class (ugt->create_download, "suggested-action");
+	gtk_widget_set_tooltip_text (ugt->create_download, _("Create new download"));
+	gtk_box_append (GTK_BOX (toolbar), ugt->create_download);
+
+	// menu for others, actions are in UgtkMenubar-ui.c
+	menu = g_menu_new ();
+	section = g_menu_new ();
+	g_menu_append (section, _("New Category"), "win.new-category");
+	g_menu_append (section, _("Clipboard batch"), "win.batch-clipboard");
+	g_menu_append (section, _("URL Sequence batch"), "win.batch-sequence");
+	g_menu_append_section (menu, NULL, G_MENU_MODEL (section));
+	g_object_unref (section);
+	section = g_menu_new ();
+	g_menu_append (section, _("New Torrent"), "win.new-torrent");
+	g_menu_append (section, _("New Metalink"), "win.new-metalink");
+	g_menu_append_section (menu, NULL, G_MENU_MODEL (section));
+	g_object_unref (section);
+	ugt->create = gtk_menu_button_new ();
+	gtk_menu_button_set_icon_name (GTK_MENU_BUTTON (ugt->create), "uget-down-symbolic");
+	gtk_menu_button_set_has_frame (GTK_MENU_BUTTON (ugt->create), FALSE);
+	gtk_menu_button_set_menu_model (GTK_MENU_BUTTON (ugt->create), G_MENU_MODEL (menu));
+	g_object_unref (menu);
+	popover = gtk_menu_button_get_popover (GTK_MENU_BUTTON (ugt->create));
+	gtk_popover_set_has_arrow (popover, FALSE);
+	gtk_widget_set_halign (GTK_WIDGET (popover), GTK_ALIGN_START);
+	gtk_box_append (GTK_BOX (toolbar), ugt->create);
+
+	gtk_box_append (GTK_BOX (toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL));
+	ugt->runnable = toolbar_add_button (toolbar, "uget-start-symbolic", _("Start"));
+	ugt->pause = toolbar_add_button (toolbar, "uget-pause-symbolic", _("Pause"));
+	ugt->properties = toolbar_add_button (toolbar, "uget-edit-symbolic", _("Properties"));
+
+	gtk_box_append (GTK_BOX (toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL));
+	ugt->move_up = toolbar_add_button (toolbar, "uget-up-symbolic", _("Move Up"));
+	ugt->move_down = toolbar_add_button (toolbar, "uget-down-symbolic", _("Move Down"));
+	ugt->move_top = toolbar_add_button (toolbar, "uget-top-symbolic", _("Move Top"));
+	ugt->move_bottom = toolbar_add_button (toolbar, "uget-bottom-symbolic", _("Move Bottom"));
+}

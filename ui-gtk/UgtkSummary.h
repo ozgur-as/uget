@@ -50,6 +50,7 @@ struct UgtkSummary
 {
 	GtkWidget*      self;    // (GtkScrolledWindow) container
 	GtkListBox*     list_box;
+	GtkSizeGroup*   names;   // labels have the same width
 
 	struct
 	{

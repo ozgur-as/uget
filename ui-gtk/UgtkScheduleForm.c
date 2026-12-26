@@ -38,28 +38,9 @@
 
 #include <memory.h>
 #include <UgtkScheduleForm.h>
+#include <UgtkCard.h>
 
 #include <glib/gi18n.h>
-
-static inline void set_margin_all(GtkWidget* w, int m) {
-	gtk_widget_set_margin_start(w, m);
-	gtk_widget_set_margin_end(w, m);
-	gtk_widget_set_margin_top(w, m);
-	gtk_widget_set_margin_bottom(w, m);
-}
-
-#define	COLOR_DISABLE_R     0.5
-#define	COLOR_DISABLE_G     0.5
-#define	COLOR_DISABLE_B     0.5
-
-static const gdouble  colors[UGTK_SCHEDULE_N_STATE][3] =
-{
-	{1.0,   1.0,   1.0},        // UGTK_SCHEDULE_TURN_OFF
-	{1.0,   0.752, 0.752},      // UGTK_SCHEDULE_UPLOAD_ONLY - reserve
-	{0.552, 0.807, 0.552},      // UGTK_SCHEDULE_LIMITED_SPEED
-//	{0.0,   0.658, 0.0},        // UGTK_SCHEDULE_NORMAL
-	{0.0,   0.758, 0.0},        // UGTK_SCHEDULE_NORMAL
-};
 
 static const gchar*  week_days[7] =
 {
@@ -72,144 +53,91 @@ static const gchar*  week_days[7] =
 	N_("Sun"),
 };
 
-// UgtkGrid
-static struct {
-	int  width;
-	int  height;
-	int  width_and_line;
-	int  height_and_line;
-	int  width_all;
-	int  height_all;
-} UgtkGrid;
-
-static void       ugtk_grid_global_init (int width, int height);
-static GtkWidget* ugtk_grid_new (const gdouble* rgb_array);
+// height of the hours and one day
+#define HEADER_HEIGHT    20
+#define ROW_HEIGHT       24
 
 // signal handlers
-static void     on_enable_toggled (GtkCheckButton* togglebutton, struct UgtkScheduleForm* sform);
+static void on_enable_changed (GObject* object, GParamSpec* pspec, struct UgtkScheduleForm* sform);
 static void on_draw_callback (GtkDrawingArea *area, cairo_t *cr, int width, int height, gpointer user_data);
-static void ugtk_grid_draw (GtkDrawingArea *area, cairo_t *cr, int width, int height, gpointer user_data);
+static void on_draw_sample (GtkDrawingArea *area, cairo_t *cr, int width, int height, gpointer user_data);
 static void on_drag_begin (GtkGestureDrag *gesture, double start_x, double start_y, gpointer user_data);
 static void on_drag_update (GtkGestureDrag *gesture, double offset_x, double offset_y, gpointer user_data);
 
+// row that explains a color
+static void  add_state_row (GtkListBox* card, UgtkScheduleState state,
+                            const char* title, const char* subtitle,
+                            GtkWidget* widget)
+{
+	GtkWidget*  row;
+	GtkWidget*  hbox;
+	GtkWidget*  sample;
+
+	if (widget == NULL)
+		widget = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+	row = ugtk_card_add (card, title, subtitle, widget);
+	hbox = gtk_list_box_row_get_child (GTK_LIST_BOX_ROW (row));
+
+	sample = gtk_drawing_area_new ();
+	gtk_widget_set_size_request (sample, 20, 20);
+	gtk_widget_set_valign (sample, GTK_ALIGN_CENTER);
+	gtk_drawing_area_set_draw_func (GTK_DRAWING_AREA (sample), on_draw_sample,
+			GINT_TO_POINTER (state), NULL);
+	gtk_box_prepend (GTK_BOX (hbox), sample);
+}
 
 void  ugtk_schedule_form_init (struct UgtkScheduleForm* sform)
 {
-	PangoContext*  context;
-	PangoLayout*   layout;
-	GtkWidget*  widget;
-	GtkGrid*    caption;
-	GtkBox*     hbox;
-	GtkBox*     vbox;
-	int         text_width, text_height;
+	GtkListBox*  card;
+	GtkGesture*  drag;
+	GtkWidget*   widget;
+	GtkWidget*   hbox;
+	GtkBox*      box;
 
 	sform->self = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
-	vbox = (GtkBox*) sform->self;
+	box = (GtkBox*) sform->self;
 
 	// Enable Scheduler
-	hbox = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 2);
-	gtk_box_append (vbox, (GtkWidget*)hbox);
-	widget = gtk_check_button_new_with_mnemonic (_("_Enable Scheduler"));
-	gtk_box_append (hbox, widget);
-	gtk_box_append (hbox, gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
-	g_signal_connect (widget, "toggled",
-			G_CALLBACK (on_enable_toggled), sform);
-	sform->enable = widget;
-
-	// initialize UgtkGrid
-	context = gtk_widget_get_pango_context (widget);
-	layout = pango_layout_new (context);
-	pango_layout_set_text (layout, gettext (week_days[0]), -1);
-	pango_layout_get_pixel_size (layout, &text_width, &text_height);
-	g_object_unref (layout);
-	ugtk_grid_global_init (text_height, text_height + 2);
+	card = ugtk_card_new (box, _("Scheduler"), NULL);
+	sform->enable = ugtk_card_add_switch (card, _("_Enable Scheduler"), NULL);
+	g_signal_connect (sform->enable, "notify::active",
+			G_CALLBACK (on_enable_changed), sform);
 
 	// drawing area
+	card = ugtk_card_new (box, NULL, NULL);
+	sform->options = (GtkWidget*) card;
 	widget = gtk_drawing_area_new ();
-	gtk_box_append (vbox, widget);
-	gtk_widget_set_size_request (widget,
-			UgtkGrid.width_all + text_width + 32, UgtkGrid.height_all);
+	gtk_widget_set_size_request (widget, 24 * 14 + 48, HEADER_HEIGHT + ROW_HEIGHT * 7);
 	gtk_drawing_area_set_draw_func (GTK_DRAWING_AREA (widget), on_draw_callback, sform, NULL);
-
+	gtk_widget_set_hexpand (widget, TRUE);
+	sform->drawing = widget;
+	hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+	gtk_box_append (GTK_BOX (hbox), widget);
+	ugtk_card_add_wide (card, hbox);
 	// Gesture based input
-	GtkGesture *drag = gtk_gesture_drag_new ();
+	drag = gtk_gesture_drag_new ();
 	g_signal_connect (drag, "drag-begin", G_CALLBACK (on_drag_begin), sform);
 	g_signal_connect (drag, "drag-update", G_CALLBACK (on_drag_update), sform);
 	gtk_widget_add_controller (widget, GTK_EVENT_CONTROLLER (drag));
-	sform->drawing = widget;
 
-	// grid for tips, SpinButton
-	sform->caption = gtk_grid_new ();
-	gtk_box_append (vbox, sform->caption);
-	caption = (GtkGrid*) sform->caption;
-	// time tips
-	widget = gtk_label_new ("");
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.4);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	set_margin_all (widget, 2);
-	gtk_grid_attach (caption, widget, 0, 0, 5, 1);
-	sform->time_tips = GTK_LABEL (widget);
-
-	// Turn off
-	widget = ugtk_grid_new (colors[UGTK_SCHEDULE_TURN_OFF]);
-	set_margin_all (widget, 3);
-	gtk_grid_attach (caption, widget, 0, 1, 1, 1);
-	// Turn off - label
-	widget = gtk_label_new (_("Turn off"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	set_margin_all (widget, 2);
-	gtk_grid_attach (caption, widget, 1, 1, 1, 1);
-	// Turn off - help label
-	widget = gtk_label_new (_("- stop all task"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	set_margin_all (widget, 2);
-	gtk_grid_attach (caption, widget, 2, 1, 2, 1);
-
-	// Normal
-	widget = ugtk_grid_new (colors[UGTK_SCHEDULE_NORMAL]);
-	set_margin_all (widget, 3);
-	gtk_grid_attach (caption, widget, 0, 2, 1, 1);
-	// Normal - label
-	widget = gtk_label_new (_("Normal"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	set_margin_all (widget, 2);
-	gtk_grid_attach (caption, widget, 1, 2, 1, 1);
-	// Normal - help label
-	widget = gtk_label_new (_("- run task normally"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	set_margin_all (widget, 2);
-	gtk_grid_attach (caption, widget, 2, 2, 2, 1);
-	// Speed limit
-	widget = ugtk_grid_new (colors[UGTK_SCHEDULE_LIMITED_SPEED]);
-	set_margin_all (widget, 3);
-	gtk_grid_attach (caption, widget, 0, 3, 1, 1);
-	// Speed limit - label
-	widget = gtk_label_new (_("Limited speed"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	set_margin_all (widget, 2);
-	gtk_grid_attach (caption, widget, 1, 3, 1, 1);
-    
-	// Speed limit - SpinButton
-	widget = gtk_spin_button_new_with_range (5, 99999999, 1);
-	set_margin_all (widget, 2);
-	gtk_grid_attach (caption, widget, 2, 3, 1, 1);
-	sform->spin_speed = (GtkSpinButton*) widget;
-    
-	// Speed limit - KiB/s label
+	// colors
+	add_state_row (card, UGTK_SCHEDULE_NORMAL, _("Normal"),
+			_("Run downloads normally"), NULL);
+	hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
 	widget = gtk_label_new (_("KiB/s"));
-	gtk_label_set_xalign ((GtkLabel*)widget, 0.0);
-	gtk_label_set_yalign ((GtkLabel*)widget, 0.5);	// left, center
-	set_margin_all (widget, 2);
-	gtk_grid_attach (caption, widget, 3, 3, 1, 1);
-	// change sensitive state
-	gtk_check_button_set_active (GTK_CHECK_BUTTON (sform->enable), FALSE);
-	on_enable_toggled (GTK_CHECK_BUTTON (sform->enable), sform);
-	gtk_widget_set_visible (sform->self, TRUE);
+	gtk_widget_add_css_class (widget, "uget-unit");
+	gtk_box_append (GTK_BOX (hbox), widget);
+	widget = gtk_spin_button_new_with_range (5, 99999999, 1);
+	gtk_editable_set_width_chars (GTK_EDITABLE (widget), 6);
+	gtk_editable_set_max_width_chars (GTK_EDITABLE (widget), 10);
+	gtk_box_append (GTK_BOX (hbox), widget);
+	sform->spin_speed = (GtkSpinButton*) widget;
+	add_state_row (card, UGTK_SCHEDULE_LIMITED_SPEED, _("Limited speed"),
+			NULL, hbox);
+	add_state_row (card, UGTK_SCHEDULE_TURN_OFF, _("Turn off"),
+			_("Stop all downloads"), NULL);
+
+	on_enable_changed (NULL, NULL, sform);
 }
 
 void  ugtk_schedule_form_get (struct UgtkScheduleForm* sform, UgtkSetting* setting)
@@ -217,8 +145,7 @@ void  ugtk_schedule_form_get (struct UgtkScheduleForm* sform, UgtkSetting* setti
 	gint  value;
 
 	memcpy (setting->scheduler.state.at, sform->state, sizeof (sform->state));
-	setting->scheduler.enable = gtk_check_button_get_active (
-			GTK_CHECK_BUTTON (sform->enable));
+	setting->scheduler.enable = gtk_switch_get_active (sform->enable);
 
 	value = gtk_spin_button_get_value_as_int (sform->spin_speed);
 	setting->bandwidth.scheduler.download = value * 1024;
@@ -229,8 +156,8 @@ void  ugtk_schedule_form_set (struct UgtkScheduleForm* sform, UgtkSetting* setti
 	gint  value;
 
 	memcpy (sform->state, setting->scheduler.state.at, sizeof (sform->state));
-	gtk_check_button_set_active (GTK_CHECK_BUTTON (sform->enable), setting->scheduler.enable);
-	on_enable_toggled (GTK_CHECK_BUTTON (sform->enable), sform);
+	gtk_switch_set_active (sform->enable, setting->scheduler.enable);
+	on_enable_changed (NULL, NULL, sform);
 
 
 	value = setting->bandwidth.scheduler.download / 1024;
@@ -242,22 +169,35 @@ void  ugtk_schedule_form_set (struct UgtkScheduleForm* sform, UgtkSetting* setti
 // ----------------------------------------------------------------------------
 // Interaction logic
 
+// width of day names
+static double  get_label_width (struct UgtkScheduleForm* sform)
+{
+	PangoLayout*  layout;
+	int           day, width, max_width = 0;
+
+	layout = gtk_widget_create_pango_layout (sform->drawing, NULL);
+	for (day = 0;  day < 7;  day++) {
+		pango_layout_set_text (layout, gettext (week_days[day]), -1);
+		pango_layout_get_pixel_size (layout, &width, NULL);
+		max_width = MAX (max_width, width);
+	}
+	g_object_unref (layout);
+	return max_width + 10;
+}
+
 static gboolean ugtk_schedule_get_cell (struct UgtkScheduleForm* sform, double x, double y, int *row, int *col)
 {
-	int c, r;
-	
-	if (x < sform->drawing_offset)
+	double  left, cell_width;
+
+	left = get_label_width (sform);
+	cell_width = (gtk_widget_get_width (sform->drawing) - left) / 24.0;
+	x -= left;
+	y -= HEADER_HEIGHT;
+	if (x < 0 || y < 0 || cell_width <= 0)
 		return FALSE;
-		
-	c = (int) ((x - sform->drawing_offset) / UgtkGrid.width_and_line);
-	r = (int) (y / UgtkGrid.height_and_line);
-	
-	if (c >= 0 && c < 24 && r >= 0 && r < 7) {
-		*col = c;
-		*row = r;
-		return TRUE;
-	}
-	return FALSE;
+	*col = (int) (x / cell_width);
+	*row = (int) (y / ROW_HEIGHT);
+	return *col < 24 && *row < 7;
 }
 
 static void on_drag_begin (GtkGestureDrag *gesture, double start_x, double start_y, gpointer user_data)
@@ -307,154 +247,93 @@ static void on_drag_update (GtkGestureDrag *gesture, double offset_x, double off
 		}
 	}
 }
-static void on_enable_toggled (GtkCheckButton* togglebutton, struct UgtkScheduleForm* sform)
-{
-	gboolean  active;
 
-	active = gtk_check_button_get_active (togglebutton);
-	gtk_widget_set_sensitive (sform->drawing, active);
-	gtk_widget_set_sensitive (sform->caption, active);
+static void on_enable_changed (GObject* object, GParamSpec* pspec, struct UgtkScheduleForm* sform)
+{
+	gboolean  active = gtk_switch_get_active (sform->enable);
+
+	gtk_widget_set_sensitive (sform->options, active);
+	gtk_widget_set_opacity (sform->drawing, (active) ? 1.0 : 0.4);
+}
+
+static void set_state_color (cairo_t* cr, UgtkScheduleState state, GdkRGBA* fg)
+{
+	switch (state) {
+	case UGTK_SCHEDULE_NORMAL:
+		cairo_set_source_rgb (cr, 0.18, 0.69, 0.42);
+		break;
+
+	case UGTK_SCHEDULE_LIMITED_SPEED:
+		cairo_set_source_rgb (cr, 0.96, 0.76, 0.26);
+		break;
+
+	default:
+		cairo_set_source_rgba (cr, fg->red, fg->green, fg->blue, 0.12);
+		break;
+	}
+}
+
+static void fill_cell (cairo_t* cr, double x, double y, double width, double height)
+{
+	const double  radius = 3.0;
+
+	cairo_new_sub_path (cr);
+	cairo_arc (cr, x + width - radius, y + radius, radius, -G_PI / 2, 0);
+	cairo_arc (cr, x + width - radius, y + height - radius, radius, 0, G_PI / 2);
+	cairo_arc (cr, x + radius, y + height - radius, radius, G_PI / 2, G_PI);
+	cairo_arc (cr, x + radius, y + radius, radius, G_PI, G_PI * 3 / 2);
+	cairo_close_path (cr);
+	cairo_fill (cr);
+}
+
+static void on_draw_sample (GtkDrawingArea *area, cairo_t *cr, int width, int height, gpointer user_data)
+{
+	GdkRGBA  fg;
+
+	gtk_widget_get_color (GTK_WIDGET (area), &fg);
+	set_state_color (cr, GPOINTER_TO_INT (user_data), &fg);
+	fill_cell (cr, 0, 0, width, height);
 }
 
 static void on_draw_callback (GtkDrawingArea *area, cairo_t *cr, int width, int height, gpointer user_data)
 {
-    struct UgtkScheduleForm* sform = (struct UgtkScheduleForm*) user_data;
- 	int            x, y;
- 	gdouble        cx, cy, ox;
- 	gboolean       sensitive;
- 	PangoContext*  context;
- 	PangoLayout*   layout;
+	struct UgtkScheduleForm*  sform = (struct UgtkScheduleForm*) user_data;
+	PangoLayout*  layout;
+	GdkRGBA       fg;
+	double        left, cell_width;
+	char          hour[8];
+	int           text_height;
+	int           x, y;
 
- 	sensitive = gtk_widget_get_sensitive (GTK_WIDGET(area));
- 	if (sensitive == FALSE) {
-// 		return FALSE;
- 	}
+	gtk_widget_get_color (GTK_WIDGET (area), &fg);
+	left = get_label_width (sform);
+	cell_width = (width - left) / 24.0;
+	layout = gtk_widget_create_pango_layout (GTK_WIDGET (area), NULL);
 
- 	// draw background
- 	cairo_set_source_rgb (cr, 1, 1, 1);     // white
-// 	cairo_paint (cr);                       // full
- 	cairo_rectangle (cr, 0, 0, width, height); 
- 	cairo_fill (cr);
+	// hours
+	cairo_set_source_rgba (cr, fg.red, fg.green, fg.blue, fg.alpha * 0.65);
+	for (x = 0;  x < 24;  x += 3) {
+		g_snprintf (hour, sizeof (hour), "%d", x);
+		pango_layout_set_text (layout, hour, -1);
+		cairo_move_to (cr, left + x * cell_width + 1, 0);
+		pango_cairo_show_layout (cr, layout);
+	}
+	// days
+	cairo_set_source_rgba (cr, fg.red, fg.green, fg.blue, fg.alpha);
+	for (y = 0;  y < 7;  y++) {
+		pango_layout_set_text (layout, gettext (week_days[y]), -1);
+		pango_layout_get_pixel_size (layout, NULL, &text_height);
+		cairo_move_to (cr, 0, HEADER_HEIGHT + y * ROW_HEIGHT +
+				(ROW_HEIGHT - text_height) / 2.0);
+		pango_cairo_show_layout (cr, layout);
+	}
+	g_object_unref (layout);
 
- 	cairo_set_line_width (cr, 1);
-
- 	// draw lines
- 	if (sensitive)
- 		cairo_set_source_rgb (cr, 0, 0, 0);
- 	else
- 		cairo_set_source_rgb (cr,
- 				COLOR_DISABLE_R,
- 				COLOR_DISABLE_G,
- 				COLOR_DISABLE_B);
-
- 	ox = 0;
- 	for (cx = 0.5, x = 0;  x < 26;  x++, cx+=UgtkGrid.width_and_line) {
- 		if (x == 1) {
- 			// skip 1st column
- 			cx -= (UgtkGrid.width_and_line - 30);
- 			ox = 30 - UgtkGrid.width_and_line;
- 			continue;
- 		}
- 		cairo_move_to (cr, cx, 0);
- 		cairo_line_to (cr, cx, UgtkGrid.height_all);
- 		cairo_stroke (cr);
- 	}
- 	for (cy = 0.5, y = 0;  y < 8;  y++, cy+=UgtkGrid.height_and_line) {
- 		cairo_move_to (cr, 0, cy);
- 		cairo_line_to (cr, UgtkGrid.width_all + ox + 1, cy);
- 		cairo_stroke (cr);
- 	}
-
-    sform->drawing_offset = ox;
-
- 	// draw text
- 	// context = gdk_pango_context_get ();
- 	context = gtk_widget_get_pango_context (GTK_WIDGET(area));
- 	layout = pango_layout_new (context);
-// 	g_object_unref (context);
- 	for (cy = 1.0, y = 0;  y < 7;  y++, cy+=UgtkGrid.height_and_line) {
- 		pango_layout_set_text (layout, gettext (week_days[y]), -1);
- 		cairo_move_to (cr, 2, cy);
- 		pango_cairo_show_layout (cr, layout);
- 	}
- 	g_object_unref (layout);
-
- 	// draw rects
- 	if (sensitive == FALSE) {
- 		cairo_set_source_rgb (cr,
- 				COLOR_DISABLE_R,
- 				COLOR_DISABLE_G,
- 				COLOR_DISABLE_B);
- 	}
- 	for (cy = 1.5, y = 0;  y < 7;  y++, cy+=UgtkGrid.height_and_line) {
- 		for (cx = 1.5+ox, x = 0;  x < 24;  x++, cx+=UgtkGrid.width_and_line) {
- 			if (sensitive) {
- 				cairo_set_source_rgb (cr,
- 						colors [sform->state[y][x]][0],
- 						colors [sform->state[y][x]][1],
- 						colors [sform->state[y][x]][2]);
- 			}
- 			cairo_rectangle (cr,
- 					cx,
- 					cy,
- 					UgtkGrid.width  - 0.5,
- 					UgtkGrid.height - 0.5);
- 			cairo_fill (cr);
- 		}
- 	}
-
+	for (y = 0;  y < 7;  y++) {
+		for (x = 0;  x < 24;  x++) {
+			set_state_color (cr, sform->state[y][x], &fg);
+			fill_cell (cr, left + x * cell_width + 1, HEADER_HEIGHT + y * ROW_HEIGHT + 1,
+			           cell_width - 2, ROW_HEIGHT - 2);
+		}
+	}
 }
-
-// ----------------------------------------------------------------------------
-// UgtkGrid
-//
-static void  ugtk_grid_global_init (int width, int height)
-{
-	UgtkGrid.width  = width;
-	UgtkGrid.height = height;
-	UgtkGrid.width_and_line  = UgtkGrid.width  + 1;
-	UgtkGrid.height_and_line = UgtkGrid.height + 1;
-	UgtkGrid.width_all  = UgtkGrid.width_and_line * 24 + 1;
-	UgtkGrid.height_all = UgtkGrid.height_and_line * 7 + 1;
-}
-
-static GtkWidget*  ugtk_grid_new (const gdouble* rgb_array)
-{
-	GtkWidget*  widget;
-
-	widget = gtk_drawing_area_new ();
-	gtk_widget_set_size_request (widget, UgtkGrid.width + 2, UgtkGrid.height + 2);
-	gtk_drawing_area_set_draw_func (GTK_DRAWING_AREA (widget), ugtk_grid_draw, (gpointer) rgb_array, NULL);
-
-	return widget;
-}
-
-static void ugtk_grid_draw (GtkDrawingArea *area, cairo_t *cr, int width_in, int height_in, gpointer user_data)
-{
-    const gdouble* rgb_array = (const gdouble*) user_data;
- 	gdouble        x, y, width, height;
-
- 	x = 0.5;
- 	y = 0.5;
- 	width  = (gdouble) (width_in - 1);
- 	height = (gdouble) (height_in - 1);
- 	cairo_set_line_width (cr, 1);
- 	cairo_rectangle (cr, x, y, width, height);
- 	cairo_stroke (cr);
- 	if (gtk_widget_get_sensitive (GTK_WIDGET(area))) {
- 		cairo_set_source_rgb (cr,
- 				rgb_array [0],
- 				rgb_array [1],
- 				rgb_array [2]);
- 	}
- 	else {
- 		cairo_set_source_rgb (cr,
- 				COLOR_DISABLE_R,
- 				COLOR_DISABLE_G,
- 				COLOR_DISABLE_B);
- 	}
- 	cairo_rectangle (cr, x + 1.0, y + 1.0, width - 2.0, height - 2.0);
- 	cairo_fill (cr);
-}
-
-

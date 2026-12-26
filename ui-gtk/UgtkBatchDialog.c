@@ -36,6 +36,7 @@
 
 #include <UgString.h>
 #include <UgtkBatchDialog.h>
+#include <UgtkCard.h>
 
 #include <glib/gi18n.h>
 
@@ -59,7 +60,6 @@ UgtkBatchDialog*  ugtk_batch_dialog_new (const char* title,
 	ugtk_node_dialog_init ((UgtkNodeDialog*) bdialog, title, app, FALSE);
 	ugtk_download_form_set_multiple (&bdialog->download, TRUE);
 
-	gtk_window_set_default_size (bdialog->self, 500, 350);
 	// back button
 	bdialog->back_button = gtk_button_new_with_mnemonic (_("_Back"));
 	gtk_box_append (bdialog->button_box, bdialog->back_button);
@@ -101,21 +101,30 @@ void  ugtk_batch_dialog_free (UgtkBatchDialog* bdialog)
 	ugtk_node_dialog_free ((UgtkNodeDialog*) bdialog);
 }
 
+// category must be visible in all pages
+static void  ugtk_batch_dialog_add_category_card (UgtkBatchDialog* bdialog)
+{
+	GtkWidget*  box;
+
+	box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+	gtk_widget_add_css_class (box, "uget-page");
+	gtk_widget_add_css_class (box, "uget-page-top");
+	gtk_box_append (bdialog->content, box);
+	gtk_box_reorder_child_after (bdialog->content, box, NULL);
+	bdialog->category_card = ugtk_card_new (GTK_BOX (box), NULL, NULL);
+}
+
 void  ugtk_batch_dialog_use_selector (UgtkBatchDialog* bdialog)
 {
-	GtkRequisition  requisition;
-
 	gtk_widget_set_sensitive (bdialog->back_button, FALSE);
 	// add Page 1
 	ugtk_selector_init (&bdialog->selector, (GtkWindow*) bdialog->self);
-	gtk_widget_get_preferred_size (bdialog->notebook, &requisition, NULL);
-	gtk_widget_set_size_request (bdialog->selector.self,
-			requisition.width, requisition.height);
+	ugtk_batch_dialog_add_category_card (bdialog);
 	gtk_widget_set_hexpand (bdialog->selector.self, TRUE);
 	gtk_widget_set_vexpand (bdialog->selector.self, TRUE);
-	gtk_box_append (GTK_BOX(bdialog->hbox), bdialog->selector.self);
+	gtk_box_append (GTK_BOX(bdialog->content), bdialog->selector.self);
 	// hide Page 2
-	gtk_widget_set_visible(bdialog->notebook, FALSE);
+	gtk_widget_set_visible(bdialog->pages, FALSE);
 	// set focus
 	gtk_window_set_focus (GTK_WINDOW (bdialog->self),
 			GTK_WIDGET (bdialog->selector.notebook));
@@ -126,19 +135,15 @@ void  ugtk_batch_dialog_use_selector (UgtkBatchDialog* bdialog)
 
 void  ugtk_batch_dialog_use_sequencer (UgtkBatchDialog* bdialog)
 {
-	GtkRequisition  requisition;
-
 	gtk_widget_set_sensitive (bdialog->back_button, FALSE);
 	// add Page 1
 	ugtk_sequence_init (&bdialog->sequencer);
-	gtk_widget_get_preferred_size (bdialog->notebook, &requisition, NULL);
-	gtk_widget_set_size_request (bdialog->sequencer.self,
-			requisition.width, requisition.height);
+	ugtk_batch_dialog_add_category_card (bdialog);
 	gtk_widget_set_hexpand (bdialog->sequencer.self, TRUE);
 	gtk_widget_set_vexpand (bdialog->sequencer.self, TRUE);
-	gtk_box_append (GTK_BOX(bdialog->hbox), bdialog->sequencer.self);
+	gtk_box_append (GTK_BOX(bdialog->content), bdialog->sequencer.self);
 	// hide Page 2
-	gtk_widget_set_visible(bdialog->notebook, FALSE);
+	gtk_widget_set_visible(bdialog->pages, FALSE);
 	// set focus
 	gtk_window_set_focus (GTK_WINDOW (bdialog->self),
 			GTK_WIDGET (bdialog->sequencer.entry));
@@ -267,7 +272,7 @@ static void on_back_clicked (GtkWidget* button, UgtkBatchDialog* bdialog)
 	gtk_widget_set_sensitive (bdialog->back_button, FALSE);
 	gtk_widget_set_sensitive (bdialog->forward_button, TRUE);
 	// switch page
-	gtk_widget_set_visible (bdialog->notebook, FALSE);
+	gtk_widget_set_visible (bdialog->pages, FALSE);
 	if (bdialog->selector.self)
 		gtk_widget_set_visible (bdialog->selector.self, TRUE);
 	else if (bdialog->sequencer.self)
@@ -279,7 +284,7 @@ static void on_forward_clicked (GtkWidget* button, UgtkBatchDialog* bdialog)
 	gtk_widget_set_sensitive (bdialog->back_button, TRUE);
 	gtk_widget_set_sensitive (bdialog->forward_button, FALSE);
 	// switch page
-	gtk_widget_set_visible (bdialog->notebook, TRUE);
+	gtk_widget_set_visible (bdialog->pages, TRUE);
 	if (bdialog->selector.self)
 		gtk_widget_set_visible (bdialog->selector.self, FALSE);
 	else if (bdialog->sequencer.self)

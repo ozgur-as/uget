@@ -37,15 +37,18 @@
 #include <UgString.h>
 #include <UgetData.h>
 #include <UgtkProxyForm.h>
+#include <UgtkCard.h>
 
 #include <glib/gi18n.h>
 
+#ifdef HAVE_LIBPWMD
 static inline void set_margin_all(GtkWidget* w, int m) {
 	gtk_widget_set_margin_start(w, m);
 	gtk_widget_set_margin_end(w, m);
 	gtk_widget_set_margin_top(w, m);
 	gtk_widget_set_margin_bottom(w, m);
 }
+#endif
 
 static void ugtk_proxy_form_std_init (UgtkProxyForm* pform);
 //	signal handler
@@ -60,123 +63,60 @@ static void on_entry_pwmd_changed (GtkEditable* editable, UgtkProxyForm* pform);
 
 void  ugtk_proxy_form_init (UgtkProxyForm* pform)
 {
-	GtkWidget*  vbox;
-	GtkWidget*  hbox;
-	GtkWidget*  widget;
+	GtkListBox*  card;
+	const char*  types[] = {
+		_("Don't use"), _("Default"), "HTTP", "SOCKS v4", "SOCKS v5",
+#ifdef HAVE_LIBPWMD
+		"PWMD",
+#endif
+		NULL
+	};
 
 	pform->changed.enable = TRUE;
 	pform->changed.type   = FALSE;
 
-	// proxy type label & dropdown
-	widget = gtk_label_new (_("Proxy:"));
-	{
-		const char* proxy_types[] = {
-			_("Don't use"), _("Default"), "HTTP", "SOCKS v4", "SOCKS v5",
-#ifdef HAVE_LIBPWMD
-			"PWMD",
-#endif
-			NULL
-		};
-		pform->type = (GtkWidget*) gtk_drop_down_new_from_strings (proxy_types);
-	}
-	hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-	gtk_box_append (GTK_BOX (hbox), widget);
-	gtk_box_append (GTK_BOX (hbox), pform->type);
-	g_signal_connect (pform->type, "notify::selected",
-			G_CALLBACK (on_type_changed), pform);
+	pform->self = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+	card = ugtk_card_new (GTK_BOX (pform->self), _("Proxy"), NULL);
+	pform->type = gtk_drop_down_new_from_strings (types);
+	ugtk_card_add (card, _("Type"), NULL, pform->type);
 
-	vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
 	ugtk_proxy_form_std_init (pform);
-	gtk_box_prepend (GTK_BOX (vbox), pform->std);
-
 #ifdef HAVE_LIBPWMD
 	ugtk_proxy_form_pwmd_init (&pform->pwmd, pform);
-	gtk_box_pack_end (GTK_BOX (vbox), pform->pwmd.self, TRUE, TRUE, 0);
+	gtk_box_append (GTK_BOX (pform->self), pform->pwmd.self);
 #endif	// HAVE_LIBPWMD
 
-	widget = gtk_frame_new (NULL);
-	gtk_frame_set_label_widget (GTK_FRAME (widget), hbox);
-	pform->self = widget;
-	gtk_frame_set_child (GTK_FRAME (widget), (GtkWidget*) vbox);
-	g_object_set (vbox, "margin-start", 2, "margin-end", 2, "margin-top", 2, "margin-bottom", 2, NULL);
-
-	gtk_widget_set_visible(pform->self, TRUE);
+	g_signal_connect (pform->type, "notify::selected",
+			G_CALLBACK (on_type_changed), pform);
+	on_type_changed (G_OBJECT (pform->type), NULL, pform);
+	pform->changed.type = FALSE;
 }
 
 static void  ugtk_proxy_form_std_init (UgtkProxyForm* pform)
 {
-	GtkGrid*   grid;
-	GtkWidget* widget;
-	GtkWidget* hbox;
+	GtkListBox*  card;
 
 	pform->changed.host = FALSE;
 	pform->changed.port = FALSE;
 	pform->changed.user = FALSE;
 	pform->changed.password = FALSE;
 
-	pform->std = gtk_grid_new ();
-	grid       = (GtkGrid*) pform->std;
-	// host label & entry
-	widget = gtk_label_new_with_mnemonic (_("Host:"));
-	pform->host = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (pform->host), TRUE);
-	gtk_label_set_mnemonic_widget (GTK_LABEL (widget), pform->host);
-	g_object_set (widget, "margin-start", 3, "margin-end", 3, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	set_margin_all (pform->host, 1);
-	g_object_set (pform->host, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, widget, 0, 0, 1, 1);
-	gtk_grid_attach (grid, pform->host, 1, 0, 1, 1);
-	// port label & entry
-	widget = gtk_label_new_with_mnemonic (_("Port:"));
-	pform->port  = gtk_spin_button_new_with_range (0.0, 65535.0, 1.0);
-	gtk_spin_button_set_activates_default (GTK_SPIN_BUTTON (pform->port), TRUE);
-	gtk_label_set_mnemonic_widget (GTK_LABEL (widget), pform->port);
-	hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-	gtk_box_append (GTK_BOX (hbox), pform->port);
-	g_object_set (widget, "margin-start", 3, "margin-end", 3, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	set_margin_all (hbox, 1);
-	gtk_grid_attach (grid, widget, 0, 1, 1, 1);
-	gtk_grid_attach (grid, hbox, 1, 1, 1, 1);
-	// center separator
-	widget = gtk_separator_new (GTK_ORIENTATION_VERTICAL);
-	set_margin_all (widget, 1);
-	gtk_grid_attach (grid, widget, 2, 0, 1, 2);
-	// user label & entry
-	widget = gtk_label_new_with_mnemonic (_("User:"));
-	pform->user = gtk_entry_new ();
-	gtk_entry_set_activates_default (GTK_ENTRY (pform->user), TRUE);
-	gtk_label_set_mnemonic_widget (GTK_LABEL (widget), pform->user);
-	g_object_set (widget, "margin-start", 3, "margin-end", 3, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	set_margin_all (pform->user, 1);
-	g_object_set (pform->user, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, widget, 3, 0, 1, 1);
-	gtk_grid_attach (grid, pform->user, 4, 0, 1, 1);
-	// password label & entry
-	widget = gtk_label_new_with_mnemonic (_("Password:"));
-	pform->password = gtk_entry_new ();
-	gtk_entry_set_visibility (GTK_ENTRY (pform->password), FALSE);
-	gtk_entry_set_activates_default (GTK_ENTRY (pform->password), TRUE);
-	gtk_label_set_mnemonic_widget (GTK_LABEL (widget), pform->password);
-	g_object_set (widget, "margin-start", 3, "margin-end", 3, NULL);
-	g_object_set (widget, "margin-top", 1, "margin-bottom", 1, NULL);
-	set_margin_all (pform->password, 1);
-	g_object_set (pform->password, "hexpand", TRUE, NULL);
-	gtk_grid_attach (grid, widget, 3, 1, 1, 1);
-	gtk_grid_attach (grid, pform->password, 4, 1, 1, 1);
+	card = ugtk_card_new (GTK_BOX (pform->self), NULL, NULL);
+	pform->std  = GTK_WIDGET (card);
+	pform->host = (GtkWidget*) ugtk_card_add_entry (card, _("Host:"));
+	pform->port = (GtkWidget*) ugtk_card_add_spin (card, _("Port:"), NULL,
+			0.0, 65535.0, 1.0, NULL);
+	pform->user = (GtkWidget*) ugtk_card_add_entry (card, _("User:"));
+	pform->password = (GtkWidget*) ugtk_card_add_password (card, _("Password:"));
 
-	g_signal_connect (GTK_EDITABLE (pform->user), "changed",
+	g_signal_connect (pform->user, "changed",
 			G_CALLBACK (on_entry_std_changed), pform);
-	g_signal_connect (GTK_EDITABLE (pform->password), "changed",
+	g_signal_connect (pform->password, "changed",
 			G_CALLBACK (on_entry_std_changed), pform);
-	g_signal_connect (GTK_EDITABLE (pform->host), "changed",
+	g_signal_connect (pform->host, "changed",
 			G_CALLBACK (on_entry_std_changed), pform);
-	g_signal_connect (GTK_EDITABLE (pform->port), "changed",
+	g_signal_connect (pform->port, "changed",
 			G_CALLBACK (on_entry_std_changed), pform);
-
-	gtk_widget_set_visible (pform->std, TRUE);
 }
 
 void  ugtk_proxy_form_get (UgtkProxyForm* pform, UgInfo* node_info)
@@ -312,7 +252,7 @@ static void on_type_changed (GObject* object, GParamSpec* pspec, UgtkProxyForm* 
 	else
 		sensitive = TRUE;
 
-	gtk_widget_set_sensitive (pform->std, sensitive);
+	gtk_widget_set_visible (pform->std, sensitive);
 
 #ifdef HAVE_LIBPWMD
 	gtk_widget_set_sensitive (pform->pwmd.self, sensitive);
@@ -323,7 +263,7 @@ static void on_type_changed (GObject* object, GParamSpec* pspec, UgtkProxyForm* 
 	}
 	else {
 		gtk_widget_set_visible (pform->pwmd.self, FALSE);
-		gtk_widget_set_visible (pform->std, TRUE);
+		gtk_widget_set_visible (pform->std, sensitive);
 	}
 #endif	// HAVE_LIBPWMD
 }
