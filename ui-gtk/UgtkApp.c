@@ -411,9 +411,26 @@ void  ugtk_app_get_column_setting (UgtkApp* app, UgtkSetting* setting)
 
 static void set_cv_column_width (GtkColumnView* view, int nth, int width)
 {
+	// Widths saved by older versions are too narrow for current style.
+	static const int  min_width[UGTK_NODE_N_COLUMNS] =
+	{
+		[UGTK_NODE_COLUMN_STATE]        = 36,
+		[UGTK_NODE_COLUMN_COMPLETE]     = 80,
+		[UGTK_NODE_COLUMN_TOTAL]        = 80,
+		[UGTK_NODE_COLUMN_PERCENT]      = 110,
+		[UGTK_NODE_COLUMN_ELAPSED]      = 85,
+		[UGTK_NODE_COLUMN_LEFT]         = 85,
+		[UGTK_NODE_COLUMN_SPEED]        = 95,
+		[UGTK_NODE_COLUMN_UPLOAD_SPEED] = 95,
+		[UGTK_NODE_COLUMN_UPLOADED]     = 80,
+		[UGTK_NODE_COLUMN_RATIO]        = 60,
+		[UGTK_NODE_COLUMN_RETRY]        = 60,
+	};
 	GtkColumnViewColumn* column;
 	if (width <= 0)
 		return;
+	if (width < min_width[nth])
+		width = min_width[nth];
 	column = get_cv_column (view, nth);
 	gtk_column_view_column_set_fixed_width (column, width);
 	g_object_unref (column);
@@ -423,11 +440,6 @@ void  ugtk_app_set_column_setting (UgtkApp* app, UgtkSetting* setting)
 {
 	GtkColumnView* view = app->traveler.download.view;
 
-	// widths saved by older versions are too narrow for icon and progress bar
-	if (setting->download_column.width.state > 0 && setting->download_column.width.state < 36)
-		setting->download_column.width.state = 36;
-	if (setting->download_column.width.percent > 0 && setting->download_column.width.percent < 110)
-		setting->download_column.width.percent = 110;
 	set_cv_column_width (view, UGTK_NODE_COLUMN_STATE, setting->download_column.width.state);
 	set_cv_column_width (view, UGTK_NODE_COLUMN_NAME, setting->download_column.width.name);
 	set_cv_column_width (view, UGTK_NODE_COLUMN_COMPLETE, setting->download_column.width.complete);
