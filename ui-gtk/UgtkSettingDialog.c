@@ -190,7 +190,7 @@ UgtkSettingDialog*  ugtk_setting_dialog_new (const gchar* title, GtkWindow* pare
 
 void  ugtk_setting_dialog_free (UgtkSettingDialog* dialog)
 {
-	gtk_window_destroy (dialog->self);
+	ugtk_window_destroy (dialog->self);
 	g_free (dialog);
 }
 

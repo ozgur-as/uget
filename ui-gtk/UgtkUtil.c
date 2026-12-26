@@ -313,3 +313,20 @@ void  ugtk_widget_focus_later (GtkWidget* widget)
 {
 	gtk_widget_add_tick_callback (widget, on_focus_tick, NULL, NULL);
 }
+
+void  ugtk_window_destroy (GtkWindow* window)
+{
+#ifdef _WIN32
+	GtkWindow*  parent;
+
+	// Windows activates the window that was active before the dialog. If that
+	// was another dialog and it is closed, it activates a different program.
+	parent = gtk_window_get_transient_for (window);
+	if (parent && gtk_window_is_active (window)) {
+		// a modal dialog keeps the focus
+		gtk_window_set_modal (window, FALSE);
+		gtk_window_present (parent);
+	}
+#endif
+	gtk_window_destroy (window);
+}

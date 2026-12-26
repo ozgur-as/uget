@@ -112,7 +112,7 @@ void  ugtk_selector_finalize (UgtkSelector* selector)
 	g_array_free (selector->pages, TRUE);
 
 	// UgtkSelectorFilter finalize
-	gtk_window_destroy (GTK_WINDOW (selector->filter.dialog));
+	ugtk_window_destroy (GTK_WINDOW (selector->filter.dialog));
 }
 
 void  ugtk_selector_hide_href (UgtkSelector* selector)

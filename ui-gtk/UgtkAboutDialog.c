@@ -38,6 +38,7 @@ static const char	uget_license[] =
 
 #include <UgtkApp.h>
 #include <UgtkAboutDialog.h>
+#include <UgtkUtil.h>
 
 #include <glib/gi18n.h>
 
@@ -107,7 +108,7 @@ UgtkAboutDialog*  ugtk_about_dialog_new (GtkWindow* parent)
 
 void ugtk_about_dialog_free (UgtkAboutDialog* adialog)
 {
-	gtk_window_destroy (adialog->self);
+	ugtk_window_destroy (adialog->self);
 	if (adialog->texture)
 		g_object_unref (adialog->texture);
 	g_free (adialog);

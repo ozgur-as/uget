@@ -128,7 +128,7 @@ void  ugtk_node_dialog_free (UgtkNodeDialog* ndialog)
 {
 	ugtk_node_dialog_set_category (ndialog, NULL);
 	ugtk_download_form_final (&ndialog->download);
-	gtk_window_destroy (GTK_WINDOW (ndialog->self));
+	ugtk_window_destroy (GTK_WINDOW (ndialog->self));
 	g_free (ndialog);
 }
 

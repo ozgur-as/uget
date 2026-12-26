@@ -169,7 +169,7 @@ UgtkConfirmDialog*  ugtk_confirm_dialog_new (UgtkConfirmDialogMode mode, UgtkApp
 
 void ugtk_confirm_dialog_free (UgtkConfirmDialog* cdialog)
 {
-	gtk_window_destroy (cdialog->self);
+	ugtk_window_destroy (cdialog->self);
 	g_free (cdialog);
 }
 

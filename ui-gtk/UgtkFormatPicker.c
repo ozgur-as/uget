@@ -214,7 +214,7 @@ static void picker_finish (FormatPicker* picker, gboolean accepted)
 	if (accepted && page->selected >= 0)
 		choice = &g_array_index (page->choices, UgetFormatChoice, page->selected);
 
-	gtk_window_destroy (picker->self);
+	ugtk_window_destroy (picker->self);
 	if (picker->callback)
 		picker->callback (choice, picker->user_data);
 

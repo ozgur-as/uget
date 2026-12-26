@@ -69,6 +69,8 @@ void  ugtk_widget_focus_later (GtkWidget* widget);
 gboolean  ugtk_launch_default_app (const gchar* folder, const gchar* file);
 // close dialog when user press Escape
 void  ugtk_window_close_on_escape (GtkWindow* window);
+// destroy dialog and activate its parent
+void  ugtk_window_destroy (GtkWindow* window);
 
 #ifdef __cplusplus
 }
