@@ -29,8 +29,6 @@ jobs:
         include:
           - name: Debian 13
             image: debian:13
-          - name: Ubuntu 26.04
-            image: ubuntu:26.04
           - name: Ubuntu 26.04 (sanitizers)
             image: ubuntu:26.04
             options: -Db_sanitize=address,undefined
@@ -59,3 +57,34 @@ jobs:
         run: meson test -C build --print-errorlogs
         env:
           ASAN_OPTIONS: detect_leaks=0
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-meson
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gettext-tools
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-curl
+
+      - name: Configure
+        run: meson setup build
+
+      - name: Build
+        run: meson compile -C build
+
+      - name: Test
+        run: meson test -C build --print-errorlogs

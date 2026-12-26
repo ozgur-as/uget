@@ -155,5 +155,4 @@ contains other files. The uninstaller removes only the files it installed.
 
 GitHub Actions builds and tests every push and pull request on Debian 13,
 Ubuntu 26.04 (with address and undefined behavior sanitizers), Fedora 45 and
-Windows. The Windows packages can be downloaded from the page of the run for
-7 days. These are not releases.
+Windows.
