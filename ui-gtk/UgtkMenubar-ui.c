@@ -612,7 +612,7 @@ static void open_url_in_browser (const char* url) {
 }
 
 static void on_action_help_documentation (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
-    open_url_in_browser ("https://github.com/ozgur-as/uget/wiki");
+    open_url_in_browser ("https://github.com/ozgur-as/uget#readme");
 }
 
 static void on_action_help_report_bug (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
@@ -673,7 +673,7 @@ static void on_action_completion_remember (GSimpleAction *action, GVariant *para
 }
 
 static void on_action_completion_help (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
-    open_url_in_browser ("https://github.com/ozgur-as/uget/wiki");
+    open_url_in_browser ("https://github.com/ozgur-as/uget#readme");
 }
 
 // Category move actions

@@ -55,6 +55,7 @@
 #include <UgetRss.h>
 #include <UgetSequence.h>
 #include <UgetApp.h>
+#include <UgetOption.h>
 #include <UgStdio.h>
 #include <UgFileUtil.h>
 
@@ -1001,8 +1002,54 @@ void test_common_validator(void)
 // ----------------------------------------------------------------------------
 // main
 
+static void check_args (const char* arg1, const char* arg2, const char* expected)
+{
+	char*   argv[] = {(char*) arg1, (char*) arg2, NULL};
+	char**  args;
+	char*   text;
+
+	args = uget_option_convert_args (arg2 ? 2 : 1, argv);
+	text = g_strjoinv ("|", args);
+	assert (strcmp (text, expected) == 0);
+	g_free (text);
+	g_strfreev (args);
+}
+
+static void test_convert_args (void)
+{
+	char*  path;
+	char*  expected;
+
+	path = g_canonicalize_filename ("links.txt", NULL);
+	assert (g_path_is_absolute (path));
+	expected = g_strconcat ("--input-file=", path, NULL);
+	check_args ("--input-file=links.txt", NULL, expected);
+	check_args ("--input-file", "links.txt", expected);
+	check_args ("-i=links.txt", NULL, expected);
+	check_args ("-i", "links.txt", expected);
+	check_args ("-i", path, expected);
+	g_free (expected);
+	expected = g_strconcat ("--folder=", path, "|http://a/b=c", NULL);
+	check_args ("--folder=links.txt", "http://a/b=c", expected);
+	g_free (expected);
+	g_free (path);
+
+	// other values are not changed
+	check_args ("--filename", "a=b.zip", "--filename=a=b.zip");
+	check_args ("--password=--x=", "http://a/", "--password=--x=|http://a/");
+	check_args ("--folder=", NULL, "--folder=");
+	// options without value don't use the next argument
+	check_args ("--quiet", "http://a/", "--quiet|http://a/");
+	check_args ("--unknown", "http://a/", "--unknown|http://a/");
+	check_args ("-i", NULL, "-i");
+	check_args ("--folder", "--quiet", "--folder|--quiet");
+	check_args ("-", "--", "-|--");
+}
+
 int main (void)
 {
+	test_convert_args ();
+
 //	test_uget_node ();
 //	test_fake_path ();
 

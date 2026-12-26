@@ -88,7 +88,7 @@ so get a newer yt-dlp from its website if a video fails. The paths can be set in
 ```bash
 uget-gtk https://example.com/file.iso                       # open the New Download window
 uget-gtk --quiet --folder=/tmp https://example.com/file.iso # add it without a window
-uget-gtk --quiet --input-file=$HOME/links.txt               # add all links from a file
+uget-gtk --quiet -i links.txt                               # add all links from a file
 uget-gtk --help                                             # show all options
 ```
 

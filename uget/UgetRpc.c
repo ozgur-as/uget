@@ -245,12 +245,17 @@ void uget_rpc_send_command (UgetRpc* urpc, int argc, char** argv)
 	UgJsonrpcObject*  jres;
 	UgValue*  value;
 	int       index;
+	char**    args;
 
 	if (argc == 0) {
 		if (urpc->server == NULL)
 			uget_rpc_present (urpc);
 		return;
 	}
+
+	args = uget_option_convert_args (argc, argv);
+	for (argc = 0;  args[argc];  argc++)
+		continue;
 
 	jobj = ug_jsonrpc_object_new ();
 	jobj->method_static = "uget.sendCommand";
@@ -260,17 +265,18 @@ void uget_rpc_send_command (UgetRpc* urpc, int argc, char** argv)
 //		value->name = NULL;
 		value->type = UG_VALUE_STRING;
 #if (defined _WIN32 || defined _WIN64) && defined HAVE_GLIB
-		if (argv[index] && g_utf8_validate (argv[index], -1, NULL) == FALSE) {
-			value->c.string = g_locale_to_utf8 (argv[index], -1,
+		if (g_utf8_validate (args[index], -1, NULL) == FALSE) {
+			value->c.string = g_locale_to_utf8 (args[index], -1,
 			                                    NULL, NULL, NULL);
 		} else
 #endif // (_WIN32 || _WIN64) && HAVE_GLIB
-		value->c.string = ug_strdup (argv[index]);
+		value->c.string = ug_strdup (args[index]);
 
 		// replace invalid characters \/:*?"<>| by _ in filename.
 		if (strncmp (value->c.string, "--filename=", 11) == 0)
 			ug_str_replace_chars (value->c.string +11, "\\/:*?\"<>|", '_');
 	}
+	g_strfreev (args);
 
 	if (urpc->server)
 		uget_rpc_do_request (urpc, jobj);

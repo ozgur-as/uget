@@ -5,6 +5,7 @@ uGet provides JSON-RPC over TCP (localhost:14777).
 ---------------------------------------
 Method: uget.sendCommand
 This method send command-line arguments to uGet.
+Use "--name=value" for options with a value. Paths must be absolute.
 
 Request sample
 {

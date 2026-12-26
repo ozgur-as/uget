@@ -100,6 +100,12 @@ struct UgetOptionValue
 void  uget_option_value_init (UgetOptionValue* value);
 void  uget_option_value_clear (UgetOptionValue* value);
 
+// Convert command-line arguments to "--long-name=value".
+// "-i FILE" and "--input-file FILE" are joined, relative paths are converted to
+// absolute paths because uGet may be running in a different folder.
+// Return NULL-terminated array, free it by g_strfreev().
+char** uget_option_convert_args (int argc, char** argv);
+
 int   uget_option_value_has_ctrl (UgetOptionValue* value);
 int   uget_option_value_to_info (UgetOptionValue* ivalue, UgInfo* info);
 

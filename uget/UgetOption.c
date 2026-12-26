@@ -39,6 +39,8 @@
 #endif
 
 //#include <UgStdio.h>
+#include <string.h>
+#include <glib.h>
 #include <UgetOption.h>
 #include <UgetData.h>
 
@@ -302,3 +304,75 @@ UgOptionEntry  uget_option_entry[] =
 		"set ftp password to PASS.", "PASS", NULL},
 	{NULL}
 };
+
+static UgOptionEntry*  find_entry (const char* arg, int length)
+{
+	UgOptionEntry*  entry;
+	const char*     name;
+
+	for (entry = uget_option_entry;  entry->long_name;  entry++) {
+		if (length > 2 && arg[1] == '-') {
+			name = entry->long_name;
+			if (strncmp (arg + 2, name, length - 2) == 0 && name[length - 2] == 0)
+				return entry;
+		}
+		else {
+			name = entry->short_name;
+			if (name && strncmp (arg + 1, name, length - 1) == 0 && name[length - 1] == 0)
+				return entry;
+		}
+	}
+	return NULL;
+}
+
+static int  is_path_option (const UgOptionEntry* entry)
+{
+	return strcmp (entry->long_name, "input-file") == 0 ||
+	       strcmp (entry->long_name, "folder") == 0 ||
+	       strcmp (entry->long_name, "http-cookie-file") == 0 ||
+	       strcmp (entry->long_name, "http-post-file") == 0;
+}
+
+char** uget_option_convert_args (int argc, char** argv)
+{
+	UgOptionEntry*  entry;
+	GPtrArray*   array;
+	const char*  arg;
+	const char*  value;
+	char*        path;
+	int          index;
+	int          length;
+
+	array = g_ptr_array_new ();
+	for (index = 0;  index < argc;  index++) {
+		arg = argv[index];
+		length = strcspn (arg, "=");
+		entry = NULL;
+		if (arg[0] == '-' && length > 1)
+			entry = find_entry (arg, length);
+		// options without value and URIs
+		if (entry == NULL || entry->arg_description == NULL) {
+			g_ptr_array_add (array, g_strdup (arg));
+			continue;
+		}
+
+		value = NULL;
+		if (arg[length] == '=')
+			value = arg + length + 1;
+		else if (index + 1 < argc && argv[index + 1][0] != '-')
+			value = argv[++index];
+		if (value == NULL) {
+			g_ptr_array_add (array, g_strdup (arg));
+			continue;
+		}
+
+		path = NULL;
+		if (value[0] && is_path_option (entry))
+			path = g_canonicalize_filename (value, NULL);
+		g_ptr_array_add (array, g_strdup_printf ("--%s=%s", entry->long_name,
+				path ? path : value));
+		g_free (path);
+	}
+	g_ptr_array_add (array, NULL);
+	return (char**) g_ptr_array_free (array, FALSE);
+}
