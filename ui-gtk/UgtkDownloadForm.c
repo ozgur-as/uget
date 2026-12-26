@@ -54,9 +54,9 @@ static void on_entry_changed (GtkEditable *editable, UgtkDownloadForm* dform);
 static void on_uri_entry_changed (GtkEditable *editable, UgtkDownloadForm* dform);
 static void on_http_entry_changed (GtkEditable *editable, UgtkDownloadForm* dform);
 static void on_insecure_changed (GObject* object, GParamSpec* pspec, UgtkDownloadForm* dform);
-static void on_select_folder (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform);
-static void on_select_cookie (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform);
-static void on_select_post   (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform);
+static void on_select_folder (GtkEntry* entry, GtkEntryIconPosition icon_pos, UgtkDownloadForm* dform);
+static void on_select_cookie (GtkEntry* entry, GtkEntryIconPosition icon_pos, UgtkDownloadForm* dform);
+static void on_select_post   (GtkEntry* entry, GtkEntryIconPosition icon_pos, UgtkDownloadForm* dform);
 static void on_uri_resolve_pressed (GtkEntry* entry, GtkEntryIconPosition icon_pos, UgtkDownloadForm* dform);
 
 void  ugtk_download_form_init (UgtkDownloadForm* dform, UgtkProxyForm* proxy, GtkWindow* parent, UgtkApp* app)
@@ -960,7 +960,7 @@ static void on_select_folder_done (GObject* source, GAsyncResult* result, gpoint
 		gtk_widget_set_sensitive ((GtkWidget*) dform->parent, TRUE);
 }
 
-static void on_select_folder (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform)
+static void on_select_folder (GtkEntry* entry, GtkEntryIconPosition icon_pos, UgtkDownloadForm* dform)
 {
 	GtkFileDialog*  dialog;
 	const gchar*    path;
@@ -1007,7 +1007,7 @@ static void on_select_cookie_done (GObject* source, GAsyncResult* result, gpoint
 		gtk_widget_set_sensitive ((GtkWidget*) dform->parent, TRUE);
 }
 
-static void on_select_cookie (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform)
+static void on_select_cookie (GtkEntry* entry, GtkEntryIconPosition icon_pos, UgtkDownloadForm* dform)
 {
 	GtkFileDialog*  dialog;
 	const gchar*    path;
@@ -1054,7 +1054,7 @@ static void on_select_post_done (GObject* source, GAsyncResult* result, gpointer
 		gtk_widget_set_sensitive ((GtkWidget*) dform->parent, TRUE);
 }
 
-static void on_select_post (GtkEntry* entry, GtkEntryIconPosition icon_pos, GdkEvent* event, UgtkDownloadForm* dform)
+static void on_select_post (GtkEntry* entry, GtkEntryIconPosition icon_pos, UgtkDownloadForm* dform)
 {
 	GtkFileDialog*  dialog;
 	const gchar*    path;
