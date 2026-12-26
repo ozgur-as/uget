@@ -40,17 +40,21 @@
 
 #if defined _WIN32 || defined _WIN64
 
-// This is for ATTACH_PARENT_PROCESS
+// This is for ATTACH_PARENT_PROCESS and LCIDToLocaleName()
 #ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x501	// WinXP
+#define _WIN32_WINNT 0x0A00	// Windows 10
 #endif
 
 #include <stdio.h>
+// winsock2.h must precede windows.h: UgtkApp.h reaches UgSocket.h (and so
+// ws2tcpip.h) further down, and windows.h would otherwise pull in winsock v1.
+#include <winsock2.h>
 #include <windows.h>
 
-#if defined _WINDOWS
 static void atexit_callback (void)
 {
+	fflush (stdout);
+	fflush (stderr);
 	FreeConsole ();
 }
 
@@ -81,6 +85,7 @@ static void win32_console_init (void)
 	}
 }
 
+#if defined _WINDOWS
 int WINAPI WinMain (HINSTANCE hThisInstance,
                     HINSTANCE hPrevInstance,
                     LPSTR lpszArgument,
@@ -249,12 +254,71 @@ static void sys_set_sigaction ()
 }
 */
 
+#if defined _WIN32 || defined _WIN64
+// gettext uses the language of the regional format by default,
+// use the display language of Windows instead.
+static void win32_init_language (void)
+{
+	WCHAR    wname[LOCALE_NAME_MAX_LENGTH];
+	gchar*   name;
+	gchar**  part;
+	gchar*   region;
+	GString* languages;
+	guint    n_part;
+
+	if (g_getenv ("LANGUAGE") || g_getenv ("LC_ALL") ||
+	    g_getenv ("LC_MESSAGES") || g_getenv ("LANG"))
+		return;
+	if (LCIDToLocaleName (MAKELCID (GetUserDefaultUILanguage (), SORT_DEFAULT),
+	                      wname, LOCALE_NAME_MAX_LENGTH, 0) == 0)
+		return;
+	name = g_utf16_to_utf8 (wname, -1, NULL, NULL, NULL);
+	if (name == NULL)
+		return;
+
+	// language[-script][-region], for example "de-DE" and "sr-Latn-RS"
+	part = g_strsplit (name, "-", 3);
+	n_part = g_strv_length (part);
+	languages = g_string_new (NULL);
+	if (n_part == 3 && strcmp (part[1], "Latn") == 0)
+		g_string_append_printf (languages, "%s@latin:%s@Latn:", part[0], part[0]);
+	region = (n_part > 1) ? part[n_part - 1] : NULL;
+	if (region && strlen (region) == 2)
+		g_string_append_printf (languages, "%s_%s:", part[0], region);
+	if (n_part > 0) {
+		g_string_append (languages, part[0]);
+		g_setenv ("LANGUAGE", languages->str, TRUE);
+	}
+	g_string_free (languages, TRUE);
+	g_strfreev (part);
+	g_free (name);
+}
+#endif // _WIN32 || _WIN64
+
 // ----------------------------------------------------------------------------
 // main ()
 
 int  main (int argc, char** argv)
 {
 	UgetRpc*  rpc;
+
+#if defined _WIN32 || defined _WIN64
+	// GLib does not reliably resolve its system data directories relative to
+	// the executable on Windows, so a relocatable install (the portable zip,
+	// or any non-default install path) would not find the bundled GSettings
+	// schemas. Point it at them before anything touches GSettings. Set only
+	// when unset, so an explicit override from the environment still wins.
+	{
+		gchar* schema_dir = g_build_filename (ugtk_get_data_dir (),
+		                                      "glib-2.0", "schemas", NULL);
+		g_setenv ("GSETTINGS_SCHEMA_DIR", schema_dir, FALSE);
+		g_free (schema_dir);
+	}
+	win32_init_language ();
+	// argv can't have characters that are not in the ANSI code page
+	argv = g_win32_get_command_line ();
+	argc = g_strv_length (argv);
+#endif
 
 	// I18N
 	bindtextdomain (GETTEXT_PACKAGE, LOCALEDIR);
@@ -263,14 +327,14 @@ int  main (int argc, char** argv)
 
 	// Command line
 	if (ug_args_find_version (argc-1, argv+1)) {
-#if (defined _WIN32 || defined _WIN64) && defined _WINDOWS
+#if defined _WIN32 || defined _WIN64
 		win32_console_init ();
 #endif
 		g_print ("uGet " PACKAGE_VERSION " for GTK+" "\n");
 		return EXIT_SUCCESS;
 	}
 	if (ug_args_find_help (argc-1, argv+1)) {
-#if (defined _WIN32 || defined _WIN64) && defined _WINDOWS
+#if defined _WIN32 || defined _WIN64
 		win32_console_init ();
 #endif
 		ug_option_entry_print_help (uget_option_entry,

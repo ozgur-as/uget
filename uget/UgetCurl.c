@@ -35,6 +35,7 @@
  */
 
 #include <strings.h>
+#include <UgCurl.h>
 #include <UgString.h>
 #include <UgUtil.h>
 #include <UgStdio.h>
@@ -86,6 +87,7 @@ UgetCurl*  uget_curl_new (void)
 	ugcurl = ug_malloc0 (sizeof (UgetCurl));
 	ugcurl->self = ugcurl;
 	ugcurl->curl = curl_easy_init ();
+	ug_curl_set_ca (ugcurl->curl);
 	curl_easy_setopt (ugcurl->curl, CURLOPT_ERRORBUFFER, ugcurl->error_string);
 //	ugcurl->ftp_command = NULL;
 //	ugcurl->ftp_command = curl_slist_append (ugcurl->ftp_command, "REST 10");
@@ -536,7 +538,7 @@ int   uget_curl_set_http (UgetCurl* ugcurl, UgetHttp* http)
 		if (http->post_data) {
 			curl_easy_setopt (curl, CURLOPT_POST, 1L);
 			curl_easy_setopt (curl, CURLOPT_POSTFIELDS, http->post_data);
-			curl_easy_setopt (curl, CURLOPT_POSTFIELDSIZE, strlen (http->post_data));
+			curl_easy_setopt (curl, CURLOPT_POSTFIELDSIZE, (long) strlen (http->post_data));
 		}
 		else if (http->post_file) {
 			ugcurl->file.post = ug_fopen (http->post_file, "r");

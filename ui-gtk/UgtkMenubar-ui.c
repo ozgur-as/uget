@@ -42,11 +42,7 @@
 #include <UgtkConfirmDialog.h>
 #include <UgtkNodeView.h>
 #include <UgtkSummary.h>
-
-#if defined _WIN32 || defined _WIN64
-#include <windows.h>
-#include <shellapi.h>
-#endif
+#include <UgtkUtil.h>
 
 #include <glib/gi18n.h>
 
@@ -573,15 +569,15 @@ static void on_action_download_open (GSimpleAction *action, GVariant *parameter,
     if (common == NULL || common->file == NULL || common->folder == NULL)
         return;
     
-    char *path = g_build_filename (common->folder, common->file, NULL);
 #if defined _WIN32 || defined _WIN64
-    ShellExecuteA (NULL, "open", path, NULL, NULL, SW_SHOWNORMAL);
+    ugtk_launch_default_app (common->folder, common->file);
 #else
+    char *path = g_build_filename (common->folder, common->file, NULL);
     char *command = g_strdup_printf ("xdg-open \"%s\"", path);
     g_spawn_command_line_async (command, NULL);
     g_free (command);
-#endif
     g_free (path);
+#endif
 }
 
 static void on_action_download_open_folder (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
@@ -596,7 +592,7 @@ static void on_action_download_open_folder (GSimpleAction *action, GVariant *par
         return;
     
 #if defined _WIN32 || defined _WIN64
-    ShellExecuteA (NULL, "explore", common->folder, NULL, NULL, SW_SHOWNORMAL);
+    ugtk_launch_default_app (NULL, common->folder);
 #else
     char *command = g_strdup_printf ("xdg-open \"%s\"", common->folder);
     g_spawn_command_line_async (command, NULL);
@@ -607,7 +603,7 @@ static void on_action_download_open_folder (GSimpleAction *action, GVariant *par
 // Help menu - open URLs in browser
 static void open_url_in_browser (const char* url) {
 #if defined _WIN32 || defined _WIN64
-    ShellExecuteA (NULL, "open", url, NULL, NULL, SW_SHOWNORMAL);
+    ugtk_launch_uri (url);
 #else
     char* command = g_strdup_printf ("xdg-open %s", url);
     g_spawn_command_line_async (command, NULL);

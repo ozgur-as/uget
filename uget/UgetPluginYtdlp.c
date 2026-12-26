@@ -19,6 +19,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <signal.h>
 #include <string.h>
 #include <time.h>
 
@@ -30,6 +31,22 @@
 #include <UgetEvent.h>
 #include <UgetResolver.h>
 #include <UgetPluginYtdlp.h>
+
+// ----------------------------------------------------------------------------
+// Stopping the external extractor
+//
+// g_subprocess_send_signal() is a Unix-only GIO entry point. Windows has no
+// signal to deliver, so terminate the child outright; yt-dlp keeps no state
+// that a graceful SIGTERM would flush.
+
+static void ytdlp_terminate(GSubprocess* proc)
+{
+#ifdef _WIN32
+	g_subprocess_force_exit(proc);
+#else
+	g_subprocess_send_signal(proc, SIGTERM);
+#endif
+}
 
 // ----------------------------------------------------------------------------
 // UgetPluginInfo
@@ -339,9 +356,14 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 	// Build argv.
 	out_template = g_string_new(NULL);
 	argv = g_ptr_array_new();
+	if (uget_resolver_get_launcher())
+		g_ptr_array_add(argv, (gpointer) uget_resolver_get_launcher());
 	g_ptr_array_add(argv, (gpointer) exe);
 	g_ptr_array_add(argv, (gpointer) "--newline");
 	g_ptr_array_add(argv, (gpointer) "--no-warnings");
+	// the default on Windows is the ANSI code page
+	g_ptr_array_add(argv, (gpointer) "--encoding");
+	g_ptr_array_add(argv, (gpointer) "utf-8");
 	g_ptr_array_add(argv, (gpointer) "--no-playlist");
 	g_ptr_array_add(argv, (gpointer) "--progress");
 	g_ptr_array_add(argv, (gpointer) "--progress-template");
@@ -415,7 +437,7 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 		int stop = plugin->stop_requested;
 		uget_plugin_unlock(plugin);
 		if (stop) {
-			g_subprocess_send_signal(proc, 15 /* SIGTERM */);
+			ytdlp_terminate(proc);
 			break;
 		}
 	}
@@ -483,7 +505,7 @@ static int plugin_ctrl(UgetPluginYtdlp* plugin, int code, void* data)
 		uget_plugin_lock(plugin);
 		plugin->stop_requested = TRUE;
 		if (plugin->proc)
-			g_subprocess_send_signal((GSubprocess*) plugin->proc, 15);
+			ytdlp_terminate((GSubprocess*) plugin->proc);
 		uget_plugin_unlock(plugin);
 		return TRUE;
 
@@ -561,17 +583,16 @@ static int plugin_sync(UgetPluginYtdlp* plugin, UgInfo* node_info)
 
 	// Copy resolved filename when download finishes.
 	if (final_path) {
-		const char* slash = strrchr(final_path, '/');
-		if (slash && slash[1]) {
-			if (common->name == NULL || strcmp(slash + 1, common->name)) {
-				ug_free(common->name);
-				common->name = ug_strdup(slash + 1);
-				uget_plugin_post((UgetPlugin*) plugin,
-						uget_event_new(UGET_EVENT_NAME));
-			}
-			ug_free(common->file);
-			common->file = ug_strdup(slash + 1);
+		char* file = g_path_get_basename(final_path);
+		if (common->name == NULL || strcmp(file, common->name)) {
+			ug_free(common->name);
+			common->name = ug_strdup(file);
+			uget_plugin_post((UgetPlugin*) plugin,
+					uget_event_new(UGET_EVENT_NAME));
 		}
+		ug_free(common->file);
+		common->file = ug_strdup(file);
+		g_free(file);
 		g_free(final_path);
 	}
 

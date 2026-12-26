@@ -60,6 +60,7 @@
 #include <curl/curl.h>
 #include <UgetCurl.h>
 
+#include <UgCurl.h>
 #include <UgUtil.h>
 #include <UgFileUtil.h>
 #include <UgStdio.h>
@@ -591,11 +592,12 @@ static int  mega_request_info(UgetPluginMega* plugin, const char* id)
 	// setup option
 	string = ug_strdup_printf("[{\"a\":\"g\",\"g\":1,\"p\":\"%s\"}]", id);
 	curl = curl_easy_init();
+	ug_curl_set_ca(curl);
 	curl_easy_setopt(curl, CURLOPT_URL, "https://eu.api.mega.co.nz/cs");
 	curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
 	curl_easy_setopt(curl, CURLOPT_POST, 1L);
 	curl_easy_setopt(curl, CURLOPT_POSTFIELDS, string);
-	curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, strlen(string));
+	curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long) strlen(string));
 	curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 0L);
 	curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
 	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_output_mega_result);

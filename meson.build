@@ -29,13 +29,16 @@ threads_dep = dependency('threads', required: true)
 # Optional Dependencies
 # ============================================================================
 
+# Windows has its own notifications, sounds and tray icon.
+is_windows = host_system == 'windows'
+
 # libnotify - Desktop notifications (auto-detect)
-notify_opt = get_option('notify')
+notify_opt = get_option('notify').disable_auto_if(is_windows)
 libnotify_dep = dependency('libnotify', required: notify_opt)
 have_libnotify = libnotify_dep.found()
 
 # GStreamer - Audio support (auto-detect)
-gstreamer_opt = get_option('gstreamer')
+gstreamer_opt = get_option('gstreamer').disable_auto_if(is_windows)
 gstreamer_dep = dependency('gstreamer-1.0', required: gstreamer_opt)
 have_gstreamer = gstreamer_dep.found()
 
@@ -168,14 +171,17 @@ subdir('uget')
 subdir('ui-gtk')
 subdir('tests')
 
-# Translations (Unix only — Windows uses embedded resources)
-if host_system != 'windows'
-  subdir('po')
-endif
+# Translations. Built on Windows too: UgtkConfig.h redefines LOCALEDIR there
+# to ugtk_get_locale_dir(), which resolves to <exe>/../share/locale, and
+# packaging/windows/make-dist.sh stages the catalogs at that path.
+subdir('po')
 
 # Install data files
 install_data('uget-gtk.desktop',
   install_dir: get_option('datadir') / 'applications'
+)
+install_data('uget-gtk.appdata.xml',
+  install_dir: get_option('datadir') / 'metainfo'
 )
 install_data('pixmaps/logo.png',
   install_dir: get_option('datadir') / 'pixmaps' / 'uget'

@@ -26,6 +26,7 @@ uglib_sources = files(
   'UgJsonrpc.c',
   'UgJsonrpcSocket.c',
   'UgJsonrpcCurl.c',
+  'UgCurl.c',
   'UgHtml.c',
   'UgHtmlEntry.c',
   'UgHtmlFilter.c',
@@ -41,9 +42,11 @@ uglib_deps = [
 ]
 
 # Windows socket library for UgSocket, UgJsonrpcSocket
+# powrprof: SetSuspendState() for UgUtil
 if host_system == 'windows'
   ws2_32_dep = meson.get_compiler('c').find_library('ws2_32')
   uglib_deps += ws2_32_dep
+  uglib_deps += meson.get_compiler('c').find_library('powrprof')
 endif
 
 uglib_lib = static_library('uglib',

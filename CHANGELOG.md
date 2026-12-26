@@ -2,6 +2,36 @@
 
 ## 2.3.0 (WIP)
 
+- Redesigned the main window, dialogs and settings, with new icons
+- Updated all translations and rewrote the Turkish one
+- Fixed downloads that failed or never ended when they were resumed after
+  all data had been saved
+- Restored the Windows build. It uses MSYS2, see `BUILDING.md`
+- Added an installer and a portable zip for Windows, created by
+  `packaging/windows/make-dist.sh`
+- Translations are now built for Windows as well; the Windows build was
+  English-only because the build skipped the message catalogs entirely
+- Fixed the Windows build not finding its bundled GSettings schemas, which
+  made a relocatable install (portable zip, or any non-default path) fall
+  back to defaults
+- Windows tray icon reimplemented on `Shell_NotifyIcon`, replacing the
+  `GtkStatusIcon` that GTK4 removed: context menu mirroring the Unix tray,
+  three icon states embedded as resources, tooltip showing transfer rates,
+  and recovery when Explorer restarts
+- Windows notifications restored as tray balloons; the previous
+  implementation was dead code that searched for a GTK3 window class
+- Fixed a crash on Windows startup: uGet requested the GTK3 GSettings schema
+  `org.gtk.Settings.FileChooser`, and a missing schema aborts the process.
+  Uses the GTK4 id and degrades gracefully when schemas are absent
+- Fixed 64-bit JSON serialization on Windows: `%I64d`/`%I64u` are an MSVC-only
+  extension that MinGW's ANSI stdio does not understand, so every int64 value
+  written to JSON was serialized incorrectly. Now uses `PRId64`/`PRIu64`
+- Fixed `UgJsonrpcSocket` storing a `SOCKET` in an `int`, which truncated
+  socket handles on 64-bit Windows
+- Fixed `CURLOPT_POSTFIELDSIZE` being passed `size_t`/`int` instead of `long`,
+  and `ShellExecute` results being truncated to `int` from a 64-bit `HINSTANCE`
+- Minimum versions are those of Debian 13: GTK4 4.18, GLib 2.84, libcurl 8.14
+  and Meson 1.7
 - Migrated entire UI from GTK3 to GTK4
 - Migrated build system from Autotools to Meson
 - Media: replaced the ~2500-line in-tree URL parser with an external
@@ -23,7 +53,7 @@
 - GtkFileChooserDialog replaced with async GtkFileDialog API
 - GtkMenu/GtkMenuItem replaced with GtkPopoverMenu/GMenuModel + GActions
 - Removed all legacy Autotools files, GTK version conditionals, and dead code
-- Added i18n locale compilation (36 languages)
+- Added i18n locale compilation (32 languages)
 - Added install targets for desktop file, icons, sounds, and translations
 - Fixed all compiler warnings
 - Fixed all GTK4 runtime warnings

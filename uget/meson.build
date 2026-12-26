@@ -60,3 +60,12 @@ uget_dep = declare_dependency(
   link_with: uget_lib,
   include_directories: uget_inc,
 )
+
+# runs yt-dlp without a console window
+if host_system == 'windows'
+  executable('uget-run',
+    'win32-run.c',
+    win_subsystem: 'windows',
+    install: true,
+  )
+endif

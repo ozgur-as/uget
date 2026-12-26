@@ -36,6 +36,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <UgCurl.h>
 #include <UgString.h>
 #include <UgJsonrpc.h>
 #include <UgJsonrpcCurl.h>
@@ -57,6 +58,7 @@ void  ug_jsonrpc_curl_init (UgJsonrpcCurl* jrcurl)
 
 	// libcurl
 	jrcurl->curl = curl_easy_init ();
+	ug_curl_set_ca (jrcurl->curl);
 	jrcurl->slist = NULL;
 	jrcurl->slist = curl_slist_append (jrcurl->slist,
 			"Content-Type: application/json-rpc; charset=utf-8");
@@ -116,7 +118,7 @@ int   ug_jsonrpc_curl_send (UgJsonrpcCurl* jrcurl)
 	send_size = jrcurl->buffer.cur - jrcurl->buffer.beg;
 	curl_easy_setopt (jrcurl->curl, CURLOPT_POST, TRUE);
 	curl_easy_setopt (jrcurl->curl, CURLOPT_POSTFIELDS, jrcurl->buffer.beg);
-	curl_easy_setopt (jrcurl->curl, CURLOPT_POSTFIELDSIZE, send_size);
+	curl_easy_setopt (jrcurl->curl, CURLOPT_POSTFIELDSIZE, (long) send_size);
 	curl_easy_setopt (jrcurl->curl, CURLOPT_HTTPHEADER, jrcurl->slist);
 	curl_easy_setopt (jrcurl->curl, CURLOPT_WRITEFUNCTION,
 			(curl_write_callback) ug_jsonrpc_curl_write);

@@ -97,4 +97,63 @@ meson setup build -Dgstreamer=disabled -Dunix_socket=true
 
 ## Windows
 
-Windows builds use MSYS2 with MinGW. Instructions coming soon.
+uGet is built with [MSYS2](https://www.msys2.org/) for 64-bit Windows 10 and 11.
+
+### Dependencies
+
+Install MSYS2, open the **UCRT64** shell and update it. If the shell closes
+during the update, open it and run the command again:
+
+```bash
+pacman -Syu
+```
+
+Then install the tools and libraries:
+
+```bash
+P=mingw-w64-ucrt-x86_64
+pacman -S --needed git $P-gcc $P-meson $P-ninja $P-pkgconf \
+  $P-gettext-tools $P-gtk4 $P-curl $P-python $P-nsis
+```
+
+NSIS and Python are only needed to create the packages.
+
+### Build
+
+Use the UCRT64 shell for these commands too:
+
+```bash
+meson setup build
+ninja -C build
+meson test -C build
+```
+
+The options `notify`, `gstreamer` and `appindicator` are not used on Windows.
+Notifications, sounds and the tray icon use the Windows API.
+
+### Packages
+
+```bash
+packaging/windows/make-dist.sh --build-dir build --output-dir dist
+```
+
+| File in `dist/` | Description |
+|-----------------|-------------|
+| `uget-<version>-win64-setup.exe` | Installer with Start menu and desktop shortcuts |
+| `uget-<version>-win64-portable.zip` | Runs from any folder and keeps its settings in `config/` |
+
+Both contain the libraries, icons, translations, CA certificates and licenses
+that uGet needs. MSYS2 is not required to run them.
+
+The installer replaces the previous version and does not accept a folder that
+contains other files. The uninstaller removes only the files it installed.
+
+> **Status:** installer, portable zip, downloads, tray icon and notifications
+> are tested on Windows 11. Sound and suspend are untested.
+
+## Automatic builds
+
+GitHub Actions builds and tests every push and pull request on Debian 13,
+Ubuntu 26.04 (with address and undefined behavior sanitizers), Fedora 45 and
+Windows. The Windows packages can be downloaded from the page of the run for
+7 days. These are not releases.

@@ -77,6 +77,10 @@ void         uget_resolver_invalidate (void);
 void         uget_resolver_set_path (const char* path);
 const char*  uget_resolver_get_path (void);
 
+// Program that must be placed before the extractor in the command line.
+// It is NULL if the extractor can be run directly.
+const char*  uget_resolver_get_launcher (void);
+
 // Heuristic: returns 1 if the URL looks like something the resolver should
 // handle (page URL, no obvious file extension). Returns 0 for direct file
 // URLs that should go straight to the HTTP downloader.

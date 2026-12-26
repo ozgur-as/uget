@@ -51,7 +51,7 @@
 
 #if defined _WIN32 || defined _WIN64
 #include <windows.h>
-//#include <PowrProf.h>   // SetSuspendState()
+#include <powrprof.h>   // SetSuspendState()
 #else
 #include <stdio.h>      // popen()
 #include <unistd.h>
@@ -548,16 +548,14 @@ void  ug_shutdown (void)
 
 void  ug_suspend (void)
 {
-	system ("powercfg -hibernate off");
-//	SetSuspendState (0, 1, 0);
-	system ("rundll32 powrprof.dll,SetSuspendState 0,1,0");
-	system ("powercfg -hibernate on");
+	ug_win32_get_shutdown_privilege ();
+	SetSuspendState (FALSE, FALSE, FALSE);
 }
 
 void  ug_hibernate (void)
 {
-//	SetSuspendState (1, 0, 0);
-	system ("rundll32 powrprof.dll,SetSuspendState 1,0,0");
+	ug_win32_get_shutdown_privilege ();
+	SetSuspendState (TRUE, FALSE, FALSE);
 }
 
 #else

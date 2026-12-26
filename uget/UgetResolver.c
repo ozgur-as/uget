@@ -85,6 +85,31 @@ const char* uget_resolver_get_path (void)
 	return resolver_path;
 }
 
+const char* uget_resolver_get_launcher (void)
+{
+#ifdef _WIN32
+	// uget-run.exe hides the console window
+	static gsize  initialized = 0;
+	static char*  launcher = NULL;
+	char*  dir;
+	char*  path;
+
+	if (g_once_init_enter (&initialized)) {
+		dir = g_win32_get_package_installation_directory_of_module (NULL);
+		path = g_build_filename (dir, "bin", "uget-run.exe", NULL);
+		if (g_file_test (path, G_FILE_TEST_IS_REGULAR))
+			launcher = path;
+		else
+			g_free (path);
+		g_free (dir);
+		g_once_init_leave (&initialized, 1);
+	}
+	return launcher;
+#else
+	return NULL;
+#endif
+}
+
 // ----------------------------------------------------------------------------
 // URL classification
 
@@ -400,7 +425,7 @@ void uget_resolver_resolve_async (const char* url,
 	GSubprocess*  proc;
 	GError*       error = NULL;
 	const char*   exe;
-	const char*   argv[8];
+	const char*   argv[9];
 	int           n_args;
 
 	if (url == NULL || url[0] == 0)
@@ -419,6 +444,8 @@ void uget_resolver_resolve_async (const char* url,
 	exe = resolver_resolved;
 
 	n_args = 0;
+	if (uget_resolver_get_launcher ())
+		argv[n_args++] = uget_resolver_get_launcher ();
 	argv[n_args++] = exe;
 	argv[n_args++] = "-j";            // dump single JSON line per video
 	argv[n_args++] = "--no-warnings";

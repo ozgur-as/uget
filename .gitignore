@@ -2,6 +2,12 @@
 build/
 builddir/
 _build/
+build-*/
+
+# Packaging output (packaging/windows/make-dist.sh).
+# The installer itself is covered by the *.exe rule below.
+dist/
+*.zip
 
 # Compiled objects and libraries
 *.o

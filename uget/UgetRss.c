@@ -34,6 +34,7 @@
  *
  */
 
+#include <UgCurl.h>
 #include <UgUtil.h>
 #include <UgString.h>
 #include <UgHtmlEntry.h>
@@ -382,6 +383,7 @@ static UgThreadResult  uget_rss_thread (UgetRss* urss)
 	UgetRssItem*  item;
 
 	curl = curl_easy_init();
+	ug_curl_set_ca (curl);
 	curl_easy_setopt (curl, CURLOPT_NOSIGNAL, 1);
 	curl_easy_setopt (curl, CURLOPT_WRITEFUNCTION,
 			(curl_write_callback) uget_rss_curl_write);

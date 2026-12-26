@@ -34,6 +34,7 @@
  *
  */
 
+#include <stdint.h>
 #include <string.h>
 #include <UgStdio.h>
 #include <UgtkUtil.h>
@@ -48,9 +49,14 @@
 
 gboolean  ugtk_launch_uri (const gchar* uri)
 {
-	int  result;
+	// ShellExecuteW() returns an HINSTANCE; go through intptr_t so the
+	// value is not truncated on 64-bit Windows.
+	intptr_t   result;
+	gunichar2* uri_wcs;
 
-	result = (int) ShellExecuteA(NULL, "open", uri, NULL, NULL, SW_SHOWNORMAL);
+	uri_wcs = g_utf8_to_utf16 (uri, -1, NULL, NULL, NULL);
+	result = (intptr_t) ShellExecuteW (NULL, L"open", uri_wcs, NULL, NULL, SW_SHOWNORMAL);
+	g_free (uri_wcs);
 	if (result > 32)
 		return TRUE;
 	return FALSE;

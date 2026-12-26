@@ -6,7 +6,7 @@
   <name>uGet</name>
   <summary>Download manager</summary>
   <description>
-    <p>uGet is a lightweight yet powerful open source download manager for Linux. It handles single files and large batches alike, using multi-connection downloads, a category-based queue, and pause and resume support.</p>
+    <p>uGet is a lightweight yet powerful open source download manager for Linux and Windows. It handles single files and large batches alike, using multi-connection downloads, a category-based queue, and pause and resume support.</p>
     <p>Some highlights of uGet:</p>
     <ul>
       <li>Multi-connection downloads</li>
@@ -15,9 +15,9 @@
       <li>Pause and resume downloads</li>
       <li>Scheduler</li>
       <li>aria2 integration for BitTorrent and metalink</li>
-      <li>Multiple protocols (HTTP, HTTPS, FTP, SFTP)</li>
+      <li>Multiple protocols (HTTP, HTTPS, FTP)</li>
       <li>System tray integration</li>
-      <li>Translated into 36 languages</li>
+      <li>Translated into 32 languages</li>
       <li>Keyboard shortcuts</li>
       <li>Download history</li>
       <li>After completion actions</li>
