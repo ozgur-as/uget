@@ -52,10 +52,10 @@
 
 #include <UgetA2cf.h>
 #include <UgetCurl.h>
-#include <UgetRss.h>
 #include <UgetSequence.h>
 #include <UgetApp.h>
 #include <UgetOption.h>
+#include <UgetUpdate.h>
 #include <UgStdio.h>
 #include <UgFileUtil.h>
 
@@ -406,83 +406,6 @@ void test_name_from_uri (void)
 	name = uget_name_from_uri_str ("magnet:?xt=urn:btih:abc&dn=My+File%2B1&tr=x");
 	assert (strcmp (name, "My File+1") == 0);
 	ug_free (name);
-}
-
-// ----------------------------------------------------------------------------
-// UgetRss
-
-extern const UgHtmlParser  ug_html_parser_rss;
-
-static UgetRssFeed*  parse_rss (const char* string)
-{
-	UgetRssFeed*  feed;
-	UgHtml        uhtml;
-
-	feed = uget_rss_feed_new ();
-	ug_html_init (&uhtml);
-	ug_html_push (&uhtml, &ug_html_parser_rss, feed, NULL);
-	ug_html_begin_parse (&uhtml);
-	ug_html_parse (&uhtml, string, -1);
-	ug_html_end_parse (&uhtml);
-	ug_html_final (&uhtml);
-	return feed;
-}
-
-void test_rss_parser (void)
-{
-	UgetRssFeed*  feed;
-	UgetRssItem*  item;
-
-	feed = parse_rss (
-		"<?xml version=\"1.0\"?><rss><channel>"
-		"<!-- <item> --><title>Feed</title>"
-		"<item><title><![CDATA[a <b> & c]]></title>"
-		"<link>http://example.org/1</link>"
-		"<pubDate>Mon, 7 Sep 2026 00:00:01 GMT</pubDate></item>"
-		"<item><title>T<!-- > -->wo</title>"
-		"<link>http://example.org/2</link>"
-		"<pubDate>Mon, 07 Sep 2026 00:00:01 GMT</pubDate></item>"
-		"</channel></rss>");
-	assert (strcmp (feed->title, "Feed") == 0);
-	assert (feed->items.size == 2);
-	item = (UgetRssItem*) feed->items.head;
-	assert (strcmp (item->title, "a <b> & c") == 0);
-	assert (strcmp (item->link, "http://example.org/1") == 0);
-	assert (item->updated != -1);
-	assert (item->updated == item->next->updated);
-	assert (strcmp (item->next->title, "Two") == 0);
-	uget_rss_feed_free (feed);
-
-	feed = parse_rss (
-		"<feed><title>Feed</title>"
-		"<entry><title>One</title><updated>2026-09-12T22:50:20Z</updated></entry>"
-		"<entry><title>Two</title><updated>2026-09-12T22:50:20+00:00</updated></entry>"
-		"</feed>");
-	assert (feed->items.size == 2);
-	item = (UgetRssItem*) feed->items.head;
-	assert (item->updated != -1);
-	assert (item->updated == item->next->updated);
-	uget_rss_feed_free (feed);
-}
-
-void test_uget_rss (void)
-{
-	UgetRss*     urss;
-	UgetRssFeed* feed;
-	UgetRssItem* item = NULL;
-
-	urss = uget_rss_new ();
-	uget_rss_add_builtin (urss, UGET_RSS_STABLE);
-	uget_rss_update (urss, TRUE);
-	ug_thread_join (&urss->thread);
-
-	feed = uget_rss_find_updated (urss, NULL);
-	if (feed)
-		item = uget_rss_feed_find (feed, -1);
-	if (item)
-		printf ("title %s\n", item->title);
-
-	uget_rss_unref (urss);
 }
 
 // ----------------------------------------------------------------------------
@@ -1046,8 +969,78 @@ static void test_convert_args (void)
 	check_args ("-", "--", "-|--");
 }
 
+static void check_update (const char* text, const char* version, const char* message)
+{
+	char*  result;
+	char*  result_message;
+
+	result = uget_update_parse (text, -1, &result_message);
+	assert (g_strcmp0 (result, version) == 0);
+	assert (g_strcmp0 (result_message, message) == 0);
+	g_free (result);
+	g_free (result_message);
+}
+
+static void test_update (void)
+{
+	const char*  full = "{\"version\": \"2.3.1\", \"message\": \"text \\u00fc\"}";
+	char*  text;
+	char*  message;
+	char*  version;
+	int    length;
+
+	check_update ("{\"version\": \"2.3.1\"}", "2.3.1", NULL);
+	check_update ("{\n\t\"version\": \"2.3.1\",\r\n\t\"message\": \" New \xC3\xBC\\tde\\nsign \"\n}\n",
+			"2.3.1", "New \xC3\xBC de sign");
+	check_update (full, "2.3.1", "text \xC3\xBC");
+	check_update ("{\"version\": \"2.3.1\", \"message\": \"\"}", "2.3.1", NULL);
+	check_update ("{\"version\": \"2.3.1\", \"message\": null}", "2.3.1", NULL);
+	// later versions may add names and change types
+	check_update ("{\"windows\": {\"version\": \"9.0\", \"list\": [{\"version\": \"9\"}]},"
+			"\"version\": \"2.3.1\", \"format\": 2, \"urls\": [\"version\", \"9\"],"
+			"\"message\": {\"de\": \"Text\", \"message\": \"no\"}}", "2.3.1", NULL);
+	// invalid files, web pages and other text
+	check_update ("<!DOCTYPE html>\n<html></html>", NULL, NULL);
+	check_update ("2.3.1\nmessage", NULL, NULL);
+	check_update ("[\"2.3.1\"]", NULL, NULL);
+	check_update ("\"2.3.1\"", NULL, NULL);
+	check_update ("{}", NULL, NULL);
+	check_update ("", NULL, NULL);
+	check_update ("{\"version\": 2.3}", NULL, NULL);
+	check_update ("{\"version\": \"2.3.1-rc1\", \"message\": \"x\"}", NULL, NULL);
+	check_update ("{\"version\": \"2..3\"}", NULL, NULL);
+	check_update ("{\"version\": \".3\"}", NULL, NULL);
+	check_update ("{\"version\": \"2.\"}", NULL, NULL);
+	check_update ("{version: 2.3.1}", NULL, NULL);
+	// parts of a file
+	for (length = 0;  length < (int) strlen (full);  length++) {
+		version = uget_update_parse (full, length, &message);
+		assert (version == NULL && message == NULL);
+	}
+
+	text = g_strnfill (500, 'a');
+	version = g_strconcat ("{\"version\":\"3\",\"message\":\"", text, "\"}", NULL);
+	g_free (text);
+	text = uget_update_parse (version, -1, &message);
+	assert (strcmp (text, "3") == 0 && strlen (message) == 200);
+	g_free (version);
+	g_free (message);
+	g_free (text);
+
+	assert (uget_update_compare ("2.3.0", "2.3.0") == 0);
+	assert (uget_update_compare ("2.3.1", "2.3.0") > 0);
+	assert (uget_update_compare ("2.3.10", "2.3.9") > 0);
+	assert (uget_update_compare ("2.3.2", "2.3.10") < 0);
+	assert (uget_update_compare ("2.4.0", "2.3.10") > 0);
+	assert (uget_update_compare ("2.10", "2.9.5") > 0);
+	assert (uget_update_compare ("2.3.0", "2.3") == 0);
+	assert (uget_update_compare ("2.3.1", "2.3") > 0);
+	assert (uget_update_compare ("2.2.3", "2.3.0") < 0);
+}
+
 int main (void)
 {
+	test_update ();
 	test_convert_args ();
 
 //	test_uget_node ();
@@ -1055,8 +1048,6 @@ int main (void)
 
 //	test_uget_a2cf ();
 //	test_uget_curl ();
-//	test_uget_rss ();
-	test_rss_parser ();
 	test_name_from_uri ();
 //	test_seq ();
 	test_files();

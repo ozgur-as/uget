@@ -40,7 +40,6 @@
 #include <gtk/gtk.h>
 #include <UgetApp.h>
 #include <UgetRpc.h>
-#include <UgetRss.h>
 #include <UgtkSetting.h>
 #include <UgtkTrayIcon.h>
 #include <UgtkBanner.h>
@@ -105,9 +104,6 @@ struct UgtkApp
 	// status
 	gboolean        user_action;
 	gboolean        save_failed;  // user knows that saving failed
-
-	// RSS
-	UgetRss*        rss_builtin;  // Built-in RSS
 
 	// Clipboard
 	struct UgtkClipboard

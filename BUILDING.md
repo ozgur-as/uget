@@ -88,7 +88,7 @@ meson setup build --prefix=/usr
 | `openssl` | boolean | true | Use OpenSSL for the MEGA plugin |
 | `gnutls` | boolean | false | Use libgcrypt for the MEGA plugin instead of OpenSSL |
 | `unix_socket` | boolean | false | Unix domain socket for JSON-RPC |
-| `rss_notify` | boolean | true | RSS notifications |
+| `update_check` | feature | auto | Check for new versions once a day. `auto` enables it only on Windows. Packages of distributions should not enable it |
 
 Example:
 

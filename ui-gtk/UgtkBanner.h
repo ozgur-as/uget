@@ -1,7 +1,6 @@
 /*
  *
- *   Copyright (C) 2005-2020 by C.H. Huang
- *   plushuang.tw@gmail.com
+ *   Copyright (C) 2026 by Ozgur As
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -37,43 +36,43 @@
 #ifndef UGTK_BANNER_H
 #define UGTK_BANNER_H
 
-#include <stdint.h>
 #include <gtk/gtk.h>
-#include <UgetRss.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 typedef struct UgtkBanner    UgtkBanner;
+typedef enum {
+	UGTK_BANNER_CLOSED,
+	UGTK_BANNER_ACCEPTED,
+	UGTK_BANNER_SKIPPED,
+} UgtkBannerResponse;
 
-// --------------------------------
-// Banner
+typedef void (*UgtkBannerFunc) (UgtkBannerResponse response, gpointer data);
+
+// Message with buttons at the top of the main window
 struct UgtkBanner {
 	GtkWidget*      self;
-	GtkTextView*    text_view;
-	GtkTextBuffer*  buffer;
-	GtkTextTag*     tag_link;
+	GtkLabel*       title;
+	GtkLabel*       message;
+	GtkButton*      accept_button;
+	GtkButton*      skip_button;
 
-	int             show_builtin;
-	uint8_t         hovering_over_link;
-	char*           link;
-
-	struct {
-		UgetRss*        self;
-		UgetRssFeed*    feed;
-		UgetRssItem*    item;
-	} rss;
+	UgtkBannerFunc  func;
+	gpointer        data;
 };
 
 void  ugtk_banner_init (UgtkBanner* banner);
-
-void  ugtk_banner_show (UgtkBanner* banner, const char* title, const char* url);
-int   ugtk_banner_show_rss (UgtkBanner* banner, UgetRss* urss);
+// func is called after the user pressed a button or closed the banner.
+// message is plain text or NULL.
+void  ugtk_banner_show (UgtkBanner* banner, const char* title,
+                        const char* message,
+                        const char* accept_label, const char* skip_label,
+                        UgtkBannerFunc func, gpointer data);
 
 #ifdef __cplusplus
 }
 #endif
 
 #endif  // UGTK_BANNER_H
-

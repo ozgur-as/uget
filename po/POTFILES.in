@@ -1,8 +1,11 @@
 uget/UgetApp.c
+uget/UgetPluginYtdlp.c
 uget/UgetEvent.c
 uget/UgetPluginAria2.c
 uget/UgetPluginMega.c
 ui-gtk/UgtkAboutDialog.c
+ui-gtk/UgtkBanner.c
+ui-gtk/UgtkUpdate.c
 ui-gtk/UgtkApp-timeout.c
 ui-gtk/UgtkApp-ui.c
 ui-gtk/UgtkApp.c

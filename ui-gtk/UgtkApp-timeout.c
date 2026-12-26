@@ -63,6 +63,7 @@
 #include <UgtkApp.h>
 #include <UgtkUtil.h>
 #include <UgtkBatchDialog.h>
+#include <UgtkUpdate.h>
 
 #include <glib/gi18n.h>
 
@@ -70,9 +71,6 @@ static void ugtk_app_notify_error (UgtkApp* app);
 static void ugtk_app_notify_starting (UgtkApp* app);
 static void ugtk_app_notify_completed (UgtkApp* app);
 // GSourceFunc
-#ifdef HAVE_RSS_NOTIFY
-static gboolean  ugtk_app_timeout_rss (UgtkApp* app);
-#endif
 static gboolean  ugtk_app_timeout_rpc (UgtkApp* app);
 static gboolean  ugtk_app_timeout_queuing (UgtkApp* app);
 static void  on_clipboard_changed (GdkClipboard* clipboard, UgtkApp* app);
@@ -89,11 +87,9 @@ void  ugtk_app_init_timeout (UgtkApp* app)
 	// clipboard monitor
 	g_signal_connect (app->clipboard.self, "changed",
 			G_CALLBACK (on_clipboard_changed), app);
-#ifdef HAVE_RSS_NOTIFY
-	// 3 seconds
-	g_timeout_add_seconds_full (G_PRIORITY_DEFAULT_IDLE, 3,
-			(GSourceFunc) ugtk_app_timeout_rss, app, NULL);
-#endif  // HAVE_RSS_NOTIFY
+#ifdef HAVE_UPDATE_CHECK
+	ugtk_update_init (app);
+#endif
 	// 1 minutes
 	g_timeout_add_seconds_full (G_PRIORITY_DEFAULT_IDLE, 60,
 			(GSourceFunc) ugtk_app_timeout_autosave, app, NULL);
@@ -586,37 +582,6 @@ static gboolean  ugtk_app_timeout_rpc (UgtkApp* app)
 
 	return TRUE;
 }
-
-// ----------------------------------------------------------------------------
-// RSS
-
-#ifdef HAVE_RSS_NOTIFY
-static gboolean  ugtk_app_timeout_rss_update (UgtkApp* app)
-{
-	uget_rss_update (app->rss_builtin, FALSE);
-	// check RSS ready every 3 seconds
-	g_timeout_add_seconds_full (G_PRIORITY_DEFAULT_IDLE, 3,
-			(GSourceFunc) ugtk_app_timeout_rss, app, NULL);
-	// return FALSE if the source should be removed.
-	return FALSE;
-}
-
-static gboolean  ugtk_app_timeout_rss (UgtkApp* app)
-{
-	if (app->rss_builtin->updating == FALSE) {
-		if (app->rss_builtin->n_updated > 0) {
-			ugtk_banner_show_rss (&app->banner, app->rss_builtin);
-			app->rss_builtin->n_updated = 0;
-		}
-		// update RSS every 30 minutes
-		g_timeout_add_seconds_full (G_PRIORITY_DEFAULT_IDLE, 60 * 30,
-				(GSourceFunc) ugtk_app_timeout_rss_update, app, NULL);
-		// return FALSE if the source should be removed.
-		return FALSE;
-	}
-	return TRUE;
-}
-#endif  // HAVE_RSS_NOTIFY
 
 // ----------------------------------------------------------------------------
 // sound

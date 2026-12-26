@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 06:29+0300\n"
+"POT-Creation-Date: 2026-12-26 08:04+0300\n"
 "PO-Revision-Date: 2016-11-09 16:16+0000\n"
 "Last-Translator: Sony 2TH\n"
 "Language-Team: Indonesian (http://www.transifex.com/uget/uget/language/id/)\n"
@@ -34,7 +34,7 @@ msgstr "Semua Kategori"
 msgid "Requires yt-dlp"
 msgstr "Membutuhkan yt-dlp"
 
-#: uget/UgetApp.c:1004
+#: uget/UgetApp.c:1004 uget/UgetPluginYtdlp.c:330 uget/UgetPluginYtdlp.c:474
 msgid "Requires ffmpeg"
 msgstr "Membutuhkan ffmpeg"
 
@@ -53,7 +53,7 @@ msgid "Transmitting..."
 msgstr "Sedang mengirim"
 
 #. UGET_EVENT_NORMAL_TRANSMIT,
-#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:729
+#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:213 ui-gtk/UgtkNodeView.c:729
 msgid "Retry"
 msgstr "Ulangi"
 
@@ -301,268 +301,297 @@ msgstr "mendekripsi file..."
 msgid "decryption completed"
 msgstr "penguraian enkripsi selesai"
 
-#: ui-gtk/UgtkAboutDialog.c:49
+#: ui-gtk/UgtkAboutDialog.c:50
 msgid "Download Manager"
 msgstr "Download Manager"
 
-#: ui-gtk/UgtkAboutDialog.c:52
+#: ui-gtk/UgtkAboutDialog.c:53
 msgid "translator-credits"
 msgstr ""
 
-#: ui-gtk/UgtkApp-timeout.c:251
+#: ui-gtk/UgtkBanner.c:94
+msgid "Close"
+msgstr "Tutup"
+
+#: ui-gtk/UgtkUpdate.c:103
+#, c-format
+msgid "uGet %s is available"
+msgstr "uGet %s sudah tersedia"
+
+#: ui-gtk/UgtkUpdate.c:105 ui-gtk/UgtkNodeDialog.c:147
+msgid "_Download"
+msgstr "_Unduh"
+
+#: ui-gtk/UgtkUpdate.c:105
+msgid "_Skip This Version"
+msgstr "_Lewati Versi Ini"
+
+#: ui-gtk/UgtkUpdate.c:128
+msgid "Could not check for updates"
+msgstr "Tidak dapat memeriksa pembaruan"
+
+#: ui-gtk/UgtkUpdate.c:129
+msgid "Check your internet connection and try again."
+msgstr "Periksa koneksi internet Anda dan coba lagi."
+
+#: ui-gtk/UgtkUpdate.c:132
+msgid "uGet is up to date"
+msgstr "uGet sudah versi terbaru"
+
+#: ui-gtk/UgtkApp-timeout.c:247
 msgid "tasks"
 msgstr "tugas"
 
-#: ui-gtk/UgtkApp-timeout.c:376
+#: ui-gtk/UgtkApp-timeout.c:372
 msgid "New from Clipboard"
 msgstr "Baru dari klipboard"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:883 ui-gtk/UgtkMenubar-ui.c:75
+#: ui-gtk/UgtkApp-timeout.c:374 ui-gtk/UgtkApp.c:865 ui-gtk/UgtkMenubar-ui.c:80
 msgid "New Download"
 msgstr "Download Baru"
 
-#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1663
+#: ui-gtk/UgtkApp-timeout.c:398 ui-gtk/UgtkApp.c:1645
 #: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "Papan klip"
 
-#: ui-gtk/UgtkApp-timeout.c:404 ui-gtk/UgtkSettingForm.c:334
+#: ui-gtk/UgtkApp-timeout.c:400 ui-gtk/UgtkSettingForm.c:358
 msgid "Command line"
 msgstr "Baris perintah"
 
-#: ui-gtk/UgtkApp-timeout.c:760
+#: ui-gtk/UgtkApp-timeout.c:725
 msgid "Error Occurred"
 msgstr "Galat Terjadi"
 
-#: ui-gtk/UgtkApp-timeout.c:761
+#: ui-gtk/UgtkApp-timeout.c:726
 msgid "Error Occurred during downloading."
 msgstr "Galat Terjadi ketika sedang mengunduh."
 
-#: ui-gtk/UgtkApp-timeout.c:762
+#: ui-gtk/UgtkApp-timeout.c:727
 msgid "Download Starting"
 msgstr "Memulai Unduhan"
 
-#: ui-gtk/UgtkApp-timeout.c:763
+#: ui-gtk/UgtkApp-timeout.c:728
 msgid "Starting download queue."
 msgstr "Memulai antrian unduhan"
 
-#: ui-gtk/UgtkApp-timeout.c:764
+#: ui-gtk/UgtkApp-timeout.c:729
 msgid "Download Completed"
 msgstr "Unduhan selesai"
 
-#: ui-gtk/UgtkApp-timeout.c:765
+#: ui-gtk/UgtkApp-timeout.c:730
 msgid "All queuing downloads have been completed."
 msgstr "Semua antrian unduhan sudah selesai"
 
-#: ui-gtk/UgtkApp-ui.c:518
+#: ui-gtk/UgtkApp-ui.c:525
 msgid "Status"
 msgstr "Status"
 
-#: ui-gtk/UgtkApp-ui.c:520 ui-gtk/UgtkMenubar-ui.c:180
-#: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
-#: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
+#: ui-gtk/UgtkApp-ui.c:527 ui-gtk/UgtkMenubar-ui.c:185
+#: ui-gtk/UgtkMenubar-ui.c:193 ui-gtk/UgtkMenubar-ui.c:214
+#: ui-gtk/UgtkMenubar-ui.c:241 ui-gtk/UgtkNodeDialog.c:380
 #: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
 #: ui-gtk/UgtkNodeView.c:733 ui-gtk/UgtkSummary.c:122
 msgid "Category"
 msgstr "Kategori"
 
-#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1711 ui-gtk/UgtkMenubar-ui.c:243
-#: ui-gtk/UgtkMenubar-ui.c:1157
+#: ui-gtk/UgtkApp-ui.c:629 ui-gtk/UgtkApp.c:1693 ui-gtk/UgtkMenubar-ui.c:248
+#: ui-gtk/UgtkMenubar-ui.c:1166
 msgid "New"
 msgstr "Baru"
 
-#: ui-gtk/UgtkApp-ui.c:626
+#: ui-gtk/UgtkApp-ui.c:633
 msgid "Create new download"
 msgstr "Membuat unduhan baru"
 
-#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:806 ui-gtk/UgtkMenubar-ui.c:76
-#: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:788 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkMenubar-ui.c:230 ui-gtk/UgtkMenubar-ui.c:1145
 msgid "New Category"
 msgstr "Kategori Baru"
 
-#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1656 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkApp.c:1638 ui-gtk/UgtkMenubar-ui.c:86
 msgid "Clipboard batch"
 msgstr "Kumpulan papan klip"
 
-#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1604 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkApp.c:1586 ui-gtk/UgtkMenubar-ui.c:87
 msgid "URL Sequence batch"
 msgstr "Urutan kumpulan URL"
 
-#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1204
+#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkApp.c:1186
 msgid "New Torrent"
 msgstr "Torrent Baru"
 
-#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1220
+#: ui-gtk/UgtkApp-ui.c:646 ui-gtk/UgtkApp.c:1202
 msgid "New Metalink"
 msgstr "Metalink Baru"
 
-#: ui-gtk/UgtkApp-ui.c:653
+#: ui-gtk/UgtkApp-ui.c:660
 msgid "Start"
 msgstr "Mulai"
 
-#: ui-gtk/UgtkApp-ui.c:654 ui-gtk/UgtkMenubar-ui.c:256
-#: ui-gtk/UgtkMenubar-ui.c:1170
+#: ui-gtk/UgtkApp-ui.c:661 ui-gtk/UgtkMenubar-ui.c:261
+#: ui-gtk/UgtkMenubar-ui.c:1179
 msgid "Pause"
 msgstr "Jeda"
 
-#: ui-gtk/UgtkApp-ui.c:655 ui-gtk/UgtkMenubar-ui.c:233
-#: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
-#: ui-gtk/UgtkMenubar-ui.c:1211
+#: ui-gtk/UgtkApp-ui.c:662 ui-gtk/UgtkMenubar-ui.c:238
+#: ui-gtk/UgtkMenubar-ui.c:302 ui-gtk/UgtkMenubar-ui.c:1155
+#: ui-gtk/UgtkMenubar-ui.c:1220
 msgid "Properties"
 msgstr "Properti"
 
-#: ui-gtk/UgtkApp-ui.c:658 ui-gtk/UgtkMenubar-ui.c:228
-#: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
-#: ui-gtk/UgtkMenubar-ui.c:1183
+#: ui-gtk/UgtkApp-ui.c:665 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkMenubar-ui.c:274 ui-gtk/UgtkMenubar-ui.c:1149
+#: ui-gtk/UgtkMenubar-ui.c:1192
 msgid "Move Up"
 msgstr "Pindahkan satu posisi ke atas"
 
-#: ui-gtk/UgtkApp-ui.c:659 ui-gtk/UgtkMenubar-ui.c:229
-#: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
-#: ui-gtk/UgtkMenubar-ui.c:1184
+#: ui-gtk/UgtkApp-ui.c:666 ui-gtk/UgtkMenubar-ui.c:234
+#: ui-gtk/UgtkMenubar-ui.c:275 ui-gtk/UgtkMenubar-ui.c:1150
+#: ui-gtk/UgtkMenubar-ui.c:1193
 msgid "Move Down"
 msgstr "Pindahkan satu posisi ke bawah"
 
-#: ui-gtk/UgtkApp-ui.c:660
+#: ui-gtk/UgtkApp-ui.c:667
 msgid "Move Top"
 msgstr "Pindahkan ke bagian paling atas daftar"
 
-#: ui-gtk/UgtkApp-ui.c:661
+#: ui-gtk/UgtkApp-ui.c:668
 msgid "Move Bottom"
 msgstr "Pindahkan ke bagian paling bawah daftar"
 
-#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1323
+#: ui-gtk/UgtkApp.c:111 ui-gtk/UgtkApp.c:1305
 msgid "Failed to load category file."
 msgstr "Gagal untuk memuat berkas kategori"
 
-#: ui-gtk/UgtkApp.c:171
+#: ui-gtk/UgtkApp.c:162
 msgid "Failed to save settings and downloads in this folder:"
 msgstr "Pengaturan dan unduhan tidak dapat disimpan ke folder ini:"
 
-#: ui-gtk/UgtkApp.c:823
+#: ui-gtk/UgtkApp.c:805
 msgid "Copy - "
 msgstr "Salin -"
 
-#: ui-gtk/UgtkApp.c:1007
+#: ui-gtk/UgtkApp.c:989
 msgid "Category Properties"
 msgstr "Kategori Properti"
 
-#: ui-gtk/UgtkApp.c:1025
+#: ui-gtk/UgtkApp.c:1007
 msgid "Download Properties"
 msgstr "Properti Download"
 
-#: ui-gtk/UgtkApp.c:1232
+#: ui-gtk/UgtkApp.c:1214
 msgid "Open Torrent file"
 msgstr "Buka file Torrent"
 
-#: ui-gtk/UgtkApp.c:1238
+#: ui-gtk/UgtkApp.c:1220
 msgid "Torrent file (*.torrent)"
 msgstr "Berkas torrent (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1258
+#: ui-gtk/UgtkApp.c:1240
 msgid "Open Metalink file"
 msgstr "Membuka file Metalink"
 
-#: ui-gtk/UgtkApp.c:1301
+#: ui-gtk/UgtkApp.c:1283
 msgid "Failed to save category file."
 msgstr "Gagal untuk menyimpan berkas kategori"
 
-#: ui-gtk/UgtkApp.c:1334
+#: ui-gtk/UgtkApp.c:1316
 msgid "Save Category file"
 msgstr "Simpan Berkas kategori"
 
-#: ui-gtk/UgtkApp.c:1353
+#: ui-gtk/UgtkApp.c:1335
 msgid "Open Category file"
 msgstr "Buka Berkas kategori"
 
-#: ui-gtk/UgtkApp.c:1359
+#: ui-gtk/UgtkApp.c:1341
 msgid "JSON file (*.json)"
 msgstr "Berkas JSON (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1425
+#: ui-gtk/UgtkApp.c:1407
 msgid "Link <A>"
 msgstr "Tautan <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1430
+#: ui-gtk/UgtkApp.c:1412
 msgid "Image <IMG>"
 msgstr "Gambar <IMG>"
 
-#: ui-gtk/UgtkApp.c:1480
+#: ui-gtk/UgtkApp.c:1462
 msgid "Text File"
 msgstr "Berkas Teks"
 
-#: ui-gtk/UgtkApp.c:1535
+#: ui-gtk/UgtkApp.c:1517
 msgid "Import URLs from HTML file"
 msgstr "Mengimpor URLs dari berkas HTML"
 
-#: ui-gtk/UgtkApp.c:1541
+#: ui-gtk/UgtkApp.c:1523
 msgid "HTML file (*.htm, *.html)"
 msgstr "Berkas HTML (*.html)"
 
-#: ui-gtk/UgtkApp.c:1561
+#: ui-gtk/UgtkApp.c:1543
 msgid "Import URLs from text file"
 msgstr "Mengimpor URLs dari berkas teks"
 
-#: ui-gtk/UgtkApp.c:1567
+#: ui-gtk/UgtkApp.c:1549
 msgid "Plain text file"
 msgstr "Berkas text biasa"
 
-#: ui-gtk/UgtkApp.c:1585
+#: ui-gtk/UgtkApp.c:1567
 msgid "Export URLs to text file"
 msgstr "Ekspor URL ke berkas teks"
 
-#: ui-gtk/UgtkApp.c:1642
+#: ui-gtk/UgtkApp.c:1624
 msgid "No URLs found in clipboard."
 msgstr "Tidak ada URL ditemukan pada papan klip"
 
-#: ui-gtk/UgtkApp.c:1651
+#: ui-gtk/UgtkApp.c:1633
 msgid "All URLs had existed."
 msgstr "Semua URL telah ada"
 
-#: ui-gtk/UgtkApp.c:1734 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1716 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "Kesalahan "
 
-#: ui-gtk/UgtkApp.c:1736 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1718 ui-gtk/UgtkMenubar-ui.c:195 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "Pesan"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1740 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkApp.c:1722 ui-gtk/UgtkBatchDialog.c:73
 #: ui-gtk/UgtkFormatPicker.c:515 ui-gtk/UgtkNodeDialog.c:119
-#: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
+#: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:181
 msgid "_OK"
 msgstr "_OK"
 
-#: ui-gtk/UgtkApp.c:1752 ui-gtk/UgtkMenubar-ui.c:167
+#: ui-gtk/UgtkApp.c:1734 ui-gtk/UgtkMenubar-ui.c:172
 msgid "Settings"
 msgstr "Pengaturan"
 
 #. cancel button
 #. OK & cancel buttons
-#: ui-gtk/UgtkApp.c:1811 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkApp.c:1793 ui-gtk/UgtkBatchDialog.c:70
 #: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:511
 #: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
-#: ui-gtk/UgtkSettingDialog.c:175
+#: ui-gtk/UgtkSettingDialog.c:179
 msgid "_Cancel"
 msgstr "_Batal"
 
-#: ui-gtk/UgtkApp.c:1811
+#: ui-gtk/UgtkApp.c:1793
 msgid "Open _Settings"
 msgstr "_Buka Pengaturan"
 
-#: ui-gtk/UgtkApp.c:1812
+#: ui-gtk/UgtkApp.c:1794
 msgid "Download _Anyway"
 msgstr "_Unduh Tetap"
 
-#: ui-gtk/UgtkApp.c:1823
+#: ui-gtk/UgtkApp.c:1805
 msgid "This video needs yt-dlp"
 msgstr "Video ini memerlukan yt-dlp"
 
-#: ui-gtk/UgtkApp.c:1824
+#: ui-gtk/UgtkApp.c:1806
 msgid ""
 "uGet uses the free program yt-dlp to download videos from web pages. Open the"
 " settings to get it or to select where it is."
@@ -570,18 +599,21 @@ msgstr ""
 "uGet menggunakan program gratis yt-dlp untuk mengunduh video dari halaman "
 "web. Buka pengaturan untuk mengunduhnya atau memilih lokasinya."
 
-#: ui-gtk/UgtkApp.c:1834
+#: ui-gtk/UgtkApp.c:1816
 msgid "High quality needs ffmpeg"
 msgstr "Kualitas tinggi memerlukan ffmpeg"
 
-#: ui-gtk/UgtkApp.c:1835
+#: ui-gtk/UgtkApp.c:1817
 msgid ""
 "uGet uses the free program ffmpeg to join video and sound. Without it, videos"
 " are only available in low quality. Open the settings to get it or to select "
 "where it is."
-msgstr "uGet menggunakan program gratis ffmpeg untuk menggabungkan video dan audio. Tanpa program ini, video hanya tersedia dalam kualitas rendah. Buka pengaturan untuk mengunduhnya atau memilih lokasi penyimpanannya."
+msgstr ""
+"uGet menggunakan program gratis ffmpeg untuk menggabungkan video dan audio. "
+"Tanpa program ini, video hanya tersedia dalam kualitas rendah. Buka "
+"pengaturan untuk mengunduhnya atau memilih lokasi penyimpanannya."
 
-#: ui-gtk/UgtkApp.c:1920
+#: ui-gtk/UgtkApp.c:1902
 #, c-format
 msgid "Selected %d items"
 msgstr "Memilih %d items"
@@ -767,24 +799,24 @@ msgid "Password:"
 msgstr "Kata kunci"
 
 #: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:237
-#: ui-gtk/UgtkSettingForm.c:393
+#: ui-gtk/UgtkSettingForm.c:417
 msgid "Max download speed"
 msgstr "Kecepatan maks unduh"
 
 #: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkDownloadForm.c:196
-#: ui-gtk/UgtkSettingForm.c:238 ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkSettingForm.c:238 ui-gtk/UgtkSettingForm.c:418
 msgid "0 means no limit"
 msgstr "0 berarti tidak ada batasan"
 
 #: ui-gtk/UgtkDownloadForm.c:191 ui-gtk/UgtkDownloadForm.c:194
 #: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:238
-#: ui-gtk/UgtkSettingForm.c:240 ui-gtk/UgtkSettingForm.c:394
-#: ui-gtk/UgtkSettingForm.c:396
+#: ui-gtk/UgtkSettingForm.c:240 ui-gtk/UgtkSettingForm.c:418
+#: ui-gtk/UgtkSettingForm.c:420
 msgid "KiB/s"
 msgstr "KiB/s"
 
 #: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:239
-#: ui-gtk/UgtkSettingForm.c:395
+#: ui-gtk/UgtkSettingForm.c:419
 msgid "Max upload speed"
 msgstr "Kecepatan maks unggah"
 
@@ -902,293 +934,289 @@ msgstr "Semua format"
 msgid "Select quality"
 msgstr "Pilih kualitas"
 
-#: ui-gtk/UgtkMenubar-ui.c:83
+#: ui-gtk/UgtkMenubar-ui.c:88
 msgid "Text file import (.txt)"
 msgstr "Impor berkas teks (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:84
+#: ui-gtk/UgtkMenubar-ui.c:89
 msgid "HTML file import (.html)"
 msgstr "Impor berkas HTML (.html)"
 
-#: ui-gtk/UgtkMenubar-ui.c:85
+#: ui-gtk/UgtkMenubar-ui.c:90
 msgid "Export to Text File (.txt)"
 msgstr "Export ke berkas Text (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:86
+#: ui-gtk/UgtkMenubar-ui.c:91
 msgid "Batch Downloads"
 msgstr "Batch Downloads"
 
-#: ui-gtk/UgtkMenubar-ui.c:93
+#: ui-gtk/UgtkMenubar-ui.c:98
 msgid "Open category"
 msgstr "Buka kategori"
 
-#: ui-gtk/UgtkMenubar-ui.c:94
+#: ui-gtk/UgtkMenubar-ui.c:99
 msgid "Save category as"
 msgstr "Simpan kategori sebagai"
 
-#: ui-gtk/UgtkMenubar-ui.c:95
+#: ui-gtk/UgtkMenubar-ui.c:100
 msgid "Save all settings"
 msgstr "Simpan semua pengaturan"
 
-#: ui-gtk/UgtkMenubar-ui.c:101 ui-gtk/UgtkTrayIcon-win32.c:199
+#: ui-gtk/UgtkMenubar-ui.c:106 ui-gtk/UgtkTrayIcon-win32.c:199
 #: ui-gtk/UgtkTrayIcon.c:510
 msgid "Offline Mode"
 msgstr "Mode Offline"
 
-#: ui-gtk/UgtkMenubar-ui.c:107 ui-gtk/UgtkTrayIcon-win32.c:200
+#: ui-gtk/UgtkMenubar-ui.c:112 ui-gtk/UgtkTrayIcon-win32.c:200
 #: ui-gtk/UgtkTrayIcon.c:513
 msgid "Quit"
 msgstr "Keluar"
 
-#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkSummary.c:107
+#: ui-gtk/UgtkMenubar-ui.c:116 ui-gtk/UgtkSummary.c:107
 msgid "File"
 msgstr "Berkas"
 
 #. Clipboard options, skip/apply
 #. Section 3: Setting toggles
-#: ui-gtk/UgtkMenubar-ui.c:120 ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkMenubar-ui.c:125 ui-gtk/UgtkSettingForm.c:102
 #: ui-gtk/UgtkTrayIcon-win32.c:185 ui-gtk/UgtkTrayIcon.c:477
 msgid "Clipboard Monitor"
 msgstr "Pemantau Papan Klip"
 
-#: ui-gtk/UgtkMenubar-ui.c:121 ui-gtk/UgtkTrayIcon-win32.c:186
+#: ui-gtk/UgtkMenubar-ui.c:126 ui-gtk/UgtkTrayIcon-win32.c:186
 #: ui-gtk/UgtkTrayIcon.c:481
 msgid "Clipboard works quietly"
 msgstr "Papan klip bekerja diam - diam"
 
-#: ui-gtk/UgtkMenubar-ui.c:122 ui-gtk/UgtkTrayIcon-win32.c:187
+#: ui-gtk/UgtkMenubar-ui.c:127 ui-gtk/UgtkTrayIcon-win32.c:187
 #: ui-gtk/UgtkTrayIcon.c:485
 msgid "Command-line works quietly"
 msgstr "Baris perintah bekerja diam - diam"
 
-#: ui-gtk/UgtkMenubar-ui.c:123 ui-gtk/UgtkTrayIcon-win32.c:188
+#: ui-gtk/UgtkMenubar-ui.c:128 ui-gtk/UgtkTrayIcon-win32.c:188
 #: ui-gtk/UgtkTrayIcon.c:489
 msgid "Skip existing URI"
 msgstr "Lewati URL yang ada"
 
-#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkMenubar-ui.c:129 ui-gtk/UgtkSettingForm.c:184
 #: ui-gtk/UgtkTrayIcon-win32.c:189 ui-gtk/UgtkTrayIcon.c:493
 msgid "Apply recent download settings"
 msgstr "Terapkan pengaturan unduh baru-baru ini"
 
-#: ui-gtk/UgtkMenubar-ui.c:131
+#: ui-gtk/UgtkMenubar-ui.c:136
 msgid "Disable"
 msgstr "Nonaktifkan"
 
-#: ui-gtk/UgtkMenubar-ui.c:135
+#: ui-gtk/UgtkMenubar-ui.c:140
 msgid "Hibernate"
 msgstr "Hibernasi"
 
-#: ui-gtk/UgtkMenubar-ui.c:139
+#: ui-gtk/UgtkMenubar-ui.c:144
 msgid "Suspend"
 msgstr "Menangguhkan"
 
-#: ui-gtk/UgtkMenubar-ui.c:143
+#: ui-gtk/UgtkMenubar-ui.c:148
 msgid "Shutdown"
 msgstr "Matikan"
 
-#: ui-gtk/UgtkMenubar-ui.c:147
+#: ui-gtk/UgtkMenubar-ui.c:152
 msgid "Reboot"
 msgstr "Hidupkan Ulang"
 
-#: ui-gtk/UgtkMenubar-ui.c:151
+#: ui-gtk/UgtkMenubar-ui.c:156
 msgid "Custom"
 msgstr "Kustom"
 
-#: ui-gtk/UgtkMenubar-ui.c:156
+#: ui-gtk/UgtkMenubar-ui.c:161
 msgid "Remember"
 msgstr "Ingat pilihan ini"
 
-#: ui-gtk/UgtkMenubar-ui.c:157 ui-gtk/UgtkMenubar-ui.c:317
+#: ui-gtk/UgtkMenubar-ui.c:162 ui-gtk/UgtkMenubar-ui.c:322
 msgid "Help"
 msgstr "Bantuan"
 
-#: ui-gtk/UgtkMenubar-ui.c:160 ui-gtk/UgtkSettingForm.c:263
+#: ui-gtk/UgtkMenubar-ui.c:165 ui-gtk/UgtkSettingForm.c:263
 msgid "Completion Auto-Actions"
 msgstr "Penyelesaian Aksi Otomatis"
 
-#: ui-gtk/UgtkMenubar-ui.c:171
+#: ui-gtk/UgtkMenubar-ui.c:176
 msgid "Edit"
 msgstr "Edit"
 
-#: ui-gtk/UgtkMenubar-ui.c:178
+#: ui-gtk/UgtkMenubar-ui.c:183
 msgid "Toolbar"
 msgstr "Peralatan"
 
-#: ui-gtk/UgtkMenubar-ui.c:179
+#: ui-gtk/UgtkMenubar-ui.c:184
 msgid "Statusbar"
 msgstr "Barstatus"
 
-#: ui-gtk/UgtkMenubar-ui.c:181
+#: ui-gtk/UgtkMenubar-ui.c:186
 msgid "Summary"
 msgstr "Hasil"
 
-#: ui-gtk/UgtkMenubar-ui.c:186 ui-gtk/UgtkNodeView.c:689
+#: ui-gtk/UgtkMenubar-ui.c:191 ui-gtk/UgtkNodeView.c:689
 #: ui-gtk/UgtkSummary.c:103
 msgid "Name"
 msgstr "Nama"
 
-#: ui-gtk/UgtkMenubar-ui.c:187 ui-gtk/UgtkSummary.c:116
+#: ui-gtk/UgtkMenubar-ui.c:192 ui-gtk/UgtkSummary.c:116
 msgid "Folder"
 msgstr "Folder"
 
-#: ui-gtk/UgtkMenubar-ui.c:189 ui-gtk/UgtkMenubar-ui.c:210
-#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:388
+#: ui-gtk/UgtkMenubar-ui.c:194 ui-gtk/UgtkMenubar-ui.c:215
+#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:412
 #: ui-gtk/UgtkSummary.c:134
 msgid "URI"
 msgstr "URI"
 
-#: ui-gtk/UgtkMenubar-ui.c:191
+#: ui-gtk/UgtkMenubar-ui.c:196
 msgid "Summary Items"
 msgstr "Butir Ringkasan"
 
-#: ui-gtk/UgtkMenubar-ui.c:199 ui-gtk/UgtkNodeView.c:693
+#: ui-gtk/UgtkMenubar-ui.c:204 ui-gtk/UgtkNodeView.c:693
 msgid "Complete"
 msgstr "Selesai"
 
-#: ui-gtk/UgtkMenubar-ui.c:200
+#: ui-gtk/UgtkMenubar-ui.c:205
 msgid "Total"
 msgstr "Total"
 
-#: ui-gtk/UgtkMenubar-ui.c:201
+#: ui-gtk/UgtkMenubar-ui.c:206
 msgid "Percent"
 msgstr "Persentase"
 
-#: ui-gtk/UgtkMenubar-ui.c:202 ui-gtk/UgtkNodeView.c:705
+#: ui-gtk/UgtkMenubar-ui.c:207 ui-gtk/UgtkNodeView.c:705
 msgid "Elapsed"
 msgstr "Sudah berjalan"
 
-#: ui-gtk/UgtkMenubar-ui.c:203
+#: ui-gtk/UgtkMenubar-ui.c:208
 msgid "Remaining"
 msgstr "Sisa"
 
-#: ui-gtk/UgtkMenubar-ui.c:204 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkMenubar-ui.c:209 ui-gtk/UgtkNodeView.c:713
 #: ui-gtk/UgtkTrayIcon-win32.c:431
 msgid "Speed"
 msgstr "Kecepatan"
 
-#: ui-gtk/UgtkMenubar-ui.c:205
+#: ui-gtk/UgtkMenubar-ui.c:210
 msgid "Upload Speed"
 msgstr "Kecepatan Unggah"
 
-#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:721
+#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:721
 msgid "Uploaded"
 msgstr "Terunggah"
 
-#: ui-gtk/UgtkMenubar-ui.c:207 ui-gtk/UgtkNodeView.c:725
+#: ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:725
 msgid "Ratio"
 msgstr "Perbandingan"
 
-#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:741
+#: ui-gtk/UgtkMenubar-ui.c:216 ui-gtk/UgtkNodeView.c:741
 msgid "Added On"
 msgstr "Ditambahkan Pada"
 
-#: ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:745
+#: ui-gtk/UgtkMenubar-ui.c:217 ui-gtk/UgtkNodeView.c:745
 msgid "Completed On"
 msgstr "Selesai Pada"
 
-#: ui-gtk/UgtkMenubar-ui.c:213
+#: ui-gtk/UgtkMenubar-ui.c:218
 msgid "Download Columns"
 msgstr "Kolom Unduhan"
 
-#: ui-gtk/UgtkMenubar-ui.c:218
+#: ui-gtk/UgtkMenubar-ui.c:223
 msgid "View"
 msgstr "Tampilan"
 
-#: ui-gtk/UgtkMenubar-ui.c:226 ui-gtk/UgtkMenubar-ui.c:1137
+#: ui-gtk/UgtkMenubar-ui.c:231 ui-gtk/UgtkMenubar-ui.c:1146
 msgid "Delete Category"
 msgstr "Hapus Kategori"
 
-#: ui-gtk/UgtkMenubar-ui.c:244 ui-gtk/UgtkMenubar-ui.c:1158
+#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1167
 msgid "Delete Entry"
 msgstr "Hapus Entri"
 
-#: ui-gtk/UgtkMenubar-ui.c:245 ui-gtk/UgtkMenubar-ui.c:1159
+#: ui-gtk/UgtkMenubar-ui.c:250 ui-gtk/UgtkMenubar-ui.c:1168
 msgid "Delete Entry and File"
 msgstr "Hapis Entri dan Berkas"
 
-#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
+#: ui-gtk/UgtkMenubar-ui.c:253 ui-gtk/UgtkMenubar-ui.c:1171
 msgid "Open"
 msgstr "Buka"
 
-#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
+#: ui-gtk/UgtkMenubar-ui.c:254 ui-gtk/UgtkMenubar-ui.c:1172
 msgid "Open Containing Folder"
 msgstr "Buka Folder yang berisi"
 
-#: ui-gtk/UgtkMenubar-ui.c:254 ui-gtk/UgtkMenubar-ui.c:1168
+#: ui-gtk/UgtkMenubar-ui.c:259 ui-gtk/UgtkMenubar-ui.c:1177
 msgid "Force Start"
 msgstr "Mulai Paksa"
 
-#: ui-gtk/UgtkMenubar-ui.c:255 ui-gtk/UgtkMenubar-ui.c:1169
+#: ui-gtk/UgtkMenubar-ui.c:260 ui-gtk/UgtkMenubar-ui.c:1178
 msgid "Runnable"
 msgstr "Dapat dijalankan"
 
-#: ui-gtk/UgtkMenubar-ui.c:264 ui-gtk/UgtkMenubar-ui.c:1178
+#: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1187
 msgid "Move To"
 msgstr "Pindah Ke"
 
-#: ui-gtk/UgtkMenubar-ui.c:271 ui-gtk/UgtkMenubar-ui.c:1185
+#: ui-gtk/UgtkMenubar-ui.c:276 ui-gtk/UgtkMenubar-ui.c:1194
 msgid "Move to Top"
 msgstr "Pindahkan ke Atas"
 
-#: ui-gtk/UgtkMenubar-ui.c:272 ui-gtk/UgtkMenubar-ui.c:1186
+#: ui-gtk/UgtkMenubar-ui.c:277 ui-gtk/UgtkMenubar-ui.c:1195
 msgid "Move to Bottom"
 msgstr "Pindahkan ke Bawah"
 
-#: ui-gtk/UgtkMenubar-ui.c:279 ui-gtk/UgtkMenubar-ui.c:1193
+#: ui-gtk/UgtkMenubar-ui.c:284 ui-gtk/UgtkMenubar-ui.c:1202
 msgid "High"
 msgstr "Tinggi"
 
 #. colors
-#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
+#: ui-gtk/UgtkMenubar-ui.c:288 ui-gtk/UgtkMenubar-ui.c:1206
 #: ui-gtk/UgtkScheduleForm.c:124
 msgid "Normal"
 msgstr "Normal"
 
-#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
+#: ui-gtk/UgtkMenubar-ui.c:292 ui-gtk/UgtkMenubar-ui.c:1210
 msgid "Low"
 msgstr "Rendah"
 
-#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
+#: ui-gtk/UgtkMenubar-ui.c:296 ui-gtk/UgtkMenubar-ui.c:1214
 msgid "Priority"
 msgstr "Prioritas"
 
-#: ui-gtk/UgtkMenubar-ui.c:301
+#: ui-gtk/UgtkMenubar-ui.c:306
 msgid "Download"
 msgstr "Unduh"
 
-#: ui-gtk/UgtkMenubar-ui.c:308
+#: ui-gtk/UgtkMenubar-ui.c:313
 msgid "Documentation"
 msgstr "Dokumentasi"
 
-#: ui-gtk/UgtkMenubar-ui.c:309
+#: ui-gtk/UgtkMenubar-ui.c:314
 msgid "Report an Issue"
 msgstr "Laporkan Masalah"
 
-#: ui-gtk/UgtkMenubar-ui.c:310
+#: ui-gtk/UgtkMenubar-ui.c:315
 msgid "Check for Updates"
 msgstr "Periksa Update"
 
-#: ui-gtk/UgtkMenubar-ui.c:313 ui-gtk/UgtkTrayIcon-win32.c:194
+#: ui-gtk/UgtkMenubar-ui.c:318 ui-gtk/UgtkTrayIcon-win32.c:194
 #: ui-gtk/UgtkTrayIcon.c:502
 msgid "About"
 msgstr "Tentang"
 
-#: ui-gtk/UgtkMenubar-ui.c:1222
+#: ui-gtk/UgtkMenubar-ui.c:1231
 msgid "Copy"
 msgstr "Salin"
 
-#: ui-gtk/UgtkMenubar-ui.c:1223
+#: ui-gtk/UgtkMenubar-ui.c:1232
 msgid "Copy All"
 msgstr "SalinSemua"
 
-#: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
+#: ui-gtk/UgtkMenubar-ui.c:1253 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "tidak dinamai"
-
-#: ui-gtk/UgtkNodeDialog.c:147
-msgid "_Download"
-msgstr "_Unduh"
 
 #: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"
@@ -1461,11 +1489,11 @@ msgstr "Antarmuka Pengguna"
 msgid "Bandwidth"
 msgstr "Bandwidth"
 
-#: ui-gtk/UgtkSettingDialog.c:162 ui-gtk/UgtkSettingForm.c:377
+#: ui-gtk/UgtkSettingDialog.c:162 ui-gtk/UgtkSettingForm.c:401
 msgid "Plug-in"
 msgstr "Plug-In"
 
-#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:628
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:652
 msgid "Media"
 msgstr "Media"
 
@@ -1487,11 +1515,11 @@ msgstr "_Sertakan tautan halaman video"
 
 #. Nth category
 #. --category-index
-#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
+#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:363
 msgid "Default category index"
 msgstr "Index kategori standar"
 
-#: ui-gtk/UgtkSettingForm.c:110 ui-gtk/UgtkSettingForm.c:340
+#: ui-gtk/UgtkSettingForm.c:110 ui-gtk/UgtkSettingForm.c:364
 msgid "Adding to Nth category if no matched category."
 msgstr "Tambahkan ke kategori ke-N jika tidak ada kategori yang cocok."
 
@@ -1607,132 +1635,146 @@ msgstr "_Jarak"
 msgid "minutes"
 msgstr "menit"
 
-#. --quiet
+#: ui-gtk/UgtkSettingForm.c:334
+msgid "Updates"
+msgstr "Pembaruan"
+
 #: ui-gtk/UgtkSettingForm.c:336
+msgid "Check for new _versions"
+msgstr "Periksa _versi baru"
+
+#: ui-gtk/UgtkSettingForm.c:337
+msgid "Once a day. It sends no information about you or your computer"
+msgstr ""
+"Sekali sehari. Tidak ada informasi tentang Anda atau komputer Anda yang "
+"dikirim"
+
+#. --quiet
+#: ui-gtk/UgtkSettingForm.c:360
 msgid "Add downloads without asking"
 msgstr "Penambahan unduhan secara otomatis"
 
-#: ui-gtk/UgtkSettingForm.c:337
+#: ui-gtk/UgtkSettingForm.c:361
 msgid "Same as '--quiet'"
 msgstr "Sama seperti '--quiet'"
 
-#: ui-gtk/UgtkSettingForm.c:379
+#: ui-gtk/UgtkSettingForm.c:403
 msgid "Plug-in matching order:"
 msgstr "Urutan pengaya yang cocok:"
 
-#: ui-gtk/UgtkSettingForm.c:380
+#: ui-gtk/UgtkSettingForm.c:404
 msgid "aria2 is needed for BitTorrent and Metalink"
 msgstr "aria2 diperlukan untuk BitTorrent dan Metalink"
 
-#: ui-gtk/UgtkSettingForm.c:387
+#: ui-gtk/UgtkSettingForm.c:411
 msgid "Aria2 plug-in options"
 msgstr "Opsi pengaya Aria2"
 
-#: ui-gtk/UgtkSettingForm.c:389
+#: ui-gtk/UgtkSettingForm.c:413
 msgid "Secret token"
 msgstr "Token rahasia"
 
 #. Speed Limits
-#: ui-gtk/UgtkSettingForm.c:392
+#: ui-gtk/UgtkSettingForm.c:416
 msgid "Global speed limit for aria2 only"
 msgstr "Batas kecepatan global hanya untuk aria2 saja"
 
 #. aria2 works on local device
-#: ui-gtk/UgtkSettingForm.c:399
+#: ui-gtk/UgtkSettingForm.c:423
 msgid "Launch aria2 on local device"
 msgstr "Luncurkan aria2 pada perangkat lokal"
 
-#: ui-gtk/UgtkSettingForm.c:400
+#: ui-gtk/UgtkSettingForm.c:424
 msgid "_Launch aria2 on startup"
 msgstr "_Nyalakan aria2 pada startup"
 
-#: ui-gtk/UgtkSettingForm.c:401
+#: ui-gtk/UgtkSettingForm.c:425
 msgid "_Shutdown aria2 on exit"
 msgstr "_Matikan aria2 saat keluar"
 
-#: ui-gtk/UgtkSettingForm.c:404
+#: ui-gtk/UgtkSettingForm.c:428
 msgid "Path"
 msgstr "Lokasi"
 
-#: ui-gtk/UgtkSettingForm.c:405
+#: ui-gtk/UgtkSettingForm.c:429
 msgid "Arguments"
 msgstr "Argumen"
 
-#: ui-gtk/UgtkSettingForm.c:406
+#: ui-gtk/UgtkSettingForm.c:430
 msgid "You must restart uGet after modifying it."
 msgstr "Kamu harus hidupkan ulang uGet setelah memodifikasinya."
 
-#: ui-gtk/UgtkSettingForm.c:619 ui-gtk/UgtkSettingForm.c:621
+#: ui-gtk/UgtkSettingForm.c:643 ui-gtk/UgtkSettingForm.c:645
 msgid "Best"
 msgstr "Kualitas terbaik yang tersedia"
 
-#: ui-gtk/UgtkSettingForm.c:630
+#: ui-gtk/UgtkSettingForm.c:654
 msgid "_Find videos in web pages"
 msgstr "Pencarian _video di halaman web"
 
-#: ui-gtk/UgtkSettingForm.c:631
+#: ui-gtk/UgtkSettingForm.c:655
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
 msgstr ""
 "Kaca pembesar di bidang tautan unduhan baru menampilkan daftar format yang "
 "tersedia"
 
-#: ui-gtk/UgtkSettingForm.c:635
+#: ui-gtk/UgtkSettingForm.c:659
 msgid "Format"
 msgstr "Format"
 
-#: ui-gtk/UgtkSettingForm.c:637
+#: ui-gtk/UgtkSettingForm.c:661
 msgid "_Choose the best format automatically"
 msgstr "_Pemilihan format terbaik secara otomatis"
 
-#: ui-gtk/UgtkSettingForm.c:638
+#: ui-gtk/UgtkSettingForm.c:662
 msgid "Applies to pasted links"
 msgstr "Berlaku untuk tautan yang disisipkan"
 
-#: ui-gtk/UgtkSettingForm.c:640
+#: ui-gtk/UgtkSettingForm.c:664
 msgid "Max resolution:"
 msgstr "Resolusi maksimum:"
 
-#: ui-gtk/UgtkSettingForm.c:642
+#: ui-gtk/UgtkSettingForm.c:666
 msgid "Preferred container:"
 msgstr "Kontainer pilihan:"
 
 #. Programs
-#: ui-gtk/UgtkSettingForm.c:645
+#: ui-gtk/UgtkSettingForm.c:669
 msgid "Programs"
 msgstr "Program"
 
-#: ui-gtk/UgtkSettingForm.c:646
-msgid "Select yt-dlp"
-msgstr "Pilih yt-dlp"
-
-#: ui-gtk/UgtkSettingForm.c:647
-msgid "yt-dlp was not found. Install it or set its path above."
-msgstr "yt-dlp tidak ditemukan. Instal atau atur jalurnya di atas."
-
-#: ui-gtk/UgtkSettingForm.c:648
-msgid "Get yt-dlp"
-msgstr "Unduh yt-dlp"
-
-#: ui-gtk/UgtkSettingForm.c:649
-msgid "Select ffmpeg"
-msgstr "Pilih ffmpeg"
-
-#: ui-gtk/UgtkSettingForm.c:650
-msgid "ffmpeg was not found. Videos in high quality need it."
-msgstr "ffmpeg tidak ditemukan. Video berkualitas tinggi membutuhkannya."
-
-#: ui-gtk/UgtkSettingForm.c:651
-msgid "Get ffmpeg"
-msgstr "Unduh ffmpeg"
-
-#: ui-gtk/UgtkSettingForm.c:655
+#: ui-gtk/UgtkSettingForm.c:673
 msgid "Install both programs"
 msgstr "Instal kedua program tersebut"
 
-#: ui-gtk/UgtkSettingForm.c:656
+#: ui-gtk/UgtkSettingForm.c:674
 msgid "Run this command in a terminal"
 msgstr "Jalankan perintah ini di terminal"
+
+#: ui-gtk/UgtkSettingForm.c:676
+msgid "Select yt-dlp"
+msgstr "Pilih yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:677
+msgid "yt-dlp was not found. Install it or set its path above."
+msgstr "yt-dlp tidak ditemukan. Instal atau atur jalurnya di atas."
+
+#: ui-gtk/UgtkSettingForm.c:678
+msgid "Get yt-dlp"
+msgstr "Unduh yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:679
+msgid "Select ffmpeg"
+msgstr "Pilih ffmpeg"
+
+#: ui-gtk/UgtkSettingForm.c:680
+msgid "ffmpeg was not found. Videos in high quality need it."
+msgstr "ffmpeg tidak ditemukan. Video berkualitas tinggi membutuhkannya."
+
+#: ui-gtk/UgtkSettingForm.c:681
+msgid "Get ffmpeg"
+msgstr "Unduh ffmpeg"
 
 #: ui-gtk/UgtkSummary.c:59
 msgid "Select a download to see its details"

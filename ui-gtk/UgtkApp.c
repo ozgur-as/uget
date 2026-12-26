@@ -67,7 +67,6 @@ void  ugtk_app_init (UgtkApp* app, UgetRpc* rpc)
 	uget_app_set_config_dir ((UgetApp*) app, dir);
 	g_free (dir);
 
-	app->rss_builtin = uget_rss_new ();
 	ugtk_app_load (app);
 	ugtk_app_init_ui (app);
 	ugtk_app_init_callback (app);
@@ -96,7 +95,6 @@ void  ugtk_app_init (UgtkApp* app, UgetRpc* rpc)
 	app->recent.category_index = 0;
 	app->recent.info = ug_info_new(8, 0);
 	// RSS - no built-in feeds registered (old FeedBurner URLs are dead)
-	gtk_widget_set_visible(app->banner.self, FALSE);
 
 	uget_app_use_uri_hash ((UgetApp*) app);
 	ugtk_app_init_timeout (app);
@@ -124,7 +122,6 @@ void  ugtk_app_final (UgtkApp* app)
 	else
 		shutdown_now = FALSE;
 	ug_info_unref(app->recent.info);
-	uget_rss_unref (app->rss_builtin);
 	uget_app_final ((UgetApp*) app);
 	// plug-in finalize
 	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_SHUTDOWN_NOW,
@@ -147,12 +144,6 @@ int   ugtk_app_save (UgtkApp* app)
 	ug_create_dir_all (app->config_dir, -1);
 	file = g_build_filename (app->config_dir, "Setting.json", NULL);
 	if (ugtk_setting_save (&app->setting, file) == FALSE)
-		result = FALSE;
-	g_free (file);
-
-	// RSS
-	file = g_build_filename (app->config_dir, "RSS-built-in.json", NULL);
-	if (uget_rss_save_feeds (app->rss_builtin, file) == FALSE)
 		result = FALSE;
 	g_free (file);
 
@@ -209,9 +200,9 @@ void  ugtk_app_load (UgtkApp* app)
 		                7*24 - app->setting.scheduler.state.length);
 	}
 
-	// RSS
+	// addresses of old news feeds, uGet 2.2.3 created this file
 	file = g_build_filename (app->config_dir, "RSS-built-in.json", NULL);
-	uget_rss_load_feeds (app->rss_builtin, file);
+	ug_unlink (file);
 	g_free (file);
 
 //	uget_app_load_categories ((UgetApp*) app, ugtk_get_config_dir ());
@@ -275,8 +266,6 @@ void  ugtk_app_get_window_setting (UgtkApp* app, UgtkSetting* setting)
 	if (app->setting.window.summary)
 		setting->window.paned_position_v = gtk_paned_get_position (app->window.vpaned);
 
-	// banner
-	setting->window.banner = gtk_widget_get_visible (app->banner.self);
 	// traveler
 	setting->window.nth_category = app->traveler.category.cursor.pos;
 	setting->window.nth_state    = app->traveler.state.cursor.pos;
@@ -323,8 +312,6 @@ void  ugtk_app_set_window_setting (UgtkApp* app, UgtkSetting* setting)
 			setting->window.category);
 	gtk_widget_set_visible (app->summary.self,
 			setting->window.summary);
-	gtk_widget_set_visible (app->banner.self,
-			setting->window.banner);
 	// Summary
 	app->summary.visible.name     = setting->summary.name;
 	app->summary.visible.folder   = setting->summary.folder;

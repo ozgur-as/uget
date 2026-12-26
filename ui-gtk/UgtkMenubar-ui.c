@@ -36,8 +36,13 @@
  *
  */
 
+#ifdef HAVE_CONFIG_H
+#include <config.h>
+#endif
+
 #include <UgtkMenubar.h>
 #include <UgtkApp.h>
+#include <UgtkUpdate.h>
 #include <UgtkAboutDialog.h>
 #include <UgtkConfirmDialog.h>
 #include <UgtkNodeView.h>
@@ -620,7 +625,11 @@ static void on_action_help_report_bug (GSimpleAction *action, GVariant *paramete
 }
 
 static void on_action_help_check_updates (GSimpleAction *action, GVariant *parameter, gpointer user_data) {
+#ifdef HAVE_UPDATE_CHECK
+    ugtk_update_check ((UgtkApp*) user_data);
+#else
     open_url_in_browser ("https://github.com/ozgur-as/uget/releases");
+#endif
 }
 
 static void on_action_help_about (GSimpleAction *action, GVariant *parameter, gpointer user_data) {

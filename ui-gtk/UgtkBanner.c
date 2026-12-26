@@ -1,7 +1,6 @@
 /*
  *
- *   Copyright (C) 2005-2020 by C.H. Huang
- *   plushuang.tw@gmail.com
+ *   Copyright (C) 2026 by Ozgur As
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -34,111 +33,78 @@
  *
  */
 
-#include <UgUtil.h>
-#include <UgtkUtil.h>
 #include <UgtkBanner.h>
 
 #include <glib/gi18n.h>
 
-static GdkCursor* hand_cursor = NULL;
-static GdkCursor* regular_cursor = NULL;
-
-static GtkWidget* create_x_button (UgtkBanner* banner);
-
-void ugtk_banner_init (struct UgtkBanner* banner)
+static void  on_button_clicked (GtkButton* button, UgtkBanner* banner)
 {
-	hand_cursor = gdk_cursor_new_from_name ("pointer", NULL);
-	regular_cursor = gdk_cursor_new_from_name ("text", NULL);
+	UgtkBannerResponse  response = UGTK_BANNER_CLOSED;
 
-	banner->self = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-	banner->buffer = gtk_text_buffer_new (NULL);
-	banner->tag_link = gtk_text_buffer_create_tag (banner->buffer, NULL,
-			"underline", PANGO_UNDERLINE_SINGLE,
-			NULL);
-
-	banner->text_view = (GtkTextView*) gtk_text_view_new_with_buffer (banner->buffer);
-	g_object_unref (banner->buffer);
-	gtk_text_view_set_cursor_visible (banner->text_view, FALSE);
-	gtk_text_view_set_editable (banner->text_view, FALSE);
-	gtk_box_append (GTK_BOX (banner->self), GTK_WIDGET (banner->text_view));
-	// close button
-	gtk_box_prepend (GTK_BOX (banner->self), create_x_button (banner));
-
-	banner->show_builtin = 0;
-	banner->rss.self = NULL;
-	banner->rss.feed = NULL;
-	banner->rss.item = NULL;
-}
-
-int  ugtk_banner_show_rss (UgtkBanner* banner, UgetRss* urss)
-{
-	banner->rss.self = urss;
-	banner->rss.feed = NULL;
-	banner->rss.item = NULL;
-
-	banner->rss.feed = uget_rss_find_updated (urss, NULL);
-	if (banner->rss.feed)
-		banner->rss.item = uget_rss_feed_find (banner->rss.feed, banner->rss.feed->checked);
-	if (banner->rss.item)
-		ugtk_banner_show (banner, banner->rss.item->title, banner->rss.item->link);
-	else {
-		gtk_widget_set_visible (banner->self, FALSE);
-		return FALSE;
-	}
-	return TRUE;
-}
-
-void  ugtk_banner_show (UgtkBanner* banner, const char* title, const char* url)
-{
-	GtkTextIter iter;
-
-	gtk_text_buffer_set_text(banner->buffer, "", 0);
-	gtk_text_buffer_get_iter_at_offset (banner->buffer, &iter, 0);
-	gtk_text_buffer_insert (banner->buffer, &iter, "  ", 2);
-
-	g_free (banner->link);
-	if (url == NULL) {
-		banner->link = NULL;
-		gtk_text_buffer_insert (banner->buffer, &iter, title, -1);
-	}
-	else {
-		banner->link = g_strdup (url);
-		gtk_text_buffer_insert_with_tags (banner->buffer, &iter,
-				title, -1, banner->tag_link, NULL);
-	}
-	gtk_widget_set_visible(banner->self, TRUE);
-}
-
-
-// ----------------------------------------------------------------------------
-// static functions
-
-static void
-on_x_button_clicked (GtkButton* button, UgtkBanner* banner)
-{
-	if (banner->rss.self) {
-		if (banner->rss.feed && banner->rss.item)
-			banner->rss.feed->checked = banner->rss.item->updated;
-		ugtk_banner_show_rss (banner, banner->rss.self);
-		return;
-	}
-
-
+	if (button == banner->accept_button)
+		response = UGTK_BANNER_ACCEPTED;
+	else if (button == banner->skip_button)
+		response = UGTK_BANNER_SKIPPED;
 	gtk_widget_set_visible (banner->self, FALSE);
+	if (banner->func)
+		banner->func (response, banner->data);
 }
 
-static GtkWidget* create_x_button (UgtkBanner* banner)
+static GtkWidget*  add_button (UgtkBanner* banner, GtkWidget* button)
 {
-	GtkWidget* event_box;
-	GtkWidget* label;
-
-	label = gtk_label_new (" X ");
-	event_box = gtk_button_new ();
-	gtk_button_set_has_frame (GTK_BUTTON (event_box), FALSE);
-	gtk_button_set_child (GTK_BUTTON (event_box), label);
-
-	g_signal_connect (event_box, "clicked",
-			G_CALLBACK (on_x_button_clicked), banner);
-	return event_box;
+	gtk_button_set_use_underline (GTK_BUTTON (button), TRUE);
+	gtk_widget_set_valign (button, GTK_ALIGN_CENTER);
+	g_signal_connect (button, "clicked", G_CALLBACK (on_button_clicked), banner);
+	gtk_box_append (GTK_BOX (banner->self), button);
+	return button;
 }
 
+void  ugtk_banner_init (UgtkBanner* banner)
+{
+	GtkWidget*  widget;
+
+	banner->self = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+	gtk_widget_add_css_class (banner->self, "uget-banner");
+	gtk_widget_set_visible (banner->self, FALSE);
+
+	widget = gtk_label_new (NULL);
+	gtk_widget_add_css_class (widget, "uget-banner-title");
+	banner->title = GTK_LABEL (widget);
+	gtk_box_append (GTK_BOX (banner->self), widget);
+
+	widget = gtk_label_new (NULL);
+	gtk_label_set_xalign (GTK_LABEL (widget), 0.0);
+	gtk_label_set_wrap (GTK_LABEL (widget), TRUE);
+	gtk_label_set_lines (GTK_LABEL (widget), 2);
+	gtk_label_set_ellipsize (GTK_LABEL (widget), PANGO_ELLIPSIZE_END);
+	gtk_widget_set_hexpand (widget, TRUE);
+	banner->message = GTK_LABEL (widget);
+	gtk_box_append (GTK_BOX (banner->self), widget);
+
+	widget = add_button (banner, gtk_button_new ());
+	gtk_button_set_has_frame (GTK_BUTTON (widget), FALSE);
+	banner->skip_button = GTK_BUTTON (widget);
+
+	widget = add_button (banner, gtk_button_new ());
+	gtk_widget_add_css_class (widget, "suggested-action");
+	banner->accept_button = GTK_BUTTON (widget);
+
+	widget = add_button (banner, gtk_button_new_from_icon_name ("window-close-symbolic"));
+	gtk_button_set_has_frame (GTK_BUTTON (widget), FALSE);
+	gtk_widget_set_tooltip_text (widget, _("Close"));
+}
+
+void  ugtk_banner_show (UgtkBanner* banner, const char* title,
+                        const char* message,
+                        const char* accept_label, const char* skip_label,
+                        UgtkBannerFunc func, gpointer data)
+{
+	gtk_label_set_text (banner->title, title);
+	gtk_label_set_text (banner->message, message ? message : "");
+	gtk_widget_set_tooltip_text (GTK_WIDGET (banner->message), message);
+	gtk_button_set_label (banner->accept_button, accept_label);
+	gtk_button_set_label (banner->skip_button, skip_label);
+	banner->func = func;
+	banner->data = data;
+	gtk_widget_set_visible (banner->self, TRUE);
+}

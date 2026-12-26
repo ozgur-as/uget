@@ -245,6 +245,16 @@ struct UgtkSetting
 		char*  on_error;
 	} completion;
 
+	struct UgtkUpdateSetting
+	{
+		int      enable;
+		int64_t  time;      // last check
+		char*    version;   // last release
+		char*    message;   // announcement about it or NULL
+		char*    skipped;   // user doesn't want this version
+		int64_t  closed;    // time when the user closed the message
+	} update;
+
 	struct UgtkAutoSaveSetting
 	{
 		int    enable;

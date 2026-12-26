@@ -354,6 +354,26 @@ static const UgEntry  UgtkCompletionSettingEntry[] =
 };
 
 // ----------------------------------------------------------------------------
+// UgtkUpdateSetting
+
+static const UgEntry  UgtkUpdateSettingEntry[] =
+{
+	{"enable",   offsetof (struct UgtkUpdateSetting, enable),
+			UG_ENTRY_BOOL,    NULL,   NULL},
+	{"time",     offsetof (struct UgtkUpdateSetting, time),
+			UG_ENTRY_INT64,   NULL,   NULL},
+	{"version",  offsetof (struct UgtkUpdateSetting, version),
+			UG_ENTRY_STRING,  NULL,   NULL},
+	{"message",  offsetof (struct UgtkUpdateSetting, message),
+			UG_ENTRY_STRING,  NULL,   NULL},
+	{"skipped",  offsetof (struct UgtkUpdateSetting, skipped),
+			UG_ENTRY_STRING,  NULL,   NULL},
+	{"closed",   offsetof (struct UgtkUpdateSetting, closed),
+			UG_ENTRY_INT64,   NULL,   NULL},
+	{NULL},    // null-terminated
+};
+
+// ----------------------------------------------------------------------------
 // UgtkSetting
 
 static const UgEntry  UgtkSettingEntry[] =
@@ -382,6 +402,9 @@ static const UgEntry  UgtkSettingEntry[] =
 
 	{"Completion",      offsetof (UgtkSetting, completion),
 			UG_ENTRY_OBJECT, (void*) UgtkCompletionSettingEntry, NULL},
+
+	{"Update",          offsetof (UgtkSetting, update),
+			UG_ENTRY_OBJECT, (void*) UgtkUpdateSettingEntry, NULL},
 
 	{"FolderHistory",   offsetof (UgtkSetting, folder_history),
 			UG_ENTRY_ARRAY, ug_json_parse_list_string,  ug_json_write_list_string},
@@ -416,6 +439,8 @@ void  ugtk_setting_init (UgtkSetting* setting)
 	setting->resolver.auto_pick = FALSE;
 	setting->resolver.path = NULL;          // NULL = look up in PATH
 	setting->resolver.ffmpeg_path = NULL;
+
+	setting->update.enable = TRUE;
 }
 
 void  ugtk_setting_reset (UgtkSetting* setting)
@@ -536,6 +561,7 @@ void  ugtk_setting_reset (UgtkSetting* setting)
 	setting->completion.action = 0;
 	setting->completion.command = NULL;
 	setting->completion.on_error = NULL;
+	setting->update.enable = TRUE;
 	setting->auto_save.enable = TRUE;
 	setting->auto_save.interval = 3;
 

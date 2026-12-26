@@ -132,6 +132,18 @@ void  ugtk_auto_save_form_set (struct UgtkAutoSaveForm* asform, UgtkSetting* set
 void  ugtk_auto_save_form_get (struct UgtkAutoSaveForm* asform, UgtkSetting* setting);
 
 // ----------------------------------------------------------------------------
+// UgtkUpdateForm
+struct UgtkUpdateForm
+{
+	GtkWidget*  self;
+	GtkSwitch*  enable;
+};
+
+void  ugtk_update_form_init (struct UgtkUpdateForm* upform);
+void  ugtk_update_form_set (struct UgtkUpdateForm* upform, UgtkSetting* setting);
+void  ugtk_update_form_get (struct UgtkUpdateForm* upform, UgtkSetting* setting);
+
+// ----------------------------------------------------------------------------
 // UgtkCommandlineForm
 struct UgtkCommandlineForm
 {

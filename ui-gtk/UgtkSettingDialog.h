@@ -74,6 +74,7 @@ struct UgtkSettingDialog
 	struct UgtkBandwidthForm      bandwidth;
 	struct UgtkCompletionForm     completion;
 	struct UgtkAutoSaveForm       auto_save;
+	struct UgtkUpdateForm         update;
 	struct UgtkScheduleForm       scheduler;
 	struct UgtkCommandlineForm    commandline;
 	struct UgtkPluginForm         plugin;

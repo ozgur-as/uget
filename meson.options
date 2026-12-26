@@ -28,6 +28,6 @@ option('gnutls', type: 'boolean', value: false,
 option('unix_socket', type: 'boolean', value: false,
        description: 'Use UNIX domain socket for JSON-RPC')
 
-# RSS notify feature
-option('rss_notify', type: 'boolean', value: true,
-       description: 'Enable RSS notification support')
+# Packages of distributions and Flatpak are updated by other programs
+option('update_check', type: 'feature', value: 'auto',
+       description: 'Tell the user about new versions (auto: only on Windows)')

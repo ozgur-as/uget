@@ -164,6 +164,10 @@ UgtkSettingDialog*  ugtk_setting_dialog_new (const gchar* title, GtkWindow* pare
 	add_page (dialog, _("Media"), dialog->resolver.self);
 	ugtk_auto_save_form_init (&dialog->auto_save);
 	page = add_page (dialog, _("Others"), dialog->auto_save.self);
+#ifdef HAVE_UPDATE_CHECK
+	ugtk_update_form_init (&dialog->update);
+	gtk_box_append (page, dialog->update.self);
+#endif
 	ugtk_commandline_form_init (&dialog->commandline);
 	gtk_box_append (page, dialog->commandline.self);
 	ugtk_completion_form_init (&dialog->completion);
@@ -208,6 +212,9 @@ void  ugtk_setting_dialog_set (UgtkSettingDialog* dialog, UgtkSetting* setting)
 	ugtk_user_interface_form_set (&dialog->ui, setting);
 	ugtk_completion_form_set (&dialog->completion, setting);
 	ugtk_auto_save_form_set (&dialog->auto_save, setting);
+#ifdef HAVE_UPDATE_CHECK
+	ugtk_update_form_set (&dialog->update, setting);
+#endif
 	ugtk_commandline_form_set (&dialog->commandline, setting);
 	ugtk_plugin_form_set (&dialog->plugin, setting);
 	ugtk_resolver_form_set (&dialog->resolver, setting);
@@ -221,6 +228,9 @@ void  ugtk_setting_dialog_get (UgtkSettingDialog* dialog, UgtkSetting* setting)
 	ugtk_user_interface_form_get (&dialog->ui, setting);
 	ugtk_completion_form_get (&dialog->completion, setting);
 	ugtk_auto_save_form_get (&dialog->auto_save, setting);
+#ifdef HAVE_UPDATE_CHECK
+	ugtk_update_form_get (&dialog->update, setting);
+#endif
 	ugtk_commandline_form_get (&dialog->commandline, setting);
 	ugtk_plugin_form_get (&dialog->plugin, setting);
 	ugtk_resolver_form_get (&dialog->resolver, setting);

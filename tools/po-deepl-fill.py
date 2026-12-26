@@ -144,6 +144,17 @@ PER_STRING_CONTEXT = {
                          "only its icon in the system tray, not its window.",
     "uGet stays in the tray": "Hint. The icon of uGet stays in the system tray.",
     "Requires yt-dlp": "Hint. yt-dlp is the name of a program.",
+    "uGet %s is available": "Message about a new version of the application. %s "
+                            "is the version number.",
+    "_Skip This Version": "Button (verb). The user does not want to install "
+                          "this version of the application.",
+    "Close": "Tooltip (verb) of the button that closes a message.",
+    "Updates": "Heading (plural noun) in the settings, about new versions of the "
+               "application.",
+    "Check for new _versions": "Label of a switch. The application looks for new "
+                               "versions of itself.",
+    "Once a day. It sends no information about you or your computer":
+            "Hint below the switch 'Check for new versions'. 'It' is the check.",
     "Select quality": "Title of a window that lists the qualities of a video: "
                       "2160p, 1080p, 720p.",
     "Video": "Heading (noun) above the list of video qualities.",

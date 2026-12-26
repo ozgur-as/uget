@@ -127,8 +127,9 @@ if use_gnutls
   conf_data.set('USE_GNUTLS', 1)
 endif
 
-if get_option('rss_notify')
-  conf_data.set('HAVE_RSS_NOTIFY', 1)
+if get_option('update_check').enabled() or (
+    get_option('update_check').auto() and host_machine.system() == 'windows')
+  conf_data.set('HAVE_UPDATE_CHECK', 1)
 endif
 if get_option('unix_socket')
   conf_data.set('USE_UNIX_DOMAIN_SOCKET', 1)

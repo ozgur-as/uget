@@ -324,6 +324,30 @@ void  ugtk_auto_save_form_get (struct UgtkAutoSaveForm* asform, UgtkSetting* set
 }
 
 // ----------------------------------------------------------------------------
+// UgtkUpdateForm
+//
+void  ugtk_update_form_init (struct UgtkUpdateForm* upform)
+{
+	GtkListBox*  card;
+
+	upform->self = form_new ();
+	card = ugtk_card_new (GTK_BOX (upform->self), _("Updates"), NULL);
+	upform->enable = ugtk_card_add_switch (card,
+			_("Check for new _versions"),
+			_("Once a day. It sends no information about you or your computer"));
+}
+
+void  ugtk_update_form_set (struct UgtkUpdateForm* upform, UgtkSetting* setting)
+{
+	gtk_switch_set_active (upform->enable, setting->update.enable);
+}
+
+void  ugtk_update_form_get (struct UgtkUpdateForm* upform, UgtkSetting* setting)
+{
+	setting->update.enable = gtk_switch_get_active (upform->enable);
+}
+
+// ----------------------------------------------------------------------------
 // UgtkCommandlineForm
 //
 void  ugtk_commandline_form_init (struct UgtkCommandlineForm* clform)

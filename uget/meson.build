@@ -3,7 +3,6 @@
 
 uget_sources = files(
   'UgetSequence.c',
-  'UgetRss.c',
   'UgetRpc.c',
   'UgetOption.c',
   'UgetData.c',
@@ -20,6 +19,7 @@ uget_sources = files(
   'UgetCurl.c',
   'UgetAria2.c',
   'UgetResolver.c',
+  'UgetUpdate.c',
   'UgetPluginCurl.c',
   'UgetPluginAria2.c',
   'UgetPluginAgent.c',

@@ -13,6 +13,7 @@ ui_gtk_sources = files(
   'UgtkTraveler.c',
   'UgtkSummary.c',
   'UgtkBanner.c',
+  'UgtkUpdate.c',
   'UgtkSequence.c',
   'UgtkSelector.c',
   'UgtkProxyForm.c',
