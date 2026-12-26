@@ -659,13 +659,19 @@ static UgThreadResult  plugin_thread(UgetPluginCurl* plugin)
 	if (load_file_info(plugin)) {
 		uget_curl_open_file(ugcurl, plugin->file.path);
 		ugcurl->beg = plugin->segment.beg;
-		uget_a2cf_lack(&plugin->aria2.ctrl,
-		               (uint64_t*) &ugcurl->beg,
-		               (uint64_t*) &ugcurl->end);
-		plugin->segment.beg = ugcurl->end;
 		// plugin_sync() will set foreign UgetCommon::name
 		plugin->file_renamed = TRUE;
 		plugin->synced = FALSE;
+		if (uget_a2cf_lack(&plugin->aria2.ctrl,
+		                   (uint64_t*) &ugcurl->beg,
+		                   (uint64_t*) &ugcurl->end) == FALSE)
+		{
+			// All data were saved before plug-in was stopped.
+			uget_curl_free(ugcurl);
+			complete_file(plugin);
+			goto exit;
+		}
+		plugin->segment.beg = ugcurl->end;
 	}
 	else {
 		clear_file_info(plugin);
@@ -950,6 +956,7 @@ static UgThreadResult  plugin_thread(UgetPluginCurl* plugin)
 		plugin->synced = FALSE;
 	}
 
+exit:
 	// free segment list
 	ug_list_foreach(&plugin->segment.list, (UgForeachFunc) uget_curl_free, NULL);
 	ug_list_clear(&plugin->segment.list, FALSE);
@@ -1091,6 +1098,13 @@ static int prepare_file(UgetCurl* ugcurl, UgetPluginCurl* plugin)
 				if (plugin->aria2.ctrl.total_len == plugin->file.size) {
 					plugin->aria2.path = ctrl_path;
 					plugin->base.download = uget_a2cf_completed(&plugin->aria2.ctrl);
+					// Nothing can be requested if all data were saved,
+					// download the file again.
+					if (plugin->base.download == plugin->file.size) {
+						uget_a2cf_clear(&plugin->aria2.ctrl);
+						uget_a2cf_init(&plugin->aria2.ctrl, plugin->file.size);
+						plugin->base.download = 0;
+					}
 					plugin->size.download = plugin->base.download;
 					break;
 				}

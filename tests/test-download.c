@@ -33,6 +33,7 @@
 #include <UgetData.h>
 #include <UgetEvent.h>
 #include <UgetFiles.h>
+#include <UgetA2cf.h>
 #include <UgetPluginCurl.h>
 
 // ----------------------------------------------------------------------------
@@ -370,6 +371,19 @@ static void create_file(const char* name, const char* text)
 	g_free(path);
 }
 
+static void create_filled(const char* name, gsize size, char fill)
+{
+	char*  path;
+	char*  data;
+
+	path = g_build_filename(folder, name, NULL);
+	data = g_malloc(size);
+	memset(data, fill, size);
+	assert(g_file_set_contents(path, data, size, NULL));
+	g_free(data);
+	g_free(path);
+}
+
 static void clear_folder(void)
 {
 	GDir*        dir = g_dir_open(folder, 0, NULL);
@@ -529,6 +543,46 @@ static void test_resume(void)
 	result_clear(&result);
 }
 
+// All data were saved, but program was stopped before file was completed.
+static void test_resume_finished(void)
+{
+	Result       result = {0};
+	UgetA2cf     ctrl = {0};
+	UgInfo*      info;
+	UgetCommon*  common;
+	char*        path;
+	int          is_new;
+
+	for (is_new = FALSE;  is_new <= TRUE;  is_new++) {
+		info = create_partial(NULL, 'a');
+		set_route(0, "/part.bin", 200, NULL, FULL_SIZE, 'a');
+		if (is_new) {
+			// add the same URI again
+			ug_info_unref(info);
+			info = create_info("/part.bin", NULL);
+		}
+		create_filled("part.bin", FULL_SIZE, 'a');
+		path = g_build_filename(folder, "part.bin.aria2", NULL);
+		assert(uget_a2cf_load(&ctrl, path));
+		uget_a2cf_fill(&ctrl, 0, FULL_SIZE);
+		assert(uget_a2cf_completed(&ctrl) == FULL_SIZE);
+		assert(uget_a2cf_save(&ctrl, path));
+		uget_a2cf_clear(&ctrl);
+		g_free(path);
+
+		download(info, &result);
+		assert(result.error == NULL);
+		assert(result.completed);
+		common = ug_info_get(info, UgetCommonInfo);
+		assert(g_strcmp0(common->file, "part.bin") == 0);
+		assert(file_is_filled("part.bin", FULL_SIZE, 'a'));
+		assert(file_exists("part.bin.aria2") == FALSE);
+		ug_info_unref(info);
+		clear_folder();
+	}
+	result_clear(&result);
+}
+
 // server doesn't send file size when resuming
 static void test_resume_unknown_size(void)
 {
@@ -670,6 +724,7 @@ int main(void)
 
 	test_rename_existing();
 	test_resume();
+	test_resume_finished();
 	test_resume_unknown_size();
 	test_redirect_error();
 	test_redirect_split();
