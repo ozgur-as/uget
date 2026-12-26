@@ -7,7 +7,7 @@ Add definition HAVE_GLIB if your program works with glib.
 
 uget (LGPL)
 This is is application core logic. (see functions defined in UgetApp.h)
-It contains curl and aria2 plug-in, download control, command line, and Queuing.
+It contains plug-ins for curl, aria2, yt-dlp and MEGA, download control, command line, and Queuing.
 Add definition HAVE_GLIB if your program works with glib.
 Add definition NDEBUG to disable debug code & message in plug-in.
 Add definition NO_RETRY_IF_CONNECT_FAILED to disable retry if connection failed.

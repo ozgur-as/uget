@@ -45,9 +45,10 @@
 
 -------------------------------------------------------------------------------
 
-1 category has 1 json file. Below is sample file.
+Each category has a JSON file in the folder "category" of the configuration
+folder. Below is a sample file.
 
-Category-Home.json
+category/0000.json
 {
    "info": {
       "category": {},
@@ -68,7 +69,7 @@ Category-Home.json
             "files": {
                "list" : [
                   {
-                     "name": "download-file1.zip",
+                     "path": "/home/user/download-file1.zip",
                      "type": 0
                   }
                ]

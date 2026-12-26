@@ -24,8 +24,9 @@ distributions work if they provide the versions below. Ubuntu 24.04 LTS
 - OpenSSL or libgcrypt (only for the MEGA plugin, which is disabled by default)
 
 **Runtime only (not needed to build):**
-- yt-dlp — external extractor for media-site downloads (used by `UgetResolver` and the ytdlp plugin)
-- aria2 — optional alternative download backend (aria2 plugin)
+- yt-dlp — videos from web pages
+- ffmpeg — joins video and sound for yt-dlp
+- aria2 — BitTorrent, Metalink and an alternative download backend
 
 #### Debian / Ubuntu
 

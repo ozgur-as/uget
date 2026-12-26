@@ -13,6 +13,7 @@
       <li>Batch downloads</li>
       <li>Downloads queue with categories</li>
       <li>Pause and resume downloads</li>
+      <li>Videos from web pages with yt-dlp</li>
       <li>Scheduler</li>
       <li>aria2 integration for BitTorrent and metalink</li>
       <li>Multiple protocols (HTTP, HTTPS, FTP)</li>
@@ -34,6 +35,16 @@
   <provides>
     <binary>uget-gtk</binary>
   </provides>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Main window</caption>
+      <image>https://raw.githubusercontent.com/ozgur-as/uget/master/doc/main-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Qualities of a video</caption>
+      <image>https://raw.githubusercontent.com/ozgur-as/uget/master/doc/quality-light.png</image>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">uget-gtk.desktop</launchable>
   <content_rating type="oars-1.1" />
   <releases>
@@ -41,13 +52,12 @@
     <release version="2.3.0" type="development" date="2026-07-17">
       <description>
         <ul>
-          <li>Migrated entire UI from GTK3 to GTK4</li>
-          <li>Migrated build system from Autotools to Meson</li>
-          <li>Full Wayland support</li>
-          <li>System tray via StatusNotifierItem (no GTK3 dependency)</li>
-          <li>Modern OpenSSL and libcurl APIs</li>
-          <li>Added install targets and i18n locale compilation</li>
-          <li>Fixed all compiler and runtime warnings</li>
+          <li>New design of all windows, based on GTK 4</li>
+          <li>Works on Wayland</li>
+          <li>Videos from YouTube and other sites with yt-dlp, with a list of qualities</li>
+          <li>Updated translations</li>
+          <li>Installer and portable version for Windows</li>
+          <li>Fixed downloads that failed or never ended when they were resumed</li>
         </ul>
       </description>
     </release>
