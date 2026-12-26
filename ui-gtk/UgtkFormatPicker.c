@@ -31,6 +31,7 @@ typedef struct {
 	GtkWidget*  page;
 	GArray*     choices;       // UgetFormatChoice
 	GPtrArray*  buttons;       // GtkCheckButton for each choice
+	GtkWidget*  group;         // hidden, a single button needs a group too
 	int         selected;      // index of choices or -1
 } FormatPage;
 
@@ -222,6 +223,8 @@ static void picker_finish (FormatPicker* picker, gboolean accepted)
 	g_array_unref (picker->all.choices);
 	g_ptr_array_unref (picker->simple.buttons);
 	g_ptr_array_unref (picker->all.buttons);
+	g_object_unref (picker->simple.group);
+	g_object_unref (picker->all.group);
 	g_free (picker);
 }
 
@@ -376,10 +379,8 @@ static void  add_page (FormatPicker* picker, FormatPage* page)
 		check = add_choice (choice->video ? video : audio, choice, detail,
 				recommended);
 		g_object_set_data (G_OBJECT (check), "uget-index", GINT_TO_POINTER (i));
-		if (i > 0) {
-			gtk_check_button_set_group (GTK_CHECK_BUTTON (check),
-					g_ptr_array_index (page->buttons, 0));
-		}
+		gtk_check_button_set_group (GTK_CHECK_BUTTON (check),
+				GTK_CHECK_BUTTON (page->group));
 		g_ptr_array_add (page->buttons, check);
 		if ((int) i == page->selected)
 			gtk_check_button_set_active (GTK_CHECK_BUTTON (check), TRUE);
@@ -457,6 +458,8 @@ GtkWindow* ugtk_format_picker_show (GtkWindow*               parent,
 	picker->all.selected = -1;
 	picker->simple.buttons = g_ptr_array_new ();
 	picker->all.buttons = g_ptr_array_new ();
+	picker->simple.group = g_object_ref_sink (gtk_check_button_new ());
+	picker->all.group = g_object_ref_sink (gtk_check_button_new ());
 
 	// Window
 	picker->self = GTK_WINDOW (gtk_window_new ());
