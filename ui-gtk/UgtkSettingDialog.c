@@ -284,8 +284,9 @@ static void on_setting_cancel (GtkWidget* button, UgtkSettingDialog* sdialog)
 {
 	if (sdialog->app) {
 		sdialog->app->dialogs.setting = NULL;
-		// path is changed while the user edits it
+		// paths are changed while the user edits them
 		uget_resolver_set_path (sdialog->app->setting.resolver.path);
+		uget_resolver_set_ffmpeg_path (sdialog->app->setting.resolver.ffmpeg_path);
 	}
 	ugtk_setting_dialog_free (sdialog);
 }

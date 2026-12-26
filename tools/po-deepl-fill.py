@@ -154,6 +154,15 @@ PER_STRING_CONTEXT = {
                     "quality.",
     "All formats": "Button that shows the complete list of video formats.",
     "Fewer formats": "Button that shows the short list of video formats again.",
+    "High quality needs ffmpeg": "Title of a question. ffmpeg is the name of a "
+                                 "program that is not installed. Videos in high "
+                                 "quality can't be downloaded without it.",
+    "Download _Anyway": "Button (verb). The video is downloaded in low quality.",
+    "Programs": "Heading (plural noun) above the paths of two computer "
+                "programs, yt-dlp and ffmpeg.",
+    "Install both programs": "Label of a row that shows a command. The command "
+                             "installs yt-dlp and ffmpeg.",
+    "Run this command in a terminal": "Hint below 'Install both programs'.",
     "This video needs yt-dlp": "Title of a question. yt-dlp is the name of a "
                                "program that is not installed.",
     "Open _Settings": "Button that opens the settings of uGet.",

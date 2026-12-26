@@ -25,6 +25,7 @@
 
 #include <gio/gio.h>
 #include <glib.h>
+#include <glib/gi18n.h>
 
 #include <UgString.h>
 #include <UgetData.h>
@@ -146,6 +147,8 @@ static void plugin_final (UgetPluginYtdlp* plugin)
 		ug_data_free(plugin->progress);
 	g_free(plugin->error_message);
 	g_free(plugin->final_path);
+	g_free(plugin->program);
+	g_free(plugin->ffmpeg);
 	if (plugin->proc)
 		g_object_unref((GObject*) plugin->proc);
 	global_unref();
@@ -319,6 +322,14 @@ static void plugin_handle_line(UgetPluginYtdlp* plugin, const char* line)
 		plugin->eta_seconds = 0;
 		uget_plugin_unlock(plugin);
 	}
+	else if (strstr(line, "won't be merged")) {
+		// This is only a warning of yt-dlp. Video and sound would be saved in
+		// separate files because ffmpeg can't be started.
+		uget_plugin_lock(plugin);
+		if (plugin->error_message == NULL)
+			plugin->error_message = g_strdup(_("Requires ffmpeg"));
+		uget_plugin_unlock(plugin);
+	}
 	// all other output is ignored
 }
 
@@ -347,9 +358,7 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 	char*         line;
 	gsize         line_len;
 
-	exe = uget_resolver_get_path();
-	if (exe == NULL || exe[0] == 0)
-		exe = "yt-dlp";
+	exe = plugin->program ? plugin->program : "yt-dlp";
 
 	// Build argv.
 	out_template = g_string_new(NULL);
@@ -359,7 +368,6 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 		g_ptr_array_add(argv, (gpointer) uget_resolver_get_launcher());
 	g_ptr_array_add(argv, (gpointer) exe);
 	g_ptr_array_add(argv, (gpointer) "--newline");
-	g_ptr_array_add(argv, (gpointer) "--no-warnings");
 	// the default on Windows is the ANSI code page
 	g_ptr_array_add(argv, (gpointer) "--encoding");
 	g_ptr_array_add(argv, (gpointer) "utf-8");
@@ -371,6 +379,10 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 			"%(progress.speed)s|%(progress._percent_str)s|%(progress.eta)s");
 	g_ptr_array_add(argv, (gpointer) "--print");
 	g_ptr_array_add(argv, (gpointer) "after_move:[uget-filepath]%(filepath)s");
+	if (plugin->ffmpeg) {
+		g_ptr_array_add(argv, (gpointer) "--ffmpeg-location");
+		g_ptr_array_add(argv, (gpointer) plugin->ffmpeg);
+	}
 	if (plugin->common->insecure)
 		g_ptr_array_add(argv, (gpointer) "--no-check-certificates");
 	if (plugin->common->format_id && plugin->common->format_id[0]) {
@@ -441,7 +453,7 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 		g_free(line);
 
 		uget_plugin_lock(plugin);
-		int stop = plugin->stop_requested;
+		int stop = plugin->stop_requested || plugin->error_message;
 		uget_plugin_unlock(plugin);
 		if (stop) {
 			ytdlp_terminate(proc);
@@ -455,7 +467,13 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 	g_subprocess_wait(proc, NULL, NULL);
 
 	uget_plugin_lock(plugin);
-	if (g_subprocess_get_if_exited(proc) && g_subprocess_get_exit_status(proc) == 0) {
+	// The warning is not always available. yt-dlp returns the name of the
+	// joined file even if it was not created.
+	if (plugin->error_message == NULL && plugin->final_path &&
+	    g_file_test(plugin->final_path, G_FILE_TEST_EXISTS) == FALSE)
+		plugin->error_message = g_strdup(_("Requires ffmpeg"));
+	if (plugin->error_message == NULL && g_subprocess_get_if_exited(proc) &&
+	    g_subprocess_get_exit_status(proc) == 0) {
 		plugin->completed = TRUE;
 		plugin->percent = 100;
 		if (plugin->total > 0)
@@ -490,6 +508,10 @@ static int plugin_start(UgetPluginYtdlp* plugin)
 	plugin->completed = FALSE;
 	plugin->failed = FALSE;
 	plugin->start_time = time(NULL);
+	g_free(plugin->program);
+	g_free(plugin->ffmpeg);
+	plugin->program = g_strdup(uget_resolver_get_program());
+	plugin->ffmpeg = g_strdup(uget_resolver_get_ffmpeg());
 
 	uget_plugin_ref((UgetPlugin*) plugin);
 	if (ug_thread_create(&thread, (UgThreadFunc) plugin_thread, plugin) != 0) {

@@ -332,6 +332,8 @@ static const UgEntry  UgtkResolverSettingEntry[] =
 			UG_ENTRY_BOOL,   NULL, NULL},
 	{"path",          offsetof (struct UgtkResolverSetting, path),
 			UG_ENTRY_STRING, NULL, NULL},
+	{"ffmpeg_path",   offsetof (struct UgtkResolverSetting, ffmpeg_path),
+			UG_ENTRY_STRING, NULL, NULL},
 	{NULL},
 };
 
@@ -413,6 +415,7 @@ void  ugtk_setting_init (UgtkSetting* setting)
 	setting->resolver.preferred_ext = NULL; // NULL = best
 	setting->resolver.auto_pick = FALSE;
 	setting->resolver.path = NULL;          // NULL = look up in PATH
+	setting->resolver.ffmpeg_path = NULL;
 }
 
 void  ugtk_setting_reset (UgtkSetting* setting)
@@ -525,6 +528,8 @@ void  ugtk_setting_reset (UgtkSetting* setting)
 	setting->resolver.auto_pick = FALSE;
 	ug_free (setting->resolver.path);
 	setting->resolver.path = NULL;
+	ug_free (setting->resolver.ffmpeg_path);
+	setting->resolver.ffmpeg_path = NULL;
 
 	// Others
 	setting->completion.remember = TRUE;

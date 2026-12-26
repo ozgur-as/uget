@@ -57,6 +57,8 @@ struct UgetPluginYtdlp
 	// subprocess state (written by worker thread, read under mutex)
 	void*          proc;       // GSubprocess* (opaque in header)
 	UgThread       thread;
+	char*          program;    // paths of the extractor and ffmpeg or NULL
+	char*          ffmpeg;
 	uint8_t        thread_running;
 	uint8_t        stop_requested;
 

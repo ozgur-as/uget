@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 06:19+0300\n"
+"POT-Creation-Date: 2026-12-26 06:29+0300\n"
 "PO-Revision-Date: 2017-09-22 23:51+0000\n"
 "Last-Translator: Omar Anwar\n"
 "Language-Team: Arabic (http://www.transifex.com/uget/uget/language/ar/)\n"
@@ -28,11 +28,15 @@ msgstr ""
 msgid "All Category"
 msgstr "كل الفئات"
 
-#: uget/UgetApp.c:1004 ui-gtk/UgtkSettingForm.c:107
+#: uget/UgetApp.c:1001 ui-gtk/UgtkSettingForm.c:107
 msgid "Requires yt-dlp"
 msgstr "يتطلب yt-dlp"
 
-#: uget/UgetApp.c:1024
+#: uget/UgetApp.c:1004
+msgid "Requires ffmpeg"
+msgstr "يتطلب ffmpeg"
+
+#: uget/UgetApp.c:1031
 msgid "MEGA links are not supported."
 msgstr "روابط MEGA غير مدعومة."
 
@@ -310,11 +314,11 @@ msgid "New from Clipboard"
 msgstr "جديد من الحافظة"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:882 ui-gtk/UgtkMenubar-ui.c:75
+#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:883 ui-gtk/UgtkMenubar-ui.c:75
 msgid "New Download"
 msgstr "تنزيل جديد"
 
-#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1662
+#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1663
 #: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "الحافظة"
@@ -359,7 +363,7 @@ msgstr "الحالة"
 msgid "Category"
 msgstr "الفئة"
 
-#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1711 ui-gtk/UgtkMenubar-ui.c:243
 #: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "جديد"
@@ -368,24 +372,24 @@ msgstr "جديد"
 msgid "Create new download"
 msgstr "أنشئ تنزيل جديد"
 
-#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:806 ui-gtk/UgtkMenubar-ui.c:76
 #: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "فئة جديدة"
 
-#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1656 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "دفعة من الحافظة"
 
-#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1604 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "دفعة وصلات متسلسلة"
 
-#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1203
+#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1204
 msgid "New Torrent"
 msgstr "تورنت جديد"
 
-#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1219
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1220
 msgid "New Metalink"
 msgstr "ميتالِنك جديد"
 
@@ -424,7 +428,7 @@ msgstr "انقل إلى أعلى القائمة"
 msgid "Move Bottom"
 msgstr "نقل إلى أسفل القائمة"
 
-#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1322
+#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1323
 msgid "Failed to load category file."
 msgstr "فشل تحميل ملف الفئة."
 
@@ -432,112 +436,129 @@ msgstr "فشل تحميل ملف الفئة."
 msgid "Failed to save settings and downloads in this folder:"
 msgstr "تعذر حفظ الإعدادات والتنزيلات في هذا المجلد:"
 
-#: ui-gtk/UgtkApp.c:822
+#: ui-gtk/UgtkApp.c:823
 msgid "Copy - "
 msgstr "نسخة - "
 
-#: ui-gtk/UgtkApp.c:1006
+#: ui-gtk/UgtkApp.c:1007
 msgid "Category Properties"
 msgstr "خصائص الفئة"
 
-#: ui-gtk/UgtkApp.c:1024
+#: ui-gtk/UgtkApp.c:1025
 msgid "Download Properties"
 msgstr "خصائص التنزيل"
 
-#: ui-gtk/UgtkApp.c:1231
+#: ui-gtk/UgtkApp.c:1232
 msgid "Open Torrent file"
 msgstr "افتح ملف تورنت"
 
-#: ui-gtk/UgtkApp.c:1237
+#: ui-gtk/UgtkApp.c:1238
 msgid "Torrent file (*.torrent)"
 msgstr "ملف تورنت (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1257
+#: ui-gtk/UgtkApp.c:1258
 msgid "Open Metalink file"
 msgstr "افتح ملف ميتالِنك"
 
-#: ui-gtk/UgtkApp.c:1300
+#: ui-gtk/UgtkApp.c:1301
 msgid "Failed to save category file."
 msgstr "فشل حفظ ملف الفئة."
 
-#: ui-gtk/UgtkApp.c:1333
+#: ui-gtk/UgtkApp.c:1334
 msgid "Save Category file"
 msgstr "احفظ ملف الفئة"
 
-#: ui-gtk/UgtkApp.c:1352
+#: ui-gtk/UgtkApp.c:1353
 msgid "Open Category file"
 msgstr "افتح ملف فئة"
 
-#: ui-gtk/UgtkApp.c:1358
+#: ui-gtk/UgtkApp.c:1359
 msgid "JSON file (*.json)"
 msgstr " ملف JSON (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1424
+#: ui-gtk/UgtkApp.c:1425
 msgid "Link <A>"
 msgstr "رابط <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1429
+#: ui-gtk/UgtkApp.c:1430
 msgid "Image <IMG>"
 msgstr "صورة <IMG>"
 
-#: ui-gtk/UgtkApp.c:1479
+#: ui-gtk/UgtkApp.c:1480
 msgid "Text File"
 msgstr "ملف نصّي"
 
-#: ui-gtk/UgtkApp.c:1534
+#: ui-gtk/UgtkApp.c:1535
 msgid "Import URLs from HTML file"
 msgstr "استورد وصلات من ملف HTML"
 
-#: ui-gtk/UgtkApp.c:1540
+#: ui-gtk/UgtkApp.c:1541
 msgid "HTML file (*.htm, *.html)"
 msgstr "ملف HTML (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1560
+#: ui-gtk/UgtkApp.c:1561
 msgid "Import URLs from text file"
 msgstr "استورد وصلات من ملف نصّي"
 
-#: ui-gtk/UgtkApp.c:1566
+#: ui-gtk/UgtkApp.c:1567
 msgid "Plain text file"
 msgstr "ملف نصي بسيط"
 
-#: ui-gtk/UgtkApp.c:1584
+#: ui-gtk/UgtkApp.c:1585
 msgid "Export URLs to text file"
 msgstr "صدّر العناوين إلى ملف نصّيّ"
 
-#: ui-gtk/UgtkApp.c:1641
+#: ui-gtk/UgtkApp.c:1642
 msgid "No URLs found in clipboard."
 msgstr "لا توجد وصلات في الحافظة."
 
-#: ui-gtk/UgtkApp.c:1650
+#: ui-gtk/UgtkApp.c:1651
 msgid "All URLs had existed."
 msgstr "كلّ العناوين موجودة."
 
-#: ui-gtk/UgtkApp.c:1733 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1734 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "خطأ"
 
-#: ui-gtk/UgtkApp.c:1735 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1736 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "رسالة"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkFormatPicker.c:528 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkApp.c:1740 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkFormatPicker.c:515 ui-gtk/UgtkNodeDialog.c:119
 #: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_موافق"
 
-#: ui-gtk/UgtkApp.c:1751 ui-gtk/UgtkMenubar-ui.c:167
+#: ui-gtk/UgtkApp.c:1752 ui-gtk/UgtkMenubar-ui.c:167
 msgid "Settings"
 msgstr "إعدادات"
 
-#: ui-gtk/UgtkApp.c:1784
+#. cancel button
+#. OK & cancel buttons
+#: ui-gtk/UgtkApp.c:1811 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:511
+#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
+#: ui-gtk/UgtkSettingDialog.c:175
+msgid "_Cancel"
+msgstr "_إلغاء"
+
+#: ui-gtk/UgtkApp.c:1811
+msgid "Open _Settings"
+msgstr "_فتح الإعدادات"
+
+#: ui-gtk/UgtkApp.c:1812
+msgid "Download _Anyway"
+msgstr "_التنزيل على أي حال"
+
+#: ui-gtk/UgtkApp.c:1823
 msgid "This video needs yt-dlp"
 msgstr "هذا الفيديو يحتاج إلى yt-dlp"
 
-#: ui-gtk/UgtkApp.c:1786
+#: ui-gtk/UgtkApp.c:1824
 msgid ""
 "uGet uses the free program yt-dlp to download videos from web pages. Open the"
 " settings to get it or to select where it is."
@@ -545,20 +566,20 @@ msgstr ""
 "يستخدم uGet البرنامج المجاني yt-dlp لتنزيل مقاطع الفيديو من صفحات الويب. افتح"
 " الإعدادات لتنزيله أو لتحديد موقعه."
 
-#. cancel button
-#. OK & cancel buttons
-#: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:524
-#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
-#: ui-gtk/UgtkSettingDialog.c:175
-msgid "_Cancel"
-msgstr "_إلغاء"
+#: ui-gtk/UgtkApp.c:1834
+msgid "High quality needs ffmpeg"
+msgstr "تتطلب الجودة العالية وجود برنامج ffmpeg"
 
-#: ui-gtk/UgtkApp.c:1789
-msgid "Open _Settings"
-msgstr "_فتح الإعدادات"
+#: ui-gtk/UgtkApp.c:1835
+msgid ""
+"uGet uses the free program ffmpeg to join video and sound. Without it, videos"
+" are only available in low quality. Open the settings to get it or to select "
+"where it is."
+msgstr ""
+"يستخدم uGet البرنامج المجاني ffmpeg لدمج الفيديو والصوت. وبدونه، لا تتوفر "
+"مقاطع الفيديو إلا بجودة منخفضة. افتح الإعدادات لتنزيله أو لتحديد موقعه."
 
-#: ui-gtk/UgtkApp.c:1878
+#: ui-gtk/UgtkApp.c:1920
 #, c-format
 msgid "Selected %d items"
 msgstr "%d من العناصر محدّدة"
@@ -864,15 +885,15 @@ msgstr "فيديو"
 msgid "Sound only"
 msgstr "الصوت فقط"
 
-#: ui-gtk/UgtkFormatPicker.c:406
+#: ui-gtk/UgtkFormatPicker.c:395
 msgid "Fewer formats"
 msgstr "تنسيقات أقل"
 
-#: ui-gtk/UgtkFormatPicker.c:406
+#: ui-gtk/UgtkFormatPicker.c:395
 msgid "All formats"
 msgstr "كل التنسيقات"
 
-#: ui-gtk/UgtkFormatPicker.c:476
+#: ui-gtk/UgtkFormatPicker.c:463
 msgid "Select quality"
 msgstr "اختيار الجودة"
 
@@ -1439,7 +1460,7 @@ msgstr "عرض النطاق"
 msgid "Plug-in"
 msgstr "الإضافات"
 
-#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:573
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:628
 msgid "Media"
 msgstr "الوسائط"
 
@@ -1622,7 +1643,7 @@ msgstr "ا_بدء aria2 عند بدء التشغيل"
 msgid "_Shutdown aria2 on exit"
 msgstr "أو_قف تشغيل aria2 عند الخروج"
 
-#: ui-gtk/UgtkSettingForm.c:404 ui-gtk/UgtkSettingForm.c:591
+#: ui-gtk/UgtkSettingForm.c:404
 msgid "Path"
 msgstr "المسار"
 
@@ -1634,56 +1655,77 @@ msgstr "المُعطيات"
 msgid "You must restart uGet after modifying it."
 msgstr "عليك إعادة تشغيل uGet بعد تعديلها."
 
-#: ui-gtk/UgtkSettingForm.c:518
-msgid "yt-dlp is ready to use."
-msgstr "برنامج yt-dlp جاهز للاستخدام."
-
-#: ui-gtk/UgtkSettingForm.c:519
-msgid "yt-dlp was not found. Install it or set its path above."
-msgstr "لم يتم العثور على yt-dlp. قم بتثبيته أو حدد مساره أعلاه."
-
-#: ui-gtk/UgtkSettingForm.c:550 ui-gtk/UgtkSettingForm.c:596
-msgid "Select yt-dlp"
-msgstr "اختر yt-dlp"
-
-#: ui-gtk/UgtkSettingForm.c:563 ui-gtk/UgtkSettingForm.c:565
+#: ui-gtk/UgtkSettingForm.c:619 ui-gtk/UgtkSettingForm.c:621
 msgid "Best"
 msgstr "أفضل جودة متاحة"
 
-#: ui-gtk/UgtkSettingForm.c:575
+#: ui-gtk/UgtkSettingForm.c:630
 msgid "_Find videos in web pages"
 msgstr "_البحث عن مقاطع الفيديو على صفحات الويب"
 
-#: ui-gtk/UgtkSettingForm.c:576
+#: ui-gtk/UgtkSettingForm.c:631
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
 msgstr ""
 "تُظهر أداة التكبير الموجودة في حقل الرابط الخاص بالتنزيل الجديد قائمة "
 "بالتنسيقات المتاحة"
 
-#: ui-gtk/UgtkSettingForm.c:580
+#: ui-gtk/UgtkSettingForm.c:635
 msgid "Format"
 msgstr "التنسيق"
 
-#: ui-gtk/UgtkSettingForm.c:582
+#: ui-gtk/UgtkSettingForm.c:637
 msgid "_Choose the best format automatically"
 msgstr "_الاختيار التلقائي لأفضل تنسيق"
 
-#: ui-gtk/UgtkSettingForm.c:583
+#: ui-gtk/UgtkSettingForm.c:638
 msgid "Applies to pasted links"
 msgstr "ينطبق على الروابط الملصقة"
 
-#: ui-gtk/UgtkSettingForm.c:585
+#: ui-gtk/UgtkSettingForm.c:640
 msgid "Max resolution:"
 msgstr "الدقة القصوى:"
 
-#: ui-gtk/UgtkSettingForm.c:587
+#: ui-gtk/UgtkSettingForm.c:642
 msgid "Preferred container:"
 msgstr "الحاوية المفضلة:"
 
-#: ui-gtk/UgtkSettingForm.c:611
+#. Programs
+#: ui-gtk/UgtkSettingForm.c:645
+msgid "Programs"
+msgstr "البرامج"
+
+#: ui-gtk/UgtkSettingForm.c:646
+msgid "Select yt-dlp"
+msgstr "اختر yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:647
+msgid "yt-dlp was not found. Install it or set its path above."
+msgstr "لم يتم العثور على yt-dlp. قم بتثبيته أو حدد مساره أعلاه."
+
+#: ui-gtk/UgtkSettingForm.c:648
 msgid "Get yt-dlp"
 msgstr "احصل على yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:649
+msgid "Select ffmpeg"
+msgstr "اختر ffmpeg"
+
+#: ui-gtk/UgtkSettingForm.c:650
+msgid "ffmpeg was not found. Videos in high quality need it."
+msgstr "لم يتم العثور على ffmpeg. مقاطع الفيديو عالية الجودة تحتاج إليه."
+
+#: ui-gtk/UgtkSettingForm.c:651
+msgid "Get ffmpeg"
+msgstr "احصل على ffmpeg"
+
+#: ui-gtk/UgtkSettingForm.c:655
+msgid "Install both programs"
+msgstr "تثبيت كلا البرنامجين"
+
+#: ui-gtk/UgtkSettingForm.c:656
+msgid "Run this command in a terminal"
+msgstr "شغّل هذا الأمر في الطرفية"
 
 #: ui-gtk/UgtkSummary.c:59
 msgid "Select a download to see its details"

@@ -191,6 +191,57 @@ static void test_no_format(void)
 	g_free(folder);
 }
 
+// yt-dlp only warns if it can't start ffmpeg
+static void check_no_merge(const char* script)
+{
+	UgetPlugin*  plugin;
+	UgetCommon*  common;
+	UgetEvent*   event;
+	UgInfo*      info;
+	char*        folder;
+	char*        path;
+	int          has_error = FALSE;
+
+	folder = g_dir_make_tmp("uget-test-XXXXXX", NULL);
+	path = g_build_filename(folder, "extractor", NULL);
+	assert(g_file_set_contents(path, script, -1, NULL));
+	assert(g_chmod(path, 0700) == 0);
+	uget_resolver_set_path(path);
+
+	info = ug_info_new(8, 0);
+	common = ug_info_realloc(info, UgetCommonInfo);
+	common->uri = ug_strdup("https://www.youtube.com/watch?v=1");
+	common->format_id = ug_strdup("1+2");
+	plugin = uget_plugin_new(UgetPluginYtdlpInfo);
+	assert(uget_plugin_accept(plugin, info));
+	assert(uget_plugin_start(plugin));
+	while (uget_plugin_sync(plugin, info))
+		g_usleep(20 * 1000);
+	for (event = plugin->events;  event;  event = event->next) {
+		assert(event->type != UGET_EVENT_COMPLETED);
+		has_error |= (event->type == UGET_EVENT_ERROR);
+	}
+	assert(has_error);
+	uget_plugin_unref(plugin);
+	ug_info_unref(info);
+
+	uget_resolver_set_path(NULL);
+	g_unlink(path);
+	g_rmdir(folder);
+	g_free(path);
+	g_free(folder);
+}
+
+static void test_no_merge(void)
+{
+	check_no_merge("#!/bin/sh\necho \"WARNING: You have requested merging of multiple "
+			"formats but ffmpeg is not installed. The formats won't be merged\"\n"
+			"echo \"[uget-progress]500|500|1|100%|0\"\nsleep 1\n");
+	// it returns the name of a file that doesn't exist
+	check_no_merge("#!/bin/sh\necho \"[uget-progress]500|500|1|100%|0\"\n"
+			"echo \"[uget-filepath]$0.webm\"\n");
+}
+
 #define VIDEO(id, ext, codec, width, height, fps, size) \
 	"{\"format_id\":\"" id "\",\"ext\":\"" ext "\",\"vcodec\":\"" codec "\"," \
 	"\"acodec\":\"none\",\"width\":" #width ",\"height\":" #height ",\"fps\":" #fps "," \
@@ -225,14 +276,16 @@ static UgetResolverResult*  resolve(const char* formats)
 	assert(g_file_set_contents(path, "#!/bin/sh\ncat \"$0.json\"\n", -1, NULL));
 	assert(g_chmod(path, 0700) == 0);
 	uget_resolver_set_path(path);
+	uget_resolver_set_ffmpeg_path(path);
 
 	uget_resolver_resolve_async("https://example.com/1", FALSE, NULL,
 			on_resolved, &result);
 	while (result == NULL)
 		g_main_context_iteration(NULL, TRUE);
 	assert(result->error == NULL);
+	// keep the cached path of ffmpeg
+	assert(uget_resolver_get_ffmpeg());
 
-	uget_resolver_set_path(NULL);
 	g_unlink(json_path);
 	g_unlink(path);
 	g_rmdir(folder);
@@ -333,6 +386,35 @@ static void test_choices(void)
 	assert(strcmp(uget_format_choice_get_url(choice), "http://a/v.mp4") == 0);
 	g_array_unref(choices);
 	uget_resolver_result_free(result);
+
+	// Video and audio can't be joined without ffmpeg.
+	result = resolve(
+			AUDIO("140", "m4a", "mp4a.40.2", 2, "en", 1000) ","
+			VIDEO("134", "mp4", "avc1.4D", 640, 360, 30, 100) ","
+			VIDEO("136", "mp4", "avc1.4D", 1280, 720, 30, 4000) ","
+			"{\"format_id\":\"18\",\"ext\":\"mp4\",\"vcodec\":\"avc1\",\"acodec\":\"mp4a\","
+			"\"height\":360,\"url\":\"http://a/18\"}");
+	choices = uget_resolver_result_get_choices(result, NULL, FALSE);
+	check_choice(choices, 1, 360, "134", "140");
+	g_array_unref(choices);
+	uget_resolver_set_ffmpeg_path("/nonexistent/ffmpeg");
+	assert(uget_resolver_get_ffmpeg() == NULL);
+	choices = uget_resolver_result_get_choices(result, NULL, FALSE);
+	check_choice(choices, 0, 720, "136", "140");
+	check_choice(choices, 1, 360, "18", NULL);
+	selector = uget_format_choice_get_selector(
+			&g_array_index(choices, UgetFormatChoice, 0));
+	assert(uget_resolver_format_needs_ffmpeg(selector));
+	g_free(selector);
+	selector = uget_format_choice_get_selector(
+			&g_array_index(choices, UgetFormatChoice, 1));
+	assert(uget_resolver_format_needs_ffmpeg(selector) == FALSE);
+	g_free(selector);
+	g_array_unref(choices);
+	uget_resolver_result_free(result);
+
+	uget_resolver_set_ffmpeg_path(NULL);
+	uget_resolver_set_path(NULL);
 }
 
 int main(void)
@@ -341,6 +423,7 @@ int main(void)
 	test_video_page();
 	test_sort_order();
 	test_no_format();
+	test_no_merge();
 	test_output_template();
 	return 0;
 }

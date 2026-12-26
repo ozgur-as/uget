@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 06:19+0300\n"
+"POT-Creation-Date: 2026-12-26 06:29+0300\n"
 "PO-Revision-Date: 2016-11-09 16:16+0000\n"
 "Last-Translator: Michael Tunnell\n"
 "Language-Team: Vietnamese (http://www.transifex.com/uget/uget/language/vi/)\n"
@@ -23,11 +23,15 @@ msgstr ""
 msgid "All Category"
 msgstr "Danh mục"
 
-#: uget/UgetApp.c:1004 ui-gtk/UgtkSettingForm.c:107
+#: uget/UgetApp.c:1001 ui-gtk/UgtkSettingForm.c:107
 msgid "Requires yt-dlp"
 msgstr "Yêu cầu có yt-dlp"
 
-#: uget/UgetApp.c:1024
+#: uget/UgetApp.c:1004
+msgid "Requires ffmpeg"
+msgstr "Yêu cầu có ffmpeg"
+
+#: uget/UgetApp.c:1031
 msgid "MEGA links are not supported."
 msgstr "Không hỗ trợ các liên kết MEGA."
 
@@ -309,11 +313,11 @@ msgid "New from Clipboard"
 msgstr "Tạo phần tải về mới từ bộ nhớ ảo"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:882 ui-gtk/UgtkMenubar-ui.c:75
+#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:883 ui-gtk/UgtkMenubar-ui.c:75
 msgid "New Download"
 msgstr "Tạo một phần tải về mới"
 
-#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1662
+#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1663
 #: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "Bộ nhớ ảo"
@@ -360,7 +364,7 @@ msgstr "Trạng thái"
 msgid "Category"
 msgstr "Phân loại"
 
-#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1711 ui-gtk/UgtkMenubar-ui.c:243
 #: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "Mới"
@@ -369,24 +373,24 @@ msgstr "Mới"
 msgid "Create new download"
 msgstr "Tạo một phần tải về mới"
 
-#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:806 ui-gtk/UgtkMenubar-ui.c:76
 #: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "Phân loại mới"
 
-#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1656 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "Chuyển dữ liệu từ bộ nhớ ảo sang"
 
-#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1604 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "Chuỗi đường dẫn liên tiếp"
 
-#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1203
+#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1204
 msgid "New Torrent"
 msgstr "Tạo torrent mới"
 
-#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1219
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1220
 msgid "New Metalink"
 msgstr "Tạo mới metalink"
 
@@ -425,7 +429,7 @@ msgstr "Di chuyển lên đầu danh sách"
 msgid "Move Bottom"
 msgstr "Di chuyển xuống cuối cùng của danh sách"
 
-#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1322
+#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1323
 msgid "Failed to load category file."
 msgstr "Không thể tải tệp danh mục."
 
@@ -433,112 +437,129 @@ msgstr "Không thể tải tệp danh mục."
 msgid "Failed to save settings and downloads in this folder:"
 msgstr "Các cài đặt và tệp tải xuống không thể được lưu vào thư mục này:"
 
-#: ui-gtk/UgtkApp.c:822
+#: ui-gtk/UgtkApp.c:823
 msgid "Copy - "
 msgstr "Sao chép -"
 
-#: ui-gtk/UgtkApp.c:1006
+#: ui-gtk/UgtkApp.c:1007
 msgid "Category Properties"
 msgstr "Thuộc tính của phân loại"
 
-#: ui-gtk/UgtkApp.c:1024
+#: ui-gtk/UgtkApp.c:1025
 msgid "Download Properties"
 msgstr "Thuộc tính tải về"
 
-#: ui-gtk/UgtkApp.c:1231
+#: ui-gtk/UgtkApp.c:1232
 msgid "Open Torrent file"
 msgstr "Mở tập tin torrent"
 
-#: ui-gtk/UgtkApp.c:1237
+#: ui-gtk/UgtkApp.c:1238
 msgid "Torrent file (*.torrent)"
 msgstr "Tệp torrent (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1257
+#: ui-gtk/UgtkApp.c:1258
 msgid "Open Metalink file"
 msgstr "Mở tập tin metalink"
 
-#: ui-gtk/UgtkApp.c:1300
+#: ui-gtk/UgtkApp.c:1301
 msgid "Failed to save category file."
 msgstr "Không thể lưu tệp danh mục."
 
-#: ui-gtk/UgtkApp.c:1333
+#: ui-gtk/UgtkApp.c:1334
 msgid "Save Category file"
 msgstr "Lưu tệp Danh mục"
 
-#: ui-gtk/UgtkApp.c:1352
+#: ui-gtk/UgtkApp.c:1353
 msgid "Open Category file"
 msgstr "Mở tệp Danh mục"
 
-#: ui-gtk/UgtkApp.c:1358
+#: ui-gtk/UgtkApp.c:1359
 msgid "JSON file (*.json)"
 msgstr "Tệp JSON (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1424
+#: ui-gtk/UgtkApp.c:1425
 msgid "Link <A>"
 msgstr "Liên kết <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1429
+#: ui-gtk/UgtkApp.c:1430
 msgid "Image <IMG>"
 msgstr "Hình ảnh <IMG>"
 
-#: ui-gtk/UgtkApp.c:1479
+#: ui-gtk/UgtkApp.c:1480
 msgid "Text File"
 msgstr "Tập tin Văn bản"
 
-#: ui-gtk/UgtkApp.c:1534
+#: ui-gtk/UgtkApp.c:1535
 msgid "Import URLs from HTML file"
 msgstr "Nhập đường dẫn liên kết từ tập tin HTML"
 
-#: ui-gtk/UgtkApp.c:1540
+#: ui-gtk/UgtkApp.c:1541
 msgid "HTML file (*.htm, *.html)"
 msgstr "Tệp HTML (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1560
+#: ui-gtk/UgtkApp.c:1561
 msgid "Import URLs from text file"
 msgstr "Nhập đường dẫn liên kết từ tập tin văn bản"
 
-#: ui-gtk/UgtkApp.c:1566
+#: ui-gtk/UgtkApp.c:1567
 msgid "Plain text file"
 msgstr "Tệp văn bản thuần túy"
 
-#: ui-gtk/UgtkApp.c:1584
+#: ui-gtk/UgtkApp.c:1585
 msgid "Export URLs to text file"
 msgstr "Xuất URL sang tệp văn bản"
 
-#: ui-gtk/UgtkApp.c:1641
+#: ui-gtk/UgtkApp.c:1642
 msgid "No URLs found in clipboard."
 msgstr "Không tìm thấy chuỗi đường dẫn liên tiếp trong bộ nhớ ảo."
 
-#: ui-gtk/UgtkApp.c:1650
+#: ui-gtk/UgtkApp.c:1651
 msgid "All URLs had existed."
 msgstr "Tất cả các URL đều đã tồn tại."
 
-#: ui-gtk/UgtkApp.c:1733 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1734 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "Xảy ra lỗi"
 
-#: ui-gtk/UgtkApp.c:1735 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1736 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "Thông báo"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkFormatPicker.c:528 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkApp.c:1740 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkFormatPicker.c:515 ui-gtk/UgtkNodeDialog.c:119
 #: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_OK"
 
-#: ui-gtk/UgtkApp.c:1751 ui-gtk/UgtkMenubar-ui.c:167
+#: ui-gtk/UgtkApp.c:1752 ui-gtk/UgtkMenubar-ui.c:167
 msgid "Settings"
 msgstr "Thiết lập"
 
-#: ui-gtk/UgtkApp.c:1784
+#. cancel button
+#. OK & cancel buttons
+#: ui-gtk/UgtkApp.c:1811 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:511
+#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
+#: ui-gtk/UgtkSettingDialog.c:175
+msgid "_Cancel"
+msgstr "_Hủy"
+
+#: ui-gtk/UgtkApp.c:1811
+msgid "Open _Settings"
+msgstr "_Mở Cài đặt"
+
+#: ui-gtk/UgtkApp.c:1812
+msgid "Download _Anyway"
+msgstr "_Vẫn tải xuống"
+
+#: ui-gtk/UgtkApp.c:1823
 msgid "This video needs yt-dlp"
 msgstr "Video này cần yt-dlp"
 
-#: ui-gtk/UgtkApp.c:1786
+#: ui-gtk/UgtkApp.c:1824
 msgid ""
 "uGet uses the free program yt-dlp to download videos from web pages. Open the"
 " settings to get it or to select where it is."
@@ -546,20 +567,18 @@ msgstr ""
 "uGet sử dụng chương trình miễn phí yt-dlp để tải video từ các trang web. Mở "
 "phần cài đặt để tải chương trình này hoặc chọn vị trí lưu trữ của nó."
 
-#. cancel button
-#. OK & cancel buttons
-#: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:524
-#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
-#: ui-gtk/UgtkSettingDialog.c:175
-msgid "_Cancel"
-msgstr "_Hủy"
+#: ui-gtk/UgtkApp.c:1834
+msgid "High quality needs ffmpeg"
+msgstr "Để tải xuống video chất lượng cao, cần có ffmpeg"
 
-#: ui-gtk/UgtkApp.c:1789
-msgid "Open _Settings"
-msgstr "_Mở Cài đặt"
+#: ui-gtk/UgtkApp.c:1835
+msgid ""
+"uGet uses the free program ffmpeg to join video and sound. Without it, videos"
+" are only available in low quality. Open the settings to get it or to select "
+"where it is."
+msgstr "uGet sử dụng chương trình miễn phí ffmpeg để ghép video và âm thanh. Nếu không có ffmpeg, video chỉ có sẵn ở chất lượng thấp. Mở cài đặt để tải xuống ffmpeg hoặc chọn vị trí lưu trữ của nó."
 
-#: ui-gtk/UgtkApp.c:1878
+#: ui-gtk/UgtkApp.c:1920
 #, c-format
 msgid "Selected %d items"
 msgstr "Đã chọn %d đối tượng"
@@ -869,15 +888,15 @@ msgstr "Video"
 msgid "Sound only"
 msgstr "Chỉ âm thanh"
 
-#: ui-gtk/UgtkFormatPicker.c:406
+#: ui-gtk/UgtkFormatPicker.c:395
 msgid "Fewer formats"
 msgstr "Ít định dạng hơn"
 
-#: ui-gtk/UgtkFormatPicker.c:406
+#: ui-gtk/UgtkFormatPicker.c:395
 msgid "All formats"
 msgstr "Tất cả định dạng"
 
-#: ui-gtk/UgtkFormatPicker.c:476
+#: ui-gtk/UgtkFormatPicker.c:463
 msgid "Select quality"
 msgstr "Chọn chất lượng"
 
@@ -1445,7 +1464,7 @@ msgstr "Băng thông"
 msgid "Plug-in"
 msgstr "Tiện ích"
 
-#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:573
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:628
 msgid "Media"
 msgstr "Phương tiện"
 
@@ -1630,7 +1649,7 @@ msgstr "_Chạy aria3 khi khởi động"
 msgid "_Shutdown aria2 on exit"
 msgstr "_Tắt aria2 khi thoát"
 
-#: ui-gtk/UgtkSettingForm.c:404 ui-gtk/UgtkSettingForm.c:591
+#: ui-gtk/UgtkSettingForm.c:404
 msgid "Path"
 msgstr "Đường dẫn"
 
@@ -1642,57 +1661,78 @@ msgstr "Đối số"
 msgid "You must restart uGet after modifying it."
 msgstr "Bạn phải khởi động lại Uget sau khi cài đặt lại nó."
 
-#: ui-gtk/UgtkSettingForm.c:518
-msgid "yt-dlp is ready to use."
-msgstr "yt-dlp đã sẵn sàng để sử dụng."
-
-#: ui-gtk/UgtkSettingForm.c:519
-msgid "yt-dlp was not found. Install it or set its path above."
-msgstr ""
-"Không tìm thấy yt-dlp. Hãy cài đặt nó hoặc thiết lập đường dẫn của nó ở trên."
-
-#: ui-gtk/UgtkSettingForm.c:550 ui-gtk/UgtkSettingForm.c:596
-msgid "Select yt-dlp"
-msgstr "Chọn yt-dlp"
-
-#: ui-gtk/UgtkSettingForm.c:563 ui-gtk/UgtkSettingForm.c:565
+#: ui-gtk/UgtkSettingForm.c:619 ui-gtk/UgtkSettingForm.c:621
 msgid "Best"
 msgstr "Chất lượng tốt nhất có sẵn"
 
-#: ui-gtk/UgtkSettingForm.c:575
+#: ui-gtk/UgtkSettingForm.c:630
 msgid "_Find videos in web pages"
 msgstr "Tìm kiếm _video trên các trang web"
 
-#: ui-gtk/UgtkSettingForm.c:576
+#: ui-gtk/UgtkSettingForm.c:631
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
 msgstr ""
 "Kính lúp trong trường liên kết của một tệp tải xuống mới liệt kê các định "
 "dạng có sẵn"
 
-#: ui-gtk/UgtkSettingForm.c:580
+#: ui-gtk/UgtkSettingForm.c:635
 msgid "Format"
 msgstr "Định dạng"
 
-#: ui-gtk/UgtkSettingForm.c:582
+#: ui-gtk/UgtkSettingForm.c:637
 msgid "_Choose the best format automatically"
 msgstr "_Tự động chọn định dạng phù hợp nhất"
 
-#: ui-gtk/UgtkSettingForm.c:583
+#: ui-gtk/UgtkSettingForm.c:638
 msgid "Applies to pasted links"
 msgstr "Áp dụng cho các liên kết được dán vào"
 
-#: ui-gtk/UgtkSettingForm.c:585
+#: ui-gtk/UgtkSettingForm.c:640
 msgid "Max resolution:"
 msgstr "Độ phân giải tối đa:"
 
-#: ui-gtk/UgtkSettingForm.c:587
+#: ui-gtk/UgtkSettingForm.c:642
 msgid "Preferred container:"
 msgstr "Thùng chứa ưu tiên:"
 
-#: ui-gtk/UgtkSettingForm.c:611
+#. Programs
+#: ui-gtk/UgtkSettingForm.c:645
+msgid "Programs"
+msgstr "Chương trình"
+
+#: ui-gtk/UgtkSettingForm.c:646
+msgid "Select yt-dlp"
+msgstr "Chọn yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:647
+msgid "yt-dlp was not found. Install it or set its path above."
+msgstr ""
+"Không tìm thấy yt-dlp. Hãy cài đặt nó hoặc thiết lập đường dẫn của nó ở trên."
+
+#: ui-gtk/UgtkSettingForm.c:648
 msgid "Get yt-dlp"
 msgstr "Tải xuống yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:649
+msgid "Select ffmpeg"
+msgstr "Chọn ffmpeg"
+
+#: ui-gtk/UgtkSettingForm.c:650
+msgid "ffmpeg was not found. Videos in high quality need it."
+msgstr "Không tìm thấy ffmpeg. Các video chất lượng cao cần có ffmpeg."
+
+#: ui-gtk/UgtkSettingForm.c:651
+msgid "Get ffmpeg"
+msgstr "Tải xuống ffmpeg"
+
+#: ui-gtk/UgtkSettingForm.c:655
+msgid "Install both programs"
+msgstr "Cài đặt cả hai chương trình"
+
+#: ui-gtk/UgtkSettingForm.c:656
+msgid "Run this command in a terminal"
+msgstr "Chạy lệnh này trong terminal"
 
 #: ui-gtk/UgtkSummary.c:59
 msgid "Select a download to see its details"

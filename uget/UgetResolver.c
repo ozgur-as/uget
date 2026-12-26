@@ -36,41 +36,98 @@
 
 static char* resolver_path = NULL;       // user-set override (NULL = auto)
 static char* resolver_resolved = NULL;   // cached absolute path or NULL
-static int   resolver_probed = 0;
+static char* ffmpeg_path = NULL;         // user-set override (NULL = auto)
+static char* ffmpeg_resolved = NULL;     // cached absolute path or NULL
 
-static void probe_resolver (void)
+#ifdef _WIN32
+#define EXE_SUFFIX   ".exe"
+#else
+#define EXE_SUFFIX   ""
+#endif
+
+// path is set by user, it can be NULL or folder of the program.
+// The returned string must be freed by g_free().
+static char* find_program (const char* path, const char* name)
 {
-	const char* exe;
+	char*  file;
+	char*  result = NULL;
 
-	g_free (resolver_resolved);
-	resolver_resolved = NULL;
-	resolver_probed = 1;
-
-	exe = (resolver_path && resolver_path[0]) ? resolver_path : DEFAULT_RESOLVER;
-
-	// If user gave an absolute path, accept it as-is if executable.
-	if (g_path_is_absolute (exe)) {
-		if (g_file_test (exe, G_FILE_TEST_IS_EXECUTABLE))
-			resolver_resolved = g_strdup (exe);
-		return;
+	if (path == NULL || path[0] == 0)
+		path = name;
+	if (g_path_is_absolute (path) == FALSE)
+		result = g_find_program_in_path (path);
+	else if (g_file_test (path, G_FILE_TEST_IS_DIR)) {
+		file = g_strconcat (path, G_DIR_SEPARATOR_S, name, EXE_SUFFIX, NULL);
+		if (g_file_test (file, G_FILE_TEST_IS_EXECUTABLE))
+			return file;
+		g_free (file);
 	}
+	else if (g_file_test (path, G_FILE_TEST_IS_EXECUTABLE))
+		result = g_strdup (path);
 
-	// Otherwise look it up in PATH.
-	resolver_resolved = g_find_program_in_path (exe);
+#ifdef _WIN32
+	// PATH is updated after the user logs in again
+	if (result == NULL && path == name) {
+		file = g_strconcat (g_get_user_data_dir (),
+				"\\Microsoft\\WinGet\\Links\\", name, EXE_SUFFIX, NULL);
+		if (g_file_test (file, G_FILE_TEST_IS_EXECUTABLE))
+			return file;
+		g_free (file);
+	}
+#endif
+	return result;
+}
+
+const char* uget_resolver_get_program (void)
+{
+	// user may install it at any time
+	if (resolver_resolved == NULL)
+		resolver_resolved = find_program (resolver_path, DEFAULT_RESOLVER);
+	return resolver_resolved;
 }
 
 int  uget_resolver_available (void)
 {
-	if (!resolver_probed)
-		probe_resolver ();
-	return resolver_resolved != NULL;
+	return uget_resolver_get_program () != NULL;
+}
+
+const char* uget_resolver_get_ffmpeg (void)
+{
+	const char*  program;
+	char*        folder;
+
+	if (ffmpeg_resolved)
+		return ffmpeg_resolved;
+	// it may be in the folder of the extractor
+	program = uget_resolver_get_program ();
+	if (program && (ffmpeg_path == NULL || ffmpeg_path[0] == 0)) {
+		folder = g_path_get_dirname (program);
+		ffmpeg_resolved = find_program (folder, "ffmpeg");
+		g_free (folder);
+	}
+	if (ffmpeg_resolved == NULL)
+		ffmpeg_resolved = find_program (ffmpeg_path, "ffmpeg");
+	return ffmpeg_resolved;
+}
+
+int  uget_resolver_format_needs_ffmpeg (const char* format_id)
+{
+	return format_id && strchr (format_id, '+') != NULL;
 }
 
 void uget_resolver_invalidate (void)
 {
-	resolver_probed = 0;
 	g_free (resolver_resolved);
 	resolver_resolved = NULL;
+	g_free (ffmpeg_resolved);
+	ffmpeg_resolved = NULL;
+}
+
+void uget_resolver_set_ffmpeg_path (const char* path)
+{
+	g_free (ffmpeg_path);
+	ffmpeg_path = (path && path[0]) ? g_strdup (path) : NULL;
+	uget_resolver_invalidate ();
 }
 
 void uget_resolver_set_path (const char* path)
@@ -499,6 +556,9 @@ static int  format_get_rank (UgetFormat* f, int quality, const char* preferred_e
 	rank  = rank * 8 + format_get_codec_rank (f, quality);
 	// The direct URL expires, use it if there is nothing else.
 	rank  = rank * 2 + !format_has_audio (f);
+	// video and audio can't be joined
+	if (!format_has_audio (f) && uget_resolver_get_ffmpeg () == NULL)
+		rank -= 1 << 24;
 	return rank;
 }
 
@@ -663,7 +723,8 @@ char*  uget_format_choice_get_selector (const UgetFormatChoice* choice)
 		g_string_append_printf (selector, "%s+%s/%s+bestaudio/", video, audio, video);
 	g_string_append_printf (selector, "%s/", video);
 	if (choice->video->height > 0) {
-		g_string_append_printf (selector, "bestvideo[height<=%d]+bestaudio/",
+		g_string_append_printf (selector,
+				audio ? "bestvideo[height<=%d]+bestaudio/" : "best[height<=%d]/",
 				choice->video->height);
 	}
 	g_string_append (selector, "best");

@@ -486,15 +486,42 @@ static void on_ok_new_category (GtkWidget* button, UgtkNodeDialog* ndialog)
 	ugtk_node_dialog_free (ndialog);
 }
 
-// Return TRUE if the video can't be downloaded without the resolver.
-static gboolean need_resolver (UgtkNodeDialog* ndialog)
+static void on_need_ffmpeg_response (gboolean download_anyway, gpointer data)
+{
+	UgtkNodeDialog*  ndialog = data;
+
+	ndialog->asking = FALSE;
+	if (download_anyway) {
+		// the best format that has video and sound
+		g_object_set_data_full (G_OBJECT (ndialog->download.uri_entry),
+				"uget-format-id", g_strdup ("best"), g_free);
+		ndialog->low_quality = TRUE;
+		on_ok_new_download (NULL, ndialog);
+	}
+}
+
+// Return TRUE if the video can't be downloaded without other programs.
+static gboolean need_program (UgtkNodeDialog* ndialog)
 {
 	const char* uri;
+	const char* format_id;
+	gboolean    is_page;
 
 	uri = gtk_editable_get_text ((GtkEditable*) ndialog->download.uri_entry);
-	return ndialog->app->setting.resolver.enable &&
-	       uget_resolver_is_video_page (uri) &&
-	       ugtk_app_need_resolver (ndialog->app, (GtkWindow*) ndialog->self);
+	format_id = g_object_get_data (G_OBJECT (ndialog->download.uri_entry),
+			"uget-format-id");
+	is_page = ndialog->app->setting.resolver.enable &&
+	          uget_resolver_is_video_page (uri);
+	if (is_page && ugtk_app_need_resolver (ndialog->app, (GtkWindow*) ndialog->self))
+		return TRUE;
+	if (ndialog->low_quality)
+		return FALSE;
+	if (uget_resolver_format_needs_ffmpeg (format_id) || (is_page && format_id == NULL)) {
+		ndialog->asking = ugtk_app_need_ffmpeg (ndialog->app,
+				(GtkWindow*) ndialog->self, on_need_ffmpeg_response, ndialog);
+		return ndialog->asking;
+	}
+	return FALSE;
 }
 
 static void on_ok_new_download (GtkWidget* button, UgtkNodeDialog* ndialog)
@@ -503,7 +530,7 @@ static void on_ok_new_download (GtkWidget* button, UgtkNodeDialog* ndialog)
 	UgetNode*   dnode;
 	const char* uri;
 
-	if (need_resolver (ndialog))
+	if (need_program (ndialog))
 		return;
 	ugtk_node_dialog_store_recent (ndialog, ndialog->app);
 	dnode = uget_node_new (NULL);

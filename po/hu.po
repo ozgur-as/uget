@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 06:19+0300\n"
+"POT-Creation-Date: 2026-12-26 06:29+0300\n"
 "PO-Revision-Date: 2018-02-06 10:03+0000\n"
 "Last-Translator: Balzamon\n"
 "Language-Team: Hungarian (http://www.transifex.com/uget/uget/language/hu/)\n"
@@ -23,11 +23,15 @@ msgstr ""
 msgid "All Category"
 msgstr "Összes kategória"
 
-#: uget/UgetApp.c:1004 ui-gtk/UgtkSettingForm.c:107
+#: uget/UgetApp.c:1001 ui-gtk/UgtkSettingForm.c:107
 msgid "Requires yt-dlp"
 msgstr "Az yt-dlp szükséges"
 
-#: uget/UgetApp.c:1024
+#: uget/UgetApp.c:1004
+msgid "Requires ffmpeg"
+msgstr "Az ffmpeg szükséges"
+
+#: uget/UgetApp.c:1031
 msgid "MEGA links are not supported."
 msgstr "A MEGA-linkeket nem támogatja a rendszer."
 
@@ -305,11 +309,11 @@ msgid "New from Clipboard"
 msgstr "Új vágólapról"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:882 ui-gtk/UgtkMenubar-ui.c:75
+#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:883 ui-gtk/UgtkMenubar-ui.c:75
 msgid "New Download"
 msgstr "Új letöltés"
 
-#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1662
+#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1663
 #: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "Vágólap"
@@ -354,7 +358,7 @@ msgstr "Állapot"
 msgid "Category"
 msgstr "Kategória"
 
-#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1711 ui-gtk/UgtkMenubar-ui.c:243
 #: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "Új"
@@ -363,24 +367,24 @@ msgstr "Új"
 msgid "Create new download"
 msgstr "Új letöltés létrehozása"
 
-#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:806 ui-gtk/UgtkMenubar-ui.c:76
 #: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "Új kategória"
 
-#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1656 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "Köteg vágólapról"
 
-#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1604 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "Letöltési sor URL"
 
-#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1203
+#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1204
 msgid "New Torrent"
 msgstr "Új torrent"
 
-#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1219
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1220
 msgid "New Metalink"
 msgstr "Új metalink"
 
@@ -419,7 +423,7 @@ msgstr "Áthelyezés a lista elejére"
 msgid "Move Bottom"
 msgstr "Áthelyezés a lista végére"
 
-#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1322
+#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1323
 msgid "Failed to load category file."
 msgstr "A kategória fájl betöltése nem sikerült."
 
@@ -427,112 +431,129 @@ msgstr "A kategória fájl betöltése nem sikerült."
 msgid "Failed to save settings and downloads in this folder:"
 msgstr "A beállítások és a letöltések nem menthetők ebbe a mappába:"
 
-#: ui-gtk/UgtkApp.c:822
+#: ui-gtk/UgtkApp.c:823
 msgid "Copy - "
 msgstr "Másolás -"
 
-#: ui-gtk/UgtkApp.c:1006
+#: ui-gtk/UgtkApp.c:1007
 msgid "Category Properties"
 msgstr "Kategória beállítások"
 
-#: ui-gtk/UgtkApp.c:1024
+#: ui-gtk/UgtkApp.c:1025
 msgid "Download Properties"
 msgstr "Letöltési beállítások"
 
-#: ui-gtk/UgtkApp.c:1231
+#: ui-gtk/UgtkApp.c:1232
 msgid "Open Torrent file"
 msgstr "Torrent fájl megnyitása"
 
-#: ui-gtk/UgtkApp.c:1237
+#: ui-gtk/UgtkApp.c:1238
 msgid "Torrent file (*.torrent)"
 msgstr "Torrent fájl (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1257
+#: ui-gtk/UgtkApp.c:1258
 msgid "Open Metalink file"
 msgstr "Metalink fájl megnyitása"
 
-#: ui-gtk/UgtkApp.c:1300
+#: ui-gtk/UgtkApp.c:1301
 msgid "Failed to save category file."
 msgstr "A kategória fájl mentése nem sikerült."
 
-#: ui-gtk/UgtkApp.c:1333
+#: ui-gtk/UgtkApp.c:1334
 msgid "Save Category file"
 msgstr "Kategória fájl mentése"
 
-#: ui-gtk/UgtkApp.c:1352
+#: ui-gtk/UgtkApp.c:1353
 msgid "Open Category file"
 msgstr "Kategória fájl megnyitása"
 
-#: ui-gtk/UgtkApp.c:1358
+#: ui-gtk/UgtkApp.c:1359
 msgid "JSON file (*.json)"
 msgstr "JSON file (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1424
+#: ui-gtk/UgtkApp.c:1425
 msgid "Link <A>"
 msgstr "Link <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1429
+#: ui-gtk/UgtkApp.c:1430
 msgid "Image <IMG>"
 msgstr "Kép <IMG>"
 
-#: ui-gtk/UgtkApp.c:1479
+#: ui-gtk/UgtkApp.c:1480
 msgid "Text File"
 msgstr "Szöveg fájl"
 
-#: ui-gtk/UgtkApp.c:1534
+#: ui-gtk/UgtkApp.c:1535
 msgid "Import URLs from HTML file"
 msgstr "Hivatkozás import HTML fájlból"
 
-#: ui-gtk/UgtkApp.c:1540
+#: ui-gtk/UgtkApp.c:1541
 msgid "HTML file (*.htm, *.html)"
 msgstr "HTML file (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1560
+#: ui-gtk/UgtkApp.c:1561
 msgid "Import URLs from text file"
 msgstr "Hivatkozás import vágólapról"
 
-#: ui-gtk/UgtkApp.c:1566
+#: ui-gtk/UgtkApp.c:1567
 msgid "Plain text file"
 msgstr "Sima szöveges fájl"
 
-#: ui-gtk/UgtkApp.c:1584
+#: ui-gtk/UgtkApp.c:1585
 msgid "Export URLs to text file"
 msgstr "A hivatkozások exportálása szövegfájlba"
 
-#: ui-gtk/UgtkApp.c:1641
+#: ui-gtk/UgtkApp.c:1642
 msgid "No URLs found in clipboard."
 msgstr "Nincs hivatkozás a vágólapon"
 
-#: ui-gtk/UgtkApp.c:1650
+#: ui-gtk/UgtkApp.c:1651
 msgid "All URLs had existed."
 msgstr "Már az összes URL létezik."
 
-#: ui-gtk/UgtkApp.c:1733 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1734 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "Hiba"
 
-#: ui-gtk/UgtkApp.c:1735 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1736 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "Üzenet"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkFormatPicker.c:528 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkApp.c:1740 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkFormatPicker.c:515 ui-gtk/UgtkNodeDialog.c:119
 #: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_OK"
 
-#: ui-gtk/UgtkApp.c:1751 ui-gtk/UgtkMenubar-ui.c:167
+#: ui-gtk/UgtkApp.c:1752 ui-gtk/UgtkMenubar-ui.c:167
 msgid "Settings"
 msgstr "Beállítások"
 
-#: ui-gtk/UgtkApp.c:1784
+#. cancel button
+#. OK & cancel buttons
+#: ui-gtk/UgtkApp.c:1811 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:511
+#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
+#: ui-gtk/UgtkSettingDialog.c:175
+msgid "_Cancel"
+msgstr "_Mégse"
+
+#: ui-gtk/UgtkApp.c:1811
+msgid "Open _Settings"
+msgstr "_Beállítások megnyitása"
+
+#: ui-gtk/UgtkApp.c:1812
+msgid "Download _Anyway"
+msgstr "_Letöltés mindenképp"
+
+#: ui-gtk/UgtkApp.c:1823
 msgid "This video needs yt-dlp"
 msgstr "Ehhez a videóhoz szükség van az yt-dlp-re"
 
-#: ui-gtk/UgtkApp.c:1786
+#: ui-gtk/UgtkApp.c:1824
 msgid ""
 "uGet uses the free program yt-dlp to download videos from web pages. Open the"
 " settings to get it or to select where it is."
@@ -541,20 +562,18 @@ msgstr ""
 "weboldalakról. Nyissa meg a beállításokat a program beszerzéséhez vagy a "
 "telepítési hely kiválasztásához."
 
-#. cancel button
-#. OK & cancel buttons
-#: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:524
-#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
-#: ui-gtk/UgtkSettingDialog.c:175
-msgid "_Cancel"
-msgstr "_Mégse"
+#: ui-gtk/UgtkApp.c:1834
+msgid "High quality needs ffmpeg"
+msgstr "A kiváló minőséghez az ffmpeg szükséges"
 
-#: ui-gtk/UgtkApp.c:1789
-msgid "Open _Settings"
-msgstr "_Beállítások megnyitása"
+#: ui-gtk/UgtkApp.c:1835
+msgid ""
+"uGet uses the free program ffmpeg to join video and sound. Without it, videos"
+" are only available in low quality. Open the settings to get it or to select "
+"where it is."
+msgstr "Az uGet az ingyenes ffmpeg programot használja a videók és hangfájlok összeillesztéséhez. Enélkül a videók csak alacsony minőségben érhetők el. Nyissa meg a beállításokat a program letöltéséhez vagy a telepítési hely kiválasztásához."
 
-#: ui-gtk/UgtkApp.c:1878
+#: ui-gtk/UgtkApp.c:1920
 #, c-format
 msgid "Selected %d items"
 msgstr "Kiválasztott %d elemek"
@@ -867,15 +886,15 @@ msgstr "Videó"
 msgid "Sound only"
 msgstr "Csak hang"
 
-#: ui-gtk/UgtkFormatPicker.c:406
+#: ui-gtk/UgtkFormatPicker.c:395
 msgid "Fewer formats"
 msgstr "Kevesebb formátum"
 
-#: ui-gtk/UgtkFormatPicker.c:406
+#: ui-gtk/UgtkFormatPicker.c:395
 msgid "All formats"
 msgstr "Összes formátum"
 
-#: ui-gtk/UgtkFormatPicker.c:476
+#: ui-gtk/UgtkFormatPicker.c:463
 msgid "Select quality"
 msgstr "Minőség kiválasztása"
 
@@ -1442,7 +1461,7 @@ msgstr "Sávszélesség"
 msgid "Plug-in"
 msgstr "Beépülő"
 
-#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:573
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:628
 msgid "Media"
 msgstr "Média"
 
@@ -1625,7 +1644,7 @@ msgstr "_Aria2 futtatása indításkor"
 msgid "_Shutdown aria2 on exit"
 msgstr "_Aria2 leállítása kilépéskor"
 
-#: ui-gtk/UgtkSettingForm.c:404 ui-gtk/UgtkSettingForm.c:591
+#: ui-gtk/UgtkSettingForm.c:404
 msgid "Path"
 msgstr "Útvonal"
 
@@ -1637,56 +1656,77 @@ msgstr "Paraméterek"
 msgid "You must restart uGet after modifying it."
 msgstr "Az uGet újraindítása szükséges a módosítások érvényesítéséhez."
 
-#: ui-gtk/UgtkSettingForm.c:518
-msgid "yt-dlp is ready to use."
-msgstr "Az yt-dlp használatra kész."
-
-#: ui-gtk/UgtkSettingForm.c:519
-msgid "yt-dlp was not found. Install it or set its path above."
-msgstr "Az yt-dlp nem található. Telepítse, vagy állítsa be a fenti útvonalat."
-
-#: ui-gtk/UgtkSettingForm.c:550 ui-gtk/UgtkSettingForm.c:596
-msgid "Select yt-dlp"
-msgstr "yt-dlp kiválasztása"
-
-#: ui-gtk/UgtkSettingForm.c:563 ui-gtk/UgtkSettingForm.c:565
+#: ui-gtk/UgtkSettingForm.c:619 ui-gtk/UgtkSettingForm.c:621
 msgid "Best"
 msgstr "A legjobb elérhető"
 
-#: ui-gtk/UgtkSettingForm.c:575
+#: ui-gtk/UgtkSettingForm.c:630
 msgid "_Find videos in web pages"
 msgstr "_Videokeresés weboldalakon"
 
-#: ui-gtk/UgtkSettingForm.c:576
+#: ui-gtk/UgtkSettingForm.c:631
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
 msgstr ""
 "Az új letöltés linkmezőjében található nagyító felsorolja a rendelkezésre "
 "álló formátumokat"
 
-#: ui-gtk/UgtkSettingForm.c:580
+#: ui-gtk/UgtkSettingForm.c:635
 msgid "Format"
 msgstr "Formátum"
 
-#: ui-gtk/UgtkSettingForm.c:582
+#: ui-gtk/UgtkSettingForm.c:637
 msgid "_Choose the best format automatically"
 msgstr "_A legmegfelelőbb formátum automatikus kiválasztása"
 
-#: ui-gtk/UgtkSettingForm.c:583
+#: ui-gtk/UgtkSettingForm.c:638
 msgid "Applies to pasted links"
 msgstr "A beillesztett linkekre vonatkozik"
 
-#: ui-gtk/UgtkSettingForm.c:585
+#: ui-gtk/UgtkSettingForm.c:640
 msgid "Max resolution:"
 msgstr "Maximális felbontás:"
 
-#: ui-gtk/UgtkSettingForm.c:587
+#: ui-gtk/UgtkSettingForm.c:642
 msgid "Preferred container:"
 msgstr "Előnyben részesített konténer:"
 
-#: ui-gtk/UgtkSettingForm.c:611
+#. Programs
+#: ui-gtk/UgtkSettingForm.c:645
+msgid "Programs"
+msgstr "Programok"
+
+#: ui-gtk/UgtkSettingForm.c:646
+msgid "Select yt-dlp"
+msgstr "yt-dlp kiválasztása"
+
+#: ui-gtk/UgtkSettingForm.c:647
+msgid "yt-dlp was not found. Install it or set its path above."
+msgstr "Az yt-dlp nem található. Telepítse, vagy állítsa be a fenti útvonalat."
+
+#: ui-gtk/UgtkSettingForm.c:648
 msgid "Get yt-dlp"
 msgstr "yt-dlp letöltése"
+
+#: ui-gtk/UgtkSettingForm.c:649
+msgid "Select ffmpeg"
+msgstr "ffmpeg kiválasztása"
+
+#: ui-gtk/UgtkSettingForm.c:650
+msgid "ffmpeg was not found. Videos in high quality need it."
+msgstr "Az ffmpeg nem található. A kiváló minőségű videókhoz szükség van rá."
+
+#: ui-gtk/UgtkSettingForm.c:651
+msgid "Get ffmpeg"
+msgstr "ffmpeg letöltése"
+
+#: ui-gtk/UgtkSettingForm.c:655
+msgid "Install both programs"
+msgstr "Telepítse mindkét programot"
+
+#: ui-gtk/UgtkSettingForm.c:656
+msgid "Run this command in a terminal"
+msgstr "Futtassa ezt a parancsot egy terminálban"
 
 #: ui-gtk/UgtkSummary.c:59
 msgid "Select a download to see its details"

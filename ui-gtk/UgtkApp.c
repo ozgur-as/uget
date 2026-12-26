@@ -564,6 +564,7 @@ void  ugtk_app_set_plugin_setting (UgtkApp* app, UgtkSetting* setting)
 
 	// External URL resolver path
 	uget_resolver_set_path (setting->resolver.path);
+	uget_resolver_set_ffmpeg_path (setting->resolver.ffmpeg_path);
 	uget_resolver_set_enabled (setting->resolver.enable);
 	uget_resolver_set_preferred (setting->resolver.max_height,
 	                             setting->resolver.preferred_ext);
@@ -1755,7 +1756,7 @@ void  ugtk_app_open_settings_page (UgtkApp* app, GtkWindow* parent, int page)
 	ugtk_setting_dialog_set_page (sdialog, page);
 	ugtk_setting_dialog_run (sdialog, app);
 	if (page == UGTK_SETTING_PAGE_MEDIA)
-		gtk_widget_grab_focus (GTK_WIDGET (sdialog->resolver.path));
+		gtk_widget_grab_focus (GTK_WIDGET (sdialog->resolver.ytdlp.path));
 }
 
 void  ugtk_app_open_settings (UgtkApp* app)
@@ -1763,36 +1764,77 @@ void  ugtk_app_open_settings (UgtkApp* app)
 	ugtk_app_open_settings_page (app, app->window.self, UGTK_SETTING_PAGE_UI);
 }
 
-static void  on_need_resolver_response (GObject* source, GAsyncResult* result, gpointer app)
-{
+typedef struct {
+	UgtkApp*    app;
 	GtkWindow*  parent;
+	gboolean    ffmpeg;
+	UgtkNeedFunc  func;
+	gpointer      data;
+} NeedProgram;
 
-	parent = g_object_get_data (source, "parent");
-	if (gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG (source), result, NULL) == 1)
-		ugtk_app_open_settings_page (app, parent, UGTK_SETTING_PAGE_MEDIA);
+static void  on_need_program_response (GObject* source, GAsyncResult* result, gpointer data)
+{
+	NeedProgram*  need = data;
+	int           response;
+
+	response = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG (source), result, NULL);
+	if (response == 1) {
+		ugtk_app_open_settings_page (need->app, need->parent, UGTK_SETTING_PAGE_MEDIA);
+		if (need->ffmpeg) {
+			ugtk_widget_focus_later (GTK_WIDGET (
+					((UgtkSettingDialog*) need->app->dialogs.setting)->resolver.ffmpeg.path));
+		}
+	}
+	if (need->func)
+		need->func (response == 2, need->data);
+	g_object_unref (need->parent);
+	g_free (need);
+}
+
+static void  need_program (UgtkApp* app, GtkWindow* parent, gboolean ffmpeg,
+                           const char* message, const char* detail,
+                           UgtkNeedFunc func, gpointer data)
+{
+	GtkAlertDialog*  alert;
+	NeedProgram*     need;
+
+	need = g_new0 (NeedProgram, 1);
+	need->app = app;
+	need->parent = g_object_ref (parent);
+	need->ffmpeg = ffmpeg;
+	need->func = func;
+	need->data = data;
+
+	alert = gtk_alert_dialog_new ("%s", message);
+	gtk_alert_dialog_set_detail (alert, detail);
+	gtk_alert_dialog_set_buttons (alert,
+			(const char*[]){ _("_Cancel"), _("Open _Settings"),
+			                 func ? _("Download _Anyway") : NULL, NULL });
+	gtk_alert_dialog_set_cancel_button (alert, 0);
+	gtk_alert_dialog_set_default_button (alert, 1);
+	gtk_alert_dialog_choose (alert, parent, NULL, on_need_program_response, need);
+	g_object_unref (alert);
 }
 
 gboolean  ugtk_app_need_resolver (UgtkApp* app, GtkWindow* parent)
 {
-	GtkAlertDialog*  alert;
-
-	// user may have installed it
-	uget_resolver_invalidate ();
 	if (uget_resolver_available ())
 		return FALSE;
-
-	alert = gtk_alert_dialog_new ("%s", _("This video needs yt-dlp"));
-	gtk_alert_dialog_set_detail (alert,
+	need_program (app, parent, FALSE, _("This video needs yt-dlp"),
 			_("uGet uses the free program yt-dlp to download videos from web pages. "
-			  "Open the settings to get it or to select where it is."));
-	gtk_alert_dialog_set_buttons (alert,
-			(const char*[]){ _("_Cancel"), _("Open _Settings"), NULL });
-	gtk_alert_dialog_set_cancel_button (alert, 0);
-	gtk_alert_dialog_set_default_button (alert, 1);
-	g_object_set_data_full (G_OBJECT (alert), "parent",
-			g_object_ref (parent), g_object_unref);
-	gtk_alert_dialog_choose (alert, parent, NULL, on_need_resolver_response, app);
-	g_object_unref (alert);
+			  "Open the settings to get it or to select where it is."), NULL, NULL);
+	return TRUE;
+}
+
+gboolean  ugtk_app_need_ffmpeg (UgtkApp* app, GtkWindow* parent,
+                                UgtkNeedFunc func, gpointer data)
+{
+	if (uget_resolver_get_ffmpeg ())
+		return FALSE;
+	need_program (app, parent, TRUE, _("High quality needs ffmpeg"),
+			_("uGet uses the free program ffmpeg to join video and sound. "
+			  "Without it, videos are only available in low quality. "
+			  "Open the settings to get it or to select where it is."), func, data);
 	return TRUE;
 }
 

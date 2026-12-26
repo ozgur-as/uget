@@ -8,7 +8,7 @@
   all data had been saved
 - The list of video formats shows each quality once, with its total size
 - YouTube links from 2.2.3, the command line and batches are downloaded with
-  yt-dlp. uGet helps to set it up if it is not installed
+  yt-dlp. uGet helps to set up yt-dlp and ffmpeg if they are missing
 - Restored the Windows build. It uses MSYS2, see `BUILDING.md`
 - Added an installer and a portable zip for Windows, created by
   `packaging/windows/make-dist.sh`

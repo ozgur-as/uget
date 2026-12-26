@@ -94,6 +94,18 @@ void         uget_resolver_invalidate (void);
 void         uget_resolver_set_path (const char* path);
 const char*  uget_resolver_get_path (void);
 
+// Return absolute path of the extractor or NULL if it was not found.
+const char*  uget_resolver_get_program (void);
+
+// The extractor uses ffmpeg to join video and audio. Most sites have separate
+// streams if quality is higher than 360p.
+// path: NULL = look up in the folder of the extractor and PATH.
+void         uget_resolver_set_ffmpeg_path (const char* path);
+// Return absolute path of ffmpeg or NULL if it was not found.
+const char*  uget_resolver_get_ffmpeg (void);
+// format_id: value for option "-f" of the extractor or NULL
+int          uget_resolver_format_needs_ffmpeg (const char* format_id);
+
 // Program that must be placed before the extractor in the command line.
 // It is NULL if the extractor can be run directly.
 const char*  uget_resolver_get_launcher (void);

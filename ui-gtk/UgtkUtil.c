@@ -300,3 +300,16 @@ void  ugtk_window_close_on_escape (GtkWindow* window)
 			                  gtk_named_action_new ("window.close")));
 	gtk_widget_add_controller (GTK_WIDGET (window), controller);
 }
+
+static gboolean  on_focus_tick (GtkWidget* widget, GdkFrameClock* clock, gpointer data)
+{
+	if (gtk_widget_get_height (widget) == 0)
+		return G_SOURCE_CONTINUE;
+	gtk_widget_grab_focus (widget);
+	return G_SOURCE_REMOVE;
+}
+
+void  ugtk_widget_focus_later (GtkWidget* widget)
+{
+	gtk_widget_add_tick_callback (widget, on_focus_tick, NULL, NULL);
+}

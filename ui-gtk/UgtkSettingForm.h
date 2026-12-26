@@ -182,9 +182,14 @@ struct UgtkResolverForm
 	GtkDropDown*     max_height;
 	GtkDropDown*     preferred_ext;
 	GtkSwitch*  auto_pick;
-	GtkEntry*        path;
-	GtkLabel*        status;  // shows whether the extractor was found
-	GtkWidget*       link;    // website, visible if it was not found
+	struct UgtkProgramForm
+	{
+		GtkEntry*    path;
+		GtkWidget*   status;  // visible if the program was not found
+	} ytdlp, ffmpeg;
+#ifdef _WIN32
+	GtkWidget*       command; // command to install both programs
+#endif
 };
 
 void  ugtk_resolver_form_init (struct UgtkResolverForm* rform);

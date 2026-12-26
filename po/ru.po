@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 06:19+0300\n"
+"POT-Creation-Date: 2026-12-26 06:29+0300\n"
 "PO-Revision-Date: 2017-07-13 14:16+0000\n"
 "Last-Translator: Vasya Durkin\n"
 "Language-Team: Russian (http://www.transifex.com/uget/uget/language/ru/)\n"
@@ -27,11 +27,15 @@ msgstr ""
 msgid "All Category"
 msgstr "Все категории"
 
-#: uget/UgetApp.c:1004 ui-gtk/UgtkSettingForm.c:107
+#: uget/UgetApp.c:1001 ui-gtk/UgtkSettingForm.c:107
 msgid "Requires yt-dlp"
 msgstr "Требуется yt-dlp"
 
-#: uget/UgetApp.c:1024
+#: uget/UgetApp.c:1004
+msgid "Requires ffmpeg"
+msgstr "Требуется ffmpeg"
+
+#: uget/UgetApp.c:1031
 msgid "MEGA links are not supported."
 msgstr "Ссылки MEGA не поддерживаются."
 
@@ -315,11 +319,11 @@ msgid "New from Clipboard"
 msgstr "Новая из буфера обмена"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:882 ui-gtk/UgtkMenubar-ui.c:75
+#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:883 ui-gtk/UgtkMenubar-ui.c:75
 msgid "New Download"
 msgstr "Новая закачка"
 
-#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1662
+#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1663
 #: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "Буфер обмена"
@@ -364,7 +368,7 @@ msgstr "Состояние"
 msgid "Category"
 msgstr "Категории"
 
-#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkApp.c:1711 ui-gtk/UgtkMenubar-ui.c:243
 #: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "Новая"
@@ -373,24 +377,24 @@ msgstr "Новая"
 msgid "Create new download"
 msgstr "Создать новую закачку"
 
-#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkApp-ui.c:632 ui-gtk/UgtkApp.c:806 ui-gtk/UgtkMenubar-ui.c:76
 #: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "Новая категория"
 
-#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:633 ui-gtk/UgtkApp.c:1656 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "Из буфера обмена"
 
-#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
+#: ui-gtk/UgtkApp-ui.c:634 ui-gtk/UgtkApp.c:1604 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "Последовательность ссылок"
 
-#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1203
+#: ui-gtk/UgtkApp-ui.c:638 ui-gtk/UgtkApp.c:1204
 msgid "New Torrent"
 msgstr "Новый торрент"
 
-#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1219
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:1220
 msgid "New Metalink"
 msgstr "Новая мета-ссылка"
 
@@ -429,7 +433,7 @@ msgstr "Переместить в самый верх списка"
 msgid "Move Bottom"
 msgstr "Переместить в самый конец списка"
 
-#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1322
+#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1323
 msgid "Failed to load category file."
 msgstr "Не удалось загрузить файл категории."
 
@@ -437,112 +441,129 @@ msgstr "Не удалось загрузить файл категории."
 msgid "Failed to save settings and downloads in this folder:"
 msgstr "Настройки и загрузки не удалось сохранить в этой папке:"
 
-#: ui-gtk/UgtkApp.c:822
+#: ui-gtk/UgtkApp.c:823
 msgid "Copy - "
 msgstr "Копировать - "
 
-#: ui-gtk/UgtkApp.c:1006
+#: ui-gtk/UgtkApp.c:1007
 msgid "Category Properties"
 msgstr "Свойства категории"
 
-#: ui-gtk/UgtkApp.c:1024
+#: ui-gtk/UgtkApp.c:1025
 msgid "Download Properties"
 msgstr "Свойства закачки"
 
-#: ui-gtk/UgtkApp.c:1231
+#: ui-gtk/UgtkApp.c:1232
 msgid "Open Torrent file"
 msgstr "Открыть торрент-файл"
 
-#: ui-gtk/UgtkApp.c:1237
+#: ui-gtk/UgtkApp.c:1238
 msgid "Torrent file (*.torrent)"
 msgstr "Torrent файл (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1257
+#: ui-gtk/UgtkApp.c:1258
 msgid "Open Metalink file"
 msgstr "Открыть файл мета-ссылки"
 
-#: ui-gtk/UgtkApp.c:1300
+#: ui-gtk/UgtkApp.c:1301
 msgid "Failed to save category file."
 msgstr "Не удалось сохранить файл категории."
 
-#: ui-gtk/UgtkApp.c:1333
+#: ui-gtk/UgtkApp.c:1334
 msgid "Save Category file"
 msgstr "Сохранить файл категории"
 
-#: ui-gtk/UgtkApp.c:1352
+#: ui-gtk/UgtkApp.c:1353
 msgid "Open Category file"
 msgstr "Открыть файл категории"
 
-#: ui-gtk/UgtkApp.c:1358
+#: ui-gtk/UgtkApp.c:1359
 msgid "JSON file (*.json)"
 msgstr "Файл JSON (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1424
+#: ui-gtk/UgtkApp.c:1425
 msgid "Link <A>"
 msgstr "Ссылка <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1429
+#: ui-gtk/UgtkApp.c:1430
 msgid "Image <IMG>"
 msgstr "Изображение <IMG>"
 
-#: ui-gtk/UgtkApp.c:1479
+#: ui-gtk/UgtkApp.c:1480
 msgid "Text File"
 msgstr "Текстовый файл"
 
-#: ui-gtk/UgtkApp.c:1534
+#: ui-gtk/UgtkApp.c:1535
 msgid "Import URLs from HTML file"
 msgstr "Импорт URL-адресов из HTML файла"
 
-#: ui-gtk/UgtkApp.c:1540
+#: ui-gtk/UgtkApp.c:1541
 msgid "HTML file (*.htm, *.html)"
 msgstr "Файл HTML (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1560
+#: ui-gtk/UgtkApp.c:1561
 msgid "Import URLs from text file"
 msgstr "Импорт URL-адресов из текстового файла"
 
-#: ui-gtk/UgtkApp.c:1566
+#: ui-gtk/UgtkApp.c:1567
 msgid "Plain text file"
 msgstr "Простой текстовый файл"
 
-#: ui-gtk/UgtkApp.c:1584
+#: ui-gtk/UgtkApp.c:1585
 msgid "Export URLs to text file"
 msgstr "Экспорт URL-адресов в текстовый файл"
 
-#: ui-gtk/UgtkApp.c:1641
+#: ui-gtk/UgtkApp.c:1642
 msgid "No URLs found in clipboard."
 msgstr "В буфере обмена не найдено URL-адресов."
 
-#: ui-gtk/UgtkApp.c:1650
+#: ui-gtk/UgtkApp.c:1651
 msgid "All URLs had existed."
 msgstr "Все URL-адреса уже существуют."
 
-#: ui-gtk/UgtkApp.c:1733 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1734 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "Ошибка"
 
-#: ui-gtk/UgtkApp.c:1735 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1736 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "Сообщение"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkFormatPicker.c:528 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkApp.c:1740 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkFormatPicker.c:515 ui-gtk/UgtkNodeDialog.c:119
 #: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_ОК"
 
-#: ui-gtk/UgtkApp.c:1751 ui-gtk/UgtkMenubar-ui.c:167
+#: ui-gtk/UgtkApp.c:1752 ui-gtk/UgtkMenubar-ui.c:167
 msgid "Settings"
 msgstr "Настройки"
 
-#: ui-gtk/UgtkApp.c:1784
+#. cancel button
+#. OK & cancel buttons
+#: ui-gtk/UgtkApp.c:1811 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:511
+#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
+#: ui-gtk/UgtkSettingDialog.c:175
+msgid "_Cancel"
+msgstr "_Отмена"
+
+#: ui-gtk/UgtkApp.c:1811
+msgid "Open _Settings"
+msgstr "_Открыть настройки"
+
+#: ui-gtk/UgtkApp.c:1812
+msgid "Download _Anyway"
+msgstr "_Скачать всё равно"
+
+#: ui-gtk/UgtkApp.c:1823
 msgid "This video needs yt-dlp"
 msgstr "Для этого видео требуется yt-dlp"
 
-#: ui-gtk/UgtkApp.c:1786
+#: ui-gtk/UgtkApp.c:1824
 msgid ""
 "uGet uses the free program yt-dlp to download videos from web pages. Open the"
 " settings to get it or to select where it is."
@@ -550,20 +571,21 @@ msgstr ""
 "uGet использует бесплатную программу yt-dlp для загрузки видео с веб-страниц."
 " Откройте настройки, чтобы установить её или указать, где она находится."
 
-#. cancel button
-#. OK & cancel buttons
-#: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:524
-#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
-#: ui-gtk/UgtkSettingDialog.c:175
-msgid "_Cancel"
-msgstr "_Отмена"
+#: ui-gtk/UgtkApp.c:1834
+msgid "High quality needs ffmpeg"
+msgstr "Для высокого качества требуется ffmpeg"
 
-#: ui-gtk/UgtkApp.c:1789
-msgid "Open _Settings"
-msgstr "_Открыть настройки"
+#: ui-gtk/UgtkApp.c:1835
+msgid ""
+"uGet uses the free program ffmpeg to join video and sound. Without it, videos"
+" are only available in low quality. Open the settings to get it or to select "
+"where it is."
+msgstr ""
+"uGet использует бесплатную программу ffmpeg для объединения видео и звука. "
+"Без неё видео доступны только в низком качестве. Откройте настройки, чтобы "
+"установить её или указать, где она находится."
 
-#: ui-gtk/UgtkApp.c:1878
+#: ui-gtk/UgtkApp.c:1920
 #, c-format
 msgid "Selected %d items"
 msgstr "Выбран(о) %d пункт(а,ов)"
@@ -873,15 +895,15 @@ msgstr "Видео"
 msgid "Sound only"
 msgstr "Только звук"
 
-#: ui-gtk/UgtkFormatPicker.c:406
+#: ui-gtk/UgtkFormatPicker.c:395
 msgid "Fewer formats"
 msgstr "Меньше форматов"
 
-#: ui-gtk/UgtkFormatPicker.c:406
+#: ui-gtk/UgtkFormatPicker.c:395
 msgid "All formats"
 msgstr "Все форматы"
 
-#: ui-gtk/UgtkFormatPicker.c:476
+#: ui-gtk/UgtkFormatPicker.c:463
 msgid "Select quality"
 msgstr "Выбор качества"
 
@@ -1448,7 +1470,7 @@ msgstr "Пропускная способность"
 msgid "Plug-in"
 msgstr "Плагины"
 
-#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:573
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:628
 msgid "Media"
 msgstr "Медиа"
 
@@ -1631,7 +1653,7 @@ msgstr "_Запускать aria2 при старте"
 msgid "_Shutdown aria2 on exit"
 msgstr "_Выключать aria2 при выходе"
 
-#: ui-gtk/UgtkSettingForm.c:404 ui-gtk/UgtkSettingForm.c:591
+#: ui-gtk/UgtkSettingForm.c:404
 msgid "Path"
 msgstr "Путь"
 
@@ -1643,54 +1665,75 @@ msgstr "Параметры"
 msgid "You must restart uGet after modifying it."
 msgstr "Вы должны перезагрузить uGet после внесения изменений."
 
-#: ui-gtk/UgtkSettingForm.c:518
-msgid "yt-dlp is ready to use."
-msgstr "yt-dlp готов к использованию."
-
-#: ui-gtk/UgtkSettingForm.c:519
-msgid "yt-dlp was not found. Install it or set its path above."
-msgstr "yt-dlp не найден. Установите его или укажите путь к нему выше."
-
-#: ui-gtk/UgtkSettingForm.c:550 ui-gtk/UgtkSettingForm.c:596
-msgid "Select yt-dlp"
-msgstr "Выберите yt-dlp"
-
-#: ui-gtk/UgtkSettingForm.c:563 ui-gtk/UgtkSettingForm.c:565
+#: ui-gtk/UgtkSettingForm.c:619 ui-gtk/UgtkSettingForm.c:621
 msgid "Best"
 msgstr "Лучшее из доступных"
 
-#: ui-gtk/UgtkSettingForm.c:575
+#: ui-gtk/UgtkSettingForm.c:630
 msgid "_Find videos in web pages"
 msgstr "_Поиск видео на веб-страницах"
 
-#: ui-gtk/UgtkSettingForm.c:576
+#: ui-gtk/UgtkSettingForm.c:631
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
 msgstr "Лупа в поле ссылки новой загрузки отображает список доступных форматов"
 
-#: ui-gtk/UgtkSettingForm.c:580
+#: ui-gtk/UgtkSettingForm.c:635
 msgid "Format"
 msgstr "Формат"
 
-#: ui-gtk/UgtkSettingForm.c:582
+#: ui-gtk/UgtkSettingForm.c:637
 msgid "_Choose the best format automatically"
 msgstr "_Автоматический выбор оптимального формата"
 
-#: ui-gtk/UgtkSettingForm.c:583
+#: ui-gtk/UgtkSettingForm.c:638
 msgid "Applies to pasted links"
 msgstr "Применимо к вставленным ссылкам"
 
-#: ui-gtk/UgtkSettingForm.c:585
+#: ui-gtk/UgtkSettingForm.c:640
 msgid "Max resolution:"
 msgstr "Максимальное разрешение:"
 
-#: ui-gtk/UgtkSettingForm.c:587
+#: ui-gtk/UgtkSettingForm.c:642
 msgid "Preferred container:"
 msgstr "Предпочтительный контейнер:"
 
-#: ui-gtk/UgtkSettingForm.c:611
+#. Programs
+#: ui-gtk/UgtkSettingForm.c:645
+msgid "Programs"
+msgstr "Программы"
+
+#: ui-gtk/UgtkSettingForm.c:646
+msgid "Select yt-dlp"
+msgstr "Выберите yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:647
+msgid "yt-dlp was not found. Install it or set its path above."
+msgstr "yt-dlp не найден. Установите его или укажите путь к нему выше."
+
+#: ui-gtk/UgtkSettingForm.c:648
 msgid "Get yt-dlp"
 msgstr "Скачать yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:649
+msgid "Select ffmpeg"
+msgstr "Выберите ffmpeg"
+
+#: ui-gtk/UgtkSettingForm.c:650
+msgid "ffmpeg was not found. Videos in high quality need it."
+msgstr "ffmpeg не найден. Он нужен для видео высокого качества."
+
+#: ui-gtk/UgtkSettingForm.c:651
+msgid "Get ffmpeg"
+msgstr "Скачать ffmpeg"
+
+#: ui-gtk/UgtkSettingForm.c:655
+msgid "Install both programs"
+msgstr "Установите обе программы"
+
+#: ui-gtk/UgtkSettingForm.c:656
+msgid "Run this command in a terminal"
+msgstr "Выполните эту команду в терминале"
 
 #: ui-gtk/UgtkSummary.c:59
 msgid "Select a download to see its details"

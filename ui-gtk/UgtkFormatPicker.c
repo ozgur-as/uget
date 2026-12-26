@@ -388,26 +388,13 @@ static void  add_page (FormatPicker* picker, FormatPage* page)
 	gtk_stack_add_child (picker->stack, page->page);
 }
 
-// The page has no size in the first frame and can't scroll to the button.
-static gboolean on_tick (GtkWidget* check, GdkFrameClock* clock, gpointer data)
-{
-	if (gtk_widget_get_height (check) == 0)
-		return G_SOURCE_CONTINUE;
-	gtk_widget_grab_focus (check);
-	return G_SOURCE_REMOVE;
-}
-
 static void  show_page (FormatPicker* picker, FormatPage* page)
 {
-	GtkWidget*  check;
-
 	gtk_stack_set_visible_child (picker->stack, page->page);
 	gtk_button_set_label (GTK_BUTTON (picker->toggle),
 			page == &picker->all ? _("Fewer formats") : _("All formats"));
-	if (page->selected >= 0) {
-		check = g_ptr_array_index (page->buttons, page->selected);
-		gtk_widget_add_tick_callback (check, on_tick, NULL, NULL);
-	}
+	if (page->selected >= 0)
+		ugtk_widget_focus_later (g_ptr_array_index (page->buttons, page->selected));
 }
 
 static void on_toggle_clicked (GtkButton* button, FormatPicker* picker)

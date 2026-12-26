@@ -63,6 +63,9 @@ const char* ugtk_io_channel_decide_encoding (GIOChannel* channel);
 // others
 //
 gboolean  ugtk_launch_uri (const gchar* uri);
+
+// Focus the widget when it has a size. A new window can't scroll to it before.
+void  ugtk_widget_focus_later (GtkWidget* widget);
 gboolean  ugtk_launch_default_app (const gchar* folder, const gchar* file);
 // close dialog when user press Escape
 void  ugtk_window_close_on_escape (GtkWindow* window);

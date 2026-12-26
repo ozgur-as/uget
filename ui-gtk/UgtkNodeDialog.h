@@ -72,6 +72,7 @@ typedef enum {
 	UgetNode*     node;           \
 	UgInfo*       node_info;      \
 	gboolean      asking;         \
+	gboolean      low_quality;    \
 	UgtkProxyForm     proxy;      \
 	UgtkDownloadForm  download;   \
 	UgtkCategoryForm  category

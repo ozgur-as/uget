@@ -234,6 +234,7 @@ struct UgtkSetting
 		char*  preferred_ext;   // NULL/"" = best, else "mp4"/"webm"/"mkv"
 		int    auto_pick;       // skip selector, just pick best matching
 		char*  path;            // NULL/"" = look up in PATH
+		char*  ffmpeg_path;     // NULL/"" = look up in PATH
 	} resolver;
 
 	// Completion Auto-Actions

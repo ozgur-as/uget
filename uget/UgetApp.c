@@ -970,6 +970,7 @@ int   uget_app_activate_download (UgetApp* app, UgetNode* dnode)
 	UgetNode*        cnode;
 	UgetNode*        sibling;
 	int              is_page;
+	const char*      missing;
 	union {
 		UgetCategory*    category;
 		UgetPluginInfo*  pinfo;
@@ -995,13 +996,19 @@ int   uget_app_activate_download (UgetApp* app, UgetNode* dnode)
 		if (uget_app_find_plugin (app, "ytdlp", &p))
 			temp.pinfo = (UgetPluginInfo*) p;
 	}
-	if (is_page && uget_resolver_available () == FALSE) {
-		// don't download the page instead of the video
+	missing = NULL;
+	if (is_page && uget_resolver_available () == FALSE)
+		missing = _("Requires yt-dlp");
+	else if (uget_resolver_format_needs_ffmpeg (common->format_id) &&
+	         uget_resolver_get_ffmpeg () == NULL)
+		missing = _("Requires ffmpeg");
+	if (missing) {
+		// don't download the page or a video without sound
 		uget_app_queue_download (app, dnode);
 		relation->group |= UGET_GROUP_ERROR;
 		ug_list_prepend (&log->messages,
 				(UgLink*) uget_event_new_error (
-						UGET_EVENT_ERROR_CUSTOM, _("Requires yt-dlp")));
+						UGET_EVENT_ERROR_CUSTOM, missing));
 		uget_node_updated (dnode);
 		return FALSE;
 	}

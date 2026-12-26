@@ -486,6 +486,12 @@ static int height_to_index (int height)
 }
 
 #define UGTK_RESOLVER_URI    "https://github.com/yt-dlp/yt-dlp#installation"
+#ifdef _WIN32
+#define UGTK_FFMPEG_URI      "https://github.com/yt-dlp/FFmpeg-Builds#readme"
+#define UGTK_WINGET_COMMAND  "winget install yt-dlp.yt-dlp"
+#else
+#define UGTK_FFMPEG_URI      "https://ffmpeg.org/download.html"
+#endif
 
 static int ext_to_index (const char* ext)
 {
@@ -505,24 +511,38 @@ static void on_resolver_enable_changed (GObject* object, GParamSpec* pspec, stru
 	ugtk_card_set_row_sensitive ((GtkWidget*) rform->max_height, on);
 	ugtk_card_set_row_sensitive ((GtkWidget*) rform->preferred_ext, on);
 	ugtk_card_set_row_sensitive ((GtkWidget*) rform->auto_pick, on);
-	ugtk_card_set_row_sensitive ((GtkWidget*) rform->path, on);
+	ugtk_card_set_row_sensitive ((GtkWidget*) rform->ytdlp.path, on);
+	ugtk_card_set_row_sensitive ((GtkWidget*) rform->ffmpeg.path, on);
 }
 
 static void resolver_refresh_status (struct UgtkResolverForm* rform)
 {
-	gboolean  available;
+	gboolean  has_ytdlp;
+	gboolean  has_ffmpeg;
 
 	uget_resolver_invalidate ();
-	available = uget_resolver_available ();
-	gtk_label_set_text (rform->status, available ?
-			_("yt-dlp is ready to use.") :
-			_("yt-dlp was not found. Install it or set its path above."));
-	gtk_widget_set_visible (rform->link, available == FALSE);
+	has_ytdlp = uget_resolver_available ();
+	has_ffmpeg = uget_resolver_get_ffmpeg () != NULL;
+	// show what is used if the user did not set a path
+	gtk_entry_set_placeholder_text (rform->ytdlp.path,
+			uget_resolver_get_program ());
+	gtk_entry_set_placeholder_text (rform->ffmpeg.path,
+			uget_resolver_get_ffmpeg ());
+	ugtk_card_set_row_visible (rform->ytdlp.status, !has_ytdlp);
+	ugtk_card_set_row_visible (rform->ffmpeg.status, !has_ffmpeg);
+#ifdef _WIN32
+	ugtk_card_set_row_visible (rform->command, !has_ytdlp || !has_ffmpeg);
+#endif
 }
 
 static void on_resolver_path_changed (GtkEditable* editable, struct UgtkResolverForm* rform)
 {
-	uget_resolver_set_path (gtk_editable_get_text (editable));
+	const char*  path = gtk_editable_get_text (editable);
+
+	if ((GtkEntry*) editable == rform->ffmpeg.path)
+		uget_resolver_set_ffmpeg_path (path);
+	else
+		uget_resolver_set_path (path);
 	resolver_refresh_status (rform);
 }
 
@@ -542,12 +562,12 @@ static void on_resolver_selected (GObject* source, GAsyncResult* result, gpointe
 	g_object_unref (entry);
 }
 
-static void on_select_resolver (GtkEntry* entry, GtkEntryIconPosition icon_pos, gpointer data)
+static void on_select_resolver (GtkEntry* entry, GtkEntryIconPosition icon_pos, gpointer title)
 {
 	GtkFileDialog*  dialog;
 
 	dialog = gtk_file_dialog_new ();
-	gtk_file_dialog_set_title (dialog, _("Select yt-dlp"));
+	gtk_file_dialog_set_title (dialog, title);
 	gtk_file_dialog_open (dialog, GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (entry))),
 			NULL, on_resolver_selected, g_object_ref (entry));
 	g_object_unref (dialog);
@@ -558,6 +578,42 @@ static gboolean on_resolver_link (GtkLinkButton* button, gpointer data)
 	return ugtk_launch_uri (gtk_link_button_get_uri (button));
 }
 
+static void program_form_init (struct UgtkProgramForm* pform, GtkListBox* card,
+                               const char* name, const char* select_title,
+                               const char* missing, const char* link_title,
+                               const char* uri,
+                               struct UgtkResolverForm* rform)
+{
+	GtkWidget*  box;
+	GtkWidget*  widget;
+
+	// Path
+	pform->path = ugtk_card_add_entry (card, name);
+	gtk_entry_set_icon_from_icon_name (pform->path,
+			GTK_ENTRY_ICON_SECONDARY, "uget-open-symbolic");
+	gtk_entry_set_icon_tooltip_text (pform->path,
+			GTK_ENTRY_ICON_SECONDARY, select_title);
+	g_signal_connect (pform->path, "icon-press",
+			G_CALLBACK (on_select_resolver), (gpointer) select_title);
+	g_signal_connect (pform->path, "changed",
+			G_CALLBACK (on_resolver_path_changed), rform);
+
+	// visible if the program was not found
+	box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+	widget = gtk_label_new (missing);
+	gtk_label_set_xalign (GTK_LABEL (widget), 0.0);
+	gtk_label_set_wrap (GTK_LABEL (widget), TRUE);
+	gtk_widget_set_hexpand (widget, TRUE);
+	gtk_widget_add_css_class (widget, "uget-subtitle");
+	pform->status = widget;
+	gtk_box_append (GTK_BOX (box), widget);
+	widget = gtk_link_button_new_with_label (uri, link_title);
+	gtk_widget_set_valign (widget, GTK_ALIGN_CENTER);
+	g_signal_connect (widget, "activate-link", G_CALLBACK (on_resolver_link), NULL);
+	gtk_box_append (GTK_BOX (box), widget);
+	ugtk_card_add_wide (card, box);
+}
+
 void  ugtk_resolver_form_init (struct UgtkResolverForm* rform)
 {
 	const char*  heights[] = { _("Best"), "2160p", "1440p", "1080p", "720p",
@@ -565,7 +621,6 @@ void  ugtk_resolver_form_init (struct UgtkResolverForm* rform)
 	const char*  exts[] = { _("Best"), "mp4", "webm", "mkv", NULL };
 	GtkListBox*  card;
 	GtkBox*      box;
-	GtkWidget*   widget;
 
 	rform->self = form_new ();
 	box = GTK_BOX (rform->self);
@@ -586,34 +641,20 @@ void  ugtk_resolver_form_init (struct UgtkResolverForm* rform)
 	rform->preferred_ext = GTK_DROP_DOWN (gtk_drop_down_new_from_strings (exts));
 	ugtk_card_add (card, _("Preferred container:"), NULL, (GtkWidget*) rform->preferred_ext);
 
-	// Path
-	card = ugtk_card_new (box, "yt-dlp", NULL);
-	rform->path = ugtk_card_add_entry (card, _("Path"));
-	gtk_entry_set_placeholder_text (rform->path, "yt-dlp");
-	gtk_entry_set_icon_from_icon_name (rform->path,
-			GTK_ENTRY_ICON_SECONDARY, "uget-open-symbolic");
-	gtk_entry_set_icon_tooltip_text (rform->path,
-			GTK_ENTRY_ICON_SECONDARY, _("Select yt-dlp"));
-	g_signal_connect (rform->path, "icon-press",
-			G_CALLBACK (on_select_resolver), NULL);
-	g_signal_connect (rform->path, "changed",
-			G_CALLBACK (on_resolver_path_changed), rform);
-
-	// Status line
-	box = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
-	widget = gtk_label_new ("");
-	gtk_label_set_xalign (GTK_LABEL (widget), 0.0);
-	gtk_label_set_wrap (GTK_LABEL (widget), TRUE);
-	gtk_widget_set_hexpand (widget, TRUE);
-	gtk_widget_add_css_class (widget, "uget-subtitle");
-	rform->status = GTK_LABEL (widget);
-	gtk_box_append (box, widget);
-	widget = gtk_link_button_new_with_label (UGTK_RESOLVER_URI, _("Get yt-dlp"));
-	gtk_widget_set_valign (widget, GTK_ALIGN_CENTER);
-	g_signal_connect (widget, "activate-link", G_CALLBACK (on_resolver_link), NULL);
-	rform->link = widget;
-	gtk_box_append (box, widget);
-	ugtk_card_add_wide (card, GTK_WIDGET (box));
+	// Programs
+	card = ugtk_card_new (box, _("Programs"), NULL);
+#ifdef _WIN32
+	rform->command = gtk_label_new (UGTK_WINGET_COMMAND);
+	gtk_label_set_selectable (GTK_LABEL (rform->command), TRUE);
+	ugtk_card_add (card, _("Install both programs"),
+			_("Run this command in a terminal"), rform->command);
+#endif
+	program_form_init (&rform->ytdlp, card, "yt-dlp", _("Select yt-dlp"),
+			_("yt-dlp was not found. Install it or set its path above."),
+			_("Get yt-dlp"), UGTK_RESOLVER_URI, rform);
+	program_form_init (&rform->ffmpeg, card, "ffmpeg", _("Select ffmpeg"),
+			_("ffmpeg was not found. Videos in high quality need it."),
+			_("Get ffmpeg"), UGTK_FFMPEG_URI, rform);
 }
 
 void  ugtk_resolver_form_set (struct UgtkResolverForm* rform, UgtkSetting* setting)
@@ -624,8 +665,10 @@ void  ugtk_resolver_form_set (struct UgtkResolverForm* rform, UgtkSetting* setti
 	gtk_drop_down_set_selected (rform->preferred_ext,
 			ext_to_index (setting->resolver.preferred_ext));
 	gtk_switch_set_active (rform->auto_pick, setting->resolver.auto_pick);
-	gtk_editable_set_text (GTK_EDITABLE (rform->path),
+	gtk_editable_set_text (GTK_EDITABLE (rform->ytdlp.path),
 			setting->resolver.path ? setting->resolver.path : "");
+	gtk_editable_set_text (GTK_EDITABLE (rform->ffmpeg.path),
+			setting->resolver.ffmpeg_path ? setting->resolver.ffmpeg_path : "");
 
 	// Propagate enable state to option widgets
 	on_resolver_enable_changed (NULL, NULL, rform);
@@ -653,10 +696,15 @@ void  ugtk_resolver_form_get (struct UgtkResolverForm* rform, UgtkSetting* setti
 
 	setting->resolver.auto_pick = gtk_switch_get_active (rform->auto_pick);
 
-	text = gtk_editable_get_text (GTK_EDITABLE (rform->path));
+	text = gtk_editable_get_text (GTK_EDITABLE (rform->ytdlp.path));
 	ug_free (setting->resolver.path);
 	setting->resolver.path = (text && text[0]) ? ug_strdup (text) : NULL;
 
+	text = gtk_editable_get_text (GTK_EDITABLE (rform->ffmpeg.path));
+	ug_free (setting->resolver.ffmpeg_path);
+	setting->resolver.ffmpeg_path = (text && text[0]) ? ug_strdup (text) : NULL;
+
 	uget_resolver_set_path (setting->resolver.path);
+	uget_resolver_set_ffmpeg_path (setting->resolver.ffmpeg_path);
 }
 

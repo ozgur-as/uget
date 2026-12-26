@@ -266,6 +266,11 @@ void  ugtk_app_open_settings (UgtkApp* app);
 void  ugtk_app_open_settings_page (UgtkApp* app, GtkWindow* parent, int page);
 // If the external resolver is not found, ask the user to set it and return TRUE.
 gboolean  ugtk_app_need_resolver (UgtkApp* app, GtkWindow* parent);
+// If ffmpeg is not found, ask the user to set it and return TRUE.
+// func is called after the user answered.
+typedef void (*UgtkNeedFunc) (gboolean download_anyway, gpointer data);
+gboolean  ugtk_app_need_ffmpeg (UgtkApp* app, GtkWindow* parent,
+                                UgtkNeedFunc func, gpointer data);
 
 // --------------------------------------------------------
 // UgClipboard
