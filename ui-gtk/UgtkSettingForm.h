@@ -184,6 +184,7 @@ struct UgtkResolverForm
 	GtkSwitch*  auto_pick;
 	GtkEntry*        path;
 	GtkLabel*        status;  // shows whether the extractor was found
+	GtkWidget*       link;    // website, visible if it was not found
 };
 
 void  ugtk_resolver_form_init (struct UgtkResolverForm* rform);

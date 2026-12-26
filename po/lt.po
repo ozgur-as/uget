@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 03:23+0300\n"
+"POT-Creation-Date: 2026-12-26 06:01+0300\n"
 "PO-Revision-Date: 2017-12-02 22:37+0000\n"
 "Last-Translator: Moo\n"
 "Language-Team: Lithuanian (http://www.transifex.com/uget/uget/language/lt/)\n"
@@ -16,14 +16,19 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"(n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: tools/po-deepl-fill.py (DeepL) for entries added after 2.2\n"
 
-#: uget/UgetApp.c:135
+#: uget/UgetApp.c:136
 msgid "All Category"
 msgstr "Visos kategorijos"
 
-#: uget/UgetApp.c:1009
+#: uget/UgetApp.c:1004 ui-gtk/UgtkSettingForm.c:107
+msgid "Requires yt-dlp"
+msgstr "Reikalinga „yt-dlp“"
+
+#: uget/UgetApp.c:1024
 msgid "MEGA links are not supported."
 msgstr "MEGA nuorodos nepalaikomos."
 
@@ -38,7 +43,7 @@ msgid "Transmitting..."
 msgstr "Persiunčiama..."
 
 #. UGET_EVENT_NORMAL_TRANSMIT,
-#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:729
+#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:729
 msgid "Retry"
 msgstr "Bandyti dar kartą"
 
@@ -157,8 +162,8 @@ msgid ""
 "aria2 saw the specified number of 'resource not found' error. See --max-file-"
 "not-found option"
 msgstr ""
-"„aria2“ užfiksavo nurodytą skaičių „išteklių nerasta“ klaidų. Žr. parinktį "
-"--max-file-not-found"
+"„aria2“ užfiksavo nurodytą skaičių „išteklių nerasta“ klaidų. Žr. parinktį --"
+"max-file-not-found"
 
 #: uget/UgetPluginAria2.c:283
 msgid "aria2: speed was too slow."
@@ -273,19 +278,19 @@ msgstr "Nėra atsakymo. Ar aria2 išjungta?"
 msgid "aria2: gid was removed."
 msgstr "aria2: gid buvo pašalinta."
 
-#: uget/UgetPluginMega.c:173
+#: uget/UgetPluginMega.c:174
 msgid "Can't handle this MEGA URL."
 msgstr "Nepavyksta apdoroti šio MEGA URL."
 
-#: uget/UgetPluginMega.c:217
+#: uget/UgetPluginMega.c:218
 msgid "Can't get download URL."
 msgstr "Nepavyksta gauti atsisiuntimo URL."
 
-#: uget/UgetPluginMega.c:677
+#: uget/UgetPluginMega.c:679
 msgid "decrypting file..."
 msgstr "failo iššifravimas..."
 
-#: uget/UgetPluginMega.c:766
+#: uget/UgetPluginMega.c:768
 msgid "decryption completed"
 msgstr "iššifravimas baigtas"
 
@@ -297,130 +302,130 @@ msgstr "Atsiuntimų tvarkytuvė"
 msgid "translator-credits"
 msgstr "Moo"
 
-#: ui-gtk/UgtkApp-timeout.c:248
+#: ui-gtk/UgtkApp-timeout.c:251
 msgid "tasks"
 msgstr "užduočių"
 
-#: ui-gtk/UgtkApp-timeout.c:373
+#: ui-gtk/UgtkApp-timeout.c:376
 msgid "New from Clipboard"
 msgstr "Naujas iš iškarpinės"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:375 ui-gtk/UgtkApp.c:867 ui-gtk/UgtkMenubar-ui.c:79
+#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:882 ui-gtk/UgtkMenubar-ui.c:75
 msgid "New Download"
 msgstr "Naujos atsiuntimas"
 
-#: ui-gtk/UgtkApp-timeout.c:399 ui-gtk/UgtkApp.c:1647
-#: ui-gtk/UgtkSettingDialog.c:155
+#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1662
+#: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "Iškarpinė"
 
-#: ui-gtk/UgtkApp-timeout.c:401 ui-gtk/UgtkSettingForm.c:333
+#: ui-gtk/UgtkApp-timeout.c:404 ui-gtk/UgtkSettingForm.c:334
 msgid "Command line"
 msgstr "Komandų eilutė"
 
-#: ui-gtk/UgtkApp-timeout.c:786
+#: ui-gtk/UgtkApp-timeout.c:760
 msgid "Error Occurred"
 msgstr "Įvyko klaida"
 
-#: ui-gtk/UgtkApp-timeout.c:787
+#: ui-gtk/UgtkApp-timeout.c:761
 msgid "Error Occurred during downloading."
 msgstr "Atsiunčiant, įvyko klaida."
 
-#: ui-gtk/UgtkApp-timeout.c:788
+#: ui-gtk/UgtkApp-timeout.c:762
 msgid "Download Starting"
 msgstr "Atsiuntimas pradedamas"
 
-#: ui-gtk/UgtkApp-timeout.c:789
+#: ui-gtk/UgtkApp-timeout.c:763
 msgid "Starting download queue."
 msgstr "Pradedama atsiuntimų eilė."
 
-#: ui-gtk/UgtkApp-timeout.c:790
+#: ui-gtk/UgtkApp-timeout.c:764
 msgid "Download Completed"
 msgstr "Atsiuntimas užbaigtas"
 
-#: ui-gtk/UgtkApp-timeout.c:791
+#: ui-gtk/UgtkApp-timeout.c:765
 msgid "All queuing downloads have been completed."
 msgstr "Visi atsiuntimai eilėje yra užbaigti."
 
-#: ui-gtk/UgtkApp-ui.c:485
+#: ui-gtk/UgtkApp-ui.c:504
 msgid "Status"
 msgstr "Būsena"
 
-#: ui-gtk/UgtkApp-ui.c:487 ui-gtk/UgtkMenubar-ui.c:184
-#: ui-gtk/UgtkMenubar-ui.c:192 ui-gtk/UgtkMenubar-ui.c:213
-#: ui-gtk/UgtkMenubar-ui.c:240 ui-gtk/UgtkNodeDialog.c:379
-#: ui-gtk/UgtkNodeDialog.c:439 ui-gtk/UgtkNodeDialog.c:441
+#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
+#: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
 #: ui-gtk/UgtkNodeView.c:733 ui-gtk/UgtkSummary.c:122
 msgid "Category"
 msgstr "Kategorija"
 
-#: ui-gtk/UgtkApp-ui.c:589 ui-gtk/UgtkApp.c:1695 ui-gtk/UgtkMenubar-ui.c:247
-#: ui-gtk/UgtkMenubar-ui.c:1161
+#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "Naujas"
 
-#: ui-gtk/UgtkApp-ui.c:593
+#: ui-gtk/UgtkApp-ui.c:612
 msgid "Create new download"
 msgstr "Sukurti naują atsiuntimą"
 
-#: ui-gtk/UgtkApp-ui.c:599 ui-gtk/UgtkApp.c:790 ui-gtk/UgtkMenubar-ui.c:80
-#: ui-gtk/UgtkMenubar-ui.c:229 ui-gtk/UgtkMenubar-ui.c:1140
+#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "Nauja kategorija"
 
-#: ui-gtk/UgtkApp-ui.c:600 ui-gtk/UgtkApp.c:1640 ui-gtk/UgtkMenubar-ui.c:85
+#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "Paketinis atsiuntimas iš iškarpinės"
 
-#: ui-gtk/UgtkApp-ui.c:601 ui-gtk/UgtkApp.c:1588 ui-gtk/UgtkMenubar-ui.c:86
+#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "URL sekos paketinis atsiuntimas"
 
-#: ui-gtk/UgtkApp-ui.c:605 ui-gtk/UgtkApp.c:1188
+#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "Naujas torentas"
 
-#: ui-gtk/UgtkApp-ui.c:606 ui-gtk/UgtkApp.c:1204
+#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "Nauja metanuoroda"
 
-#: ui-gtk/UgtkApp-ui.c:620
+#: ui-gtk/UgtkApp-ui.c:639
 msgid "Start"
 msgstr "Pradėti"
 
-#: ui-gtk/UgtkApp-ui.c:621 ui-gtk/UgtkMenubar-ui.c:260
-#: ui-gtk/UgtkMenubar-ui.c:1174
+#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "Pristabdyti"
 
-#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkMenubar-ui.c:237
-#: ui-gtk/UgtkMenubar-ui.c:301 ui-gtk/UgtkMenubar-ui.c:1150
-#: ui-gtk/UgtkMenubar-ui.c:1215
+#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
+#: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "Savybės"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkMenubar-ui.c:232
-#: ui-gtk/UgtkMenubar-ui.c:273 ui-gtk/UgtkMenubar-ui.c:1144
-#: ui-gtk/UgtkMenubar-ui.c:1187
+#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
+#: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "Perkelti viena pozicija aukštyn"
 
-#: ui-gtk/UgtkApp-ui.c:626 ui-gtk/UgtkMenubar-ui.c:233
-#: ui-gtk/UgtkMenubar-ui.c:274 ui-gtk/UgtkMenubar-ui.c:1145
-#: ui-gtk/UgtkMenubar-ui.c:1188
+#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
+#: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "Perkelti viena pozicija žemyn"
 
-#: ui-gtk/UgtkApp-ui.c:627
+#: ui-gtk/UgtkApp-ui.c:646
 msgid "Move Top"
 msgstr "Perkelti į sąrašo pačią viršų"
 
-#: ui-gtk/UgtkApp-ui.c:628
+#: ui-gtk/UgtkApp-ui.c:647
 msgid "Move Bottom"
 msgstr "Perkelti į sąrašo pačią apačią"
 
-#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1307
+#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1322
 msgid "Failed to load category file."
 msgstr "Nepavyko įkelti kategorijos failo."
 
@@ -428,108 +433,131 @@ msgstr "Nepavyko įkelti kategorijos failo."
 msgid "Failed to save settings and downloads in this folder:"
 msgstr "Nustatymai ir atsisiuntimai negalėjo būti išsaugoti šiame aplanke:"
 
-#: ui-gtk/UgtkApp.c:807
+#: ui-gtk/UgtkApp.c:822
 msgid "Copy - "
 msgstr "Kopija - "
 
-#: ui-gtk/UgtkApp.c:991
+#: ui-gtk/UgtkApp.c:1006
 msgid "Category Properties"
 msgstr "Kategorijos savybės"
 
-#: ui-gtk/UgtkApp.c:1009
+#: ui-gtk/UgtkApp.c:1024
 msgid "Download Properties"
 msgstr "Atsiuntimo savybės"
 
-#: ui-gtk/UgtkApp.c:1216
+#: ui-gtk/UgtkApp.c:1231
 msgid "Open Torrent file"
 msgstr "Atverti Torrent failą"
 
-#: ui-gtk/UgtkApp.c:1222
+#: ui-gtk/UgtkApp.c:1237
 msgid "Torrent file (*.torrent)"
 msgstr "Torrent failas (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1242
+#: ui-gtk/UgtkApp.c:1257
 msgid "Open Metalink file"
 msgstr "Atverti Metanuorodos failą"
 
-#: ui-gtk/UgtkApp.c:1285
+#: ui-gtk/UgtkApp.c:1300
 msgid "Failed to save category file."
 msgstr "Nepavyko įrašyti kategorijos failo."
 
-#: ui-gtk/UgtkApp.c:1318
+#: ui-gtk/UgtkApp.c:1333
 msgid "Save Category file"
 msgstr "Įrašyti kategorijos failą"
 
-#: ui-gtk/UgtkApp.c:1337
+#: ui-gtk/UgtkApp.c:1352
 msgid "Open Category file"
 msgstr "Atverti kategorijos failą"
 
-#: ui-gtk/UgtkApp.c:1343
+#: ui-gtk/UgtkApp.c:1358
 msgid "JSON file (*.json)"
 msgstr "JSON failas (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1409
+#: ui-gtk/UgtkApp.c:1424
 msgid "Link <A>"
 msgstr "Nuoroda <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1414
+#: ui-gtk/UgtkApp.c:1429
 msgid "Image <IMG>"
 msgstr "Paveikslas <IMG>"
 
-#: ui-gtk/UgtkApp.c:1464
+#: ui-gtk/UgtkApp.c:1479
 msgid "Text File"
 msgstr "Tekstinis failas"
 
-#: ui-gtk/UgtkApp.c:1519
+#: ui-gtk/UgtkApp.c:1534
 msgid "Import URLs from HTML file"
 msgstr "Importuoti URL adresus iš HTML failo"
 
-#: ui-gtk/UgtkApp.c:1525
+#: ui-gtk/UgtkApp.c:1540
 msgid "HTML file (*.htm, *.html)"
 msgstr "HTML failas (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1545
+#: ui-gtk/UgtkApp.c:1560
 msgid "Import URLs from text file"
 msgstr "Importuoti URL adresus iš tekstinio failo"
 
-#: ui-gtk/UgtkApp.c:1551
+#: ui-gtk/UgtkApp.c:1566
 msgid "Plain text file"
 msgstr "Grynojo teksto failas"
 
-#: ui-gtk/UgtkApp.c:1569
+#: ui-gtk/UgtkApp.c:1584
 msgid "Export URLs to text file"
 msgstr "Eksportuoti URL adresus į tekstinį failą"
 
-#: ui-gtk/UgtkApp.c:1626
+#: ui-gtk/UgtkApp.c:1641
 msgid "No URLs found in clipboard."
 msgstr "Iškarpinėje nerasta jokių URL."
 
-#: ui-gtk/UgtkApp.c:1635
+#: ui-gtk/UgtkApp.c:1650
 msgid "All URLs had existed."
 msgstr "Visi URL jau buvo."
 
-#: ui-gtk/UgtkApp.c:1718 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1733 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "Klaida"
 
-#: ui-gtk/UgtkApp.c:1720 ui-gtk/UgtkMenubar-ui.c:194 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1735 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "Žinutė"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1724 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:118 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:176
+#: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
+#: ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_Gerai"
 
-#: ui-gtk/UgtkApp.c:1732 ui-gtk/UgtkMenubar-ui.c:171
+#: ui-gtk/UgtkApp.c:1751 ui-gtk/UgtkMenubar-ui.c:167
 msgid "Settings"
 msgstr "Nustatymai"
 
-#: ui-gtk/UgtkApp.c:1847
+#: ui-gtk/UgtkApp.c:1784
+msgid "This video needs yt-dlp"
+msgstr "Šiam vaizdo įrašui reikalinga „yt-dlp“"
+
+#: ui-gtk/UgtkApp.c:1786
+msgid ""
+"uGet uses the free program yt-dlp to download videos from web pages. Open "
+"the settings to get it or to select where it is."
+msgstr "„uGet“ naudoja nemokamą programą „yt-dlp“, kad atsisiųstų vaizdo įrašus iš tinklalapių. Atidarykite nustatymus, kad ją atsisiųstumėte arba nurodytumėte, kur ji yra."
+
+#. cancel button
+#. OK & cancel buttons
+#: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
+#: ui-gtk/UgtkSettingDialog.c:175
+msgid "_Cancel"
+msgstr "_Atšaukti"
+
+#: ui-gtk/UgtkApp.c:1789
+msgid "Open _Settings"
+msgstr "_Atidaryti nustatymus"
+
+#: ui-gtk/UgtkApp.c:1878
 #, c-format
 msgid "Selected %d items"
 msgstr "Pažymėta %d elementų"
@@ -543,14 +571,6 @@ msgstr "_Atgal"
 #: ui-gtk/UgtkBatchDialog.c:67
 msgid "_Forward"
 msgstr "_Pirmyn"
-
-#. cancel button
-#. OK & cancel buttons
-#: ui-gtk/UgtkBatchDialog.c:70 ui-gtk/UgtkConfirmDialog.c:132
-#: ui-gtk/UgtkFormatPicker.c:252 ui-gtk/UgtkNodeDialog.c:116
-#: ui-gtk/UgtkSelector.c:379 ui-gtk/UgtkSettingDialog.c:174
-msgid "_Cancel"
-msgstr "_Atšaukti"
 
 #: ui-gtk/UgtkCategoryForm.c:59
 msgid "Category _name:"
@@ -668,7 +688,7 @@ msgstr "Daugiau nebeklausti"
 msgid "_Link"
 msgstr "_Nuoroda"
 
-#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:719
+#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:718
 msgid "Fetch media stream formats from this URL"
 msgstr "Gauti medijos srauto formatus iš šio URL"
 
@@ -686,7 +706,7 @@ msgstr "Toks pat kaip serveryje"
 msgid "_Folder:"
 msgstr "A_plankas:"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1082
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
 msgid "Select Folder"
 msgstr "Pasirinkite aplanką"
 
@@ -722,25 +742,25 @@ msgstr "Naudotojas:"
 msgid "Password:"
 msgstr "Slaptažodis:"
 
-#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:236
-#: ui-gtk/UgtkSettingForm.c:392
+#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:237
+#: ui-gtk/UgtkSettingForm.c:393
 msgid "Max download speed"
 msgstr "Didžiausia atsiuntimo sparta"
 
 #: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkDownloadForm.c:196
-#: ui-gtk/UgtkSettingForm.c:237 ui-gtk/UgtkSettingForm.c:393
+#: ui-gtk/UgtkSettingForm.c:238 ui-gtk/UgtkSettingForm.c:394
 msgid "0 means no limit"
 msgstr "0 reiškia, kad apribojimų nėra"
 
 #: ui-gtk/UgtkDownloadForm.c:191 ui-gtk/UgtkDownloadForm.c:194
-#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:237
-#: ui-gtk/UgtkSettingForm.c:239 ui-gtk/UgtkSettingForm.c:393
-#: ui-gtk/UgtkSettingForm.c:395
+#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:238
+#: ui-gtk/UgtkSettingForm.c:240 ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkSettingForm.c:396
 msgid "KiB/s"
 msgstr "KiB/s"
 
-#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:238
-#: ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:239
+#: ui-gtk/UgtkSettingForm.c:395
 msgid "Max upload speed"
 msgstr "Didžiausia išsiuntimo sparta"
 
@@ -782,7 +802,7 @@ msgstr "Naudotojo agentas:"
 msgid "Cookie file:"
 msgstr "Slapuko failas:"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1129
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
 msgid "Select Cookie File"
 msgstr "Pasirinkite slapuko failą"
 
@@ -791,13 +811,13 @@ msgstr "Pasirinkite slapuko failą"
 msgid "Post file:"
 msgstr "Post failas:"
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1176
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
 msgid "Select Post File"
 msgstr "Pasirinkite Post failą"
 
 #. ----------------------------------------------------
 #. Others
-#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:165
+#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:166
 msgid "Others"
 msgstr "Kiti"
 
@@ -822,11 +842,11 @@ msgstr ""
 "Įspėjimas: kiti asmenys gali perskaityti arba pakeisti atsisiųstą failą ir "
 "pamatyti jūsų slaptažodį."
 
-#: ui-gtk/UgtkDownloadForm.c:715
+#: ui-gtk/UgtkDownloadForm.c:714
 msgid "Media format selected. Click to choose a different one."
 msgstr "Pasirinktas medijos formatas. Spustelėkite, norėdami pasirinkti kitą."
 
-#: ui-gtk/UgtkDownloadForm.c:940
+#: ui-gtk/UgtkDownloadForm.c:939
 msgid "Could not fetch media formats"
 msgstr "Nepavyko gauti medijos formatų"
 
@@ -834,319 +854,327 @@ msgstr "Nepavyko gauti medijos formatų"
 msgid "Select media format"
 msgstr "Pasirinkite medijos formatą"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:146
+#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
 msgid "_Download"
 msgstr "_Atsiuntimas"
 
-#: ui-gtk/UgtkMenubar-ui.c:87
+#: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
 msgstr "Tekstinio failo importavimas (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:88
+#: ui-gtk/UgtkMenubar-ui.c:84
 msgid "HTML file import (.html)"
 msgstr "HTML failo importavimas (.html)"
 
-#: ui-gtk/UgtkMenubar-ui.c:89
+#: ui-gtk/UgtkMenubar-ui.c:85
 msgid "Export to Text File (.txt)"
 msgstr "Eksportuoti į tekstinį failą (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:90
+#: ui-gtk/UgtkMenubar-ui.c:86
 msgid "Batch Downloads"
 msgstr "Paketiniai atsiuntimai"
 
-#: ui-gtk/UgtkMenubar-ui.c:97
+#: ui-gtk/UgtkMenubar-ui.c:93
 msgid "Open category"
 msgstr "Atverti kategoriją"
 
-#: ui-gtk/UgtkMenubar-ui.c:98
+#: ui-gtk/UgtkMenubar-ui.c:94
 msgid "Save category as"
 msgstr "Įrašyti kategoriją kaip"
 
-#: ui-gtk/UgtkMenubar-ui.c:99
+#: ui-gtk/UgtkMenubar-ui.c:95
 msgid "Save all settings"
 msgstr "Įrašyti visus nustatymus"
 
-#: ui-gtk/UgtkMenubar-ui.c:105 ui-gtk/UgtkTrayIcon.c:510
+#: ui-gtk/UgtkMenubar-ui.c:101 ui-gtk/UgtkTrayIcon-win32.c:199
+#: ui-gtk/UgtkTrayIcon.c:510
 msgid "Offline Mode"
 msgstr "Autonominė veiksena"
 
-#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkTrayIcon.c:513
+#: ui-gtk/UgtkMenubar-ui.c:107 ui-gtk/UgtkTrayIcon-win32.c:200
+#: ui-gtk/UgtkTrayIcon.c:513
 msgid "Quit"
 msgstr "Išeiti"
 
-#: ui-gtk/UgtkMenubar-ui.c:115 ui-gtk/UgtkSummary.c:107
+#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkSummary.c:107
 msgid "File"
 msgstr "Failas"
 
 #. Clipboard options, skip/apply
-#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:101
-#: ui-gtk/UgtkTrayIcon.c:477
+#. Section 3: Setting toggles
+#: ui-gtk/UgtkMenubar-ui.c:120 ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkTrayIcon-win32.c:185 ui-gtk/UgtkTrayIcon.c:477
 msgid "Clipboard Monitor"
 msgstr "Iškarpinės prižiūryklė"
 
-#: ui-gtk/UgtkMenubar-ui.c:125 ui-gtk/UgtkTrayIcon.c:481
+#: ui-gtk/UgtkMenubar-ui.c:121 ui-gtk/UgtkTrayIcon-win32.c:186
+#: ui-gtk/UgtkTrayIcon.c:481
 msgid "Clipboard works quietly"
 msgstr "Iškarpinė veikia tyliai"
 
-#: ui-gtk/UgtkMenubar-ui.c:126 ui-gtk/UgtkTrayIcon.c:485
+#: ui-gtk/UgtkMenubar-ui.c:122 ui-gtk/UgtkTrayIcon-win32.c:187
+#: ui-gtk/UgtkTrayIcon.c:485
 msgid "Command-line works quietly"
 msgstr "Komandų eilutė veikia tyliai"
 
-#: ui-gtk/UgtkMenubar-ui.c:127 ui-gtk/UgtkTrayIcon.c:489
+#: ui-gtk/UgtkMenubar-ui.c:123 ui-gtk/UgtkTrayIcon-win32.c:188
+#: ui-gtk/UgtkTrayIcon.c:489
 msgid "Skip existing URI"
 msgstr "Praleisti esamą URI"
 
-#: ui-gtk/UgtkMenubar-ui.c:128 ui-gtk/UgtkSettingForm.c:183
-#: ui-gtk/UgtkTrayIcon.c:493
+#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkTrayIcon-win32.c:189 ui-gtk/UgtkTrayIcon.c:493
 msgid "Apply recent download settings"
 msgstr "Taikyti paskiausio atsiuntimo nustatymus"
 
-#: ui-gtk/UgtkMenubar-ui.c:135
+#: ui-gtk/UgtkMenubar-ui.c:131
 msgid "Disable"
 msgstr "Išjungti"
 
-#: ui-gtk/UgtkMenubar-ui.c:139
+#: ui-gtk/UgtkMenubar-ui.c:135
 msgid "Hibernate"
 msgstr "Užmigdyti"
 
-#: ui-gtk/UgtkMenubar-ui.c:143
+#: ui-gtk/UgtkMenubar-ui.c:139
 msgid "Suspend"
 msgstr "Pristabdyti"
 
-#: ui-gtk/UgtkMenubar-ui.c:147
+#: ui-gtk/UgtkMenubar-ui.c:143
 msgid "Shutdown"
 msgstr "Išjungimas"
 
-#: ui-gtk/UgtkMenubar-ui.c:151
+#: ui-gtk/UgtkMenubar-ui.c:147
 msgid "Reboot"
 msgstr "Paleisti iš naujo"
 
-#: ui-gtk/UgtkMenubar-ui.c:155
+#: ui-gtk/UgtkMenubar-ui.c:151
 msgid "Custom"
 msgstr "Pasirinktinai"
 
-#: ui-gtk/UgtkMenubar-ui.c:160
+#: ui-gtk/UgtkMenubar-ui.c:156
 msgid "Remember"
 msgstr "Įsiminti šį pasirinkimą"
 
-#: ui-gtk/UgtkMenubar-ui.c:161 ui-gtk/UgtkMenubar-ui.c:321
+#: ui-gtk/UgtkMenubar-ui.c:157 ui-gtk/UgtkMenubar-ui.c:317
 msgid "Help"
 msgstr "Žinynas"
 
-#: ui-gtk/UgtkMenubar-ui.c:164 ui-gtk/UgtkSettingForm.c:262
+#: ui-gtk/UgtkMenubar-ui.c:160 ui-gtk/UgtkSettingForm.c:263
 msgid "Completion Auto-Actions"
 msgstr "Automatiniai užbaigimo veiksmai"
 
-#: ui-gtk/UgtkMenubar-ui.c:175
+#: ui-gtk/UgtkMenubar-ui.c:171
 msgid "Edit"
 msgstr "Taisa"
 
-#: ui-gtk/UgtkMenubar-ui.c:182
+#: ui-gtk/UgtkMenubar-ui.c:178
 msgid "Toolbar"
 msgstr "Įrankių juosta"
 
-#: ui-gtk/UgtkMenubar-ui.c:183
+#: ui-gtk/UgtkMenubar-ui.c:179
 msgid "Statusbar"
 msgstr "Būsenos juosta"
 
-#: ui-gtk/UgtkMenubar-ui.c:185
+#: ui-gtk/UgtkMenubar-ui.c:181
 msgid "Summary"
 msgstr "Santrauka"
 
-#: ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkNodeView.c:689
+#: ui-gtk/UgtkMenubar-ui.c:186 ui-gtk/UgtkNodeView.c:689
 #: ui-gtk/UgtkSummary.c:103
 msgid "Name"
 msgstr "Pavadinimas"
 
-#: ui-gtk/UgtkMenubar-ui.c:191 ui-gtk/UgtkSummary.c:116
+#: ui-gtk/UgtkMenubar-ui.c:187 ui-gtk/UgtkSummary.c:116
 msgid "Folder"
 msgstr "Aplankas"
 
-#: ui-gtk/UgtkMenubar-ui.c:193 ui-gtk/UgtkMenubar-ui.c:214
-#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:387
+#: ui-gtk/UgtkMenubar-ui.c:189 ui-gtk/UgtkMenubar-ui.c:210
+#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:388
 #: ui-gtk/UgtkSummary.c:134
 msgid "URI"
 msgstr "URI"
 
-#: ui-gtk/UgtkMenubar-ui.c:195
+#: ui-gtk/UgtkMenubar-ui.c:191
 msgid "Summary Items"
 msgstr "Santraukos elementai"
 
-#: ui-gtk/UgtkMenubar-ui.c:203 ui-gtk/UgtkNodeView.c:693
+#: ui-gtk/UgtkMenubar-ui.c:199 ui-gtk/UgtkNodeView.c:693
 msgid "Complete"
 msgstr "Užbaigta"
 
-#: ui-gtk/UgtkMenubar-ui.c:204
+#: ui-gtk/UgtkMenubar-ui.c:200
 msgid "Total"
 msgstr "Iš viso"
 
-#: ui-gtk/UgtkMenubar-ui.c:205
+#: ui-gtk/UgtkMenubar-ui.c:201
 msgid "Percent"
 msgstr "Procentai"
 
-#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:705
+#: ui-gtk/UgtkMenubar-ui.c:202 ui-gtk/UgtkNodeView.c:705
 msgid "Elapsed"
 msgstr "Praėjęs laikas"
 
-#: ui-gtk/UgtkMenubar-ui.c:207
+#: ui-gtk/UgtkMenubar-ui.c:203
 msgid "Remaining"
 msgstr "Liko"
 
-#: ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkMenubar-ui.c:204 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkTrayIcon-win32.c:431
 msgid "Speed"
 msgstr "Sparta"
 
-#: ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:205
 msgid "Upload Speed"
 msgstr "Įkėlimo greitis"
 
-#: ui-gtk/UgtkMenubar-ui.c:210 ui-gtk/UgtkNodeView.c:721
+#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:721
 msgid "Uploaded"
 msgstr "Išsiųsta"
 
-#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:725
+#: ui-gtk/UgtkMenubar-ui.c:207 ui-gtk/UgtkNodeView.c:725
 msgid "Ratio"
 msgstr "Santykis"
 
-#: ui-gtk/UgtkMenubar-ui.c:215 ui-gtk/UgtkNodeView.c:741
+#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:741
 msgid "Added On"
 msgstr "Pridėtas"
 
-#: ui-gtk/UgtkMenubar-ui.c:216 ui-gtk/UgtkNodeView.c:745
+#: ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:745
 msgid "Completed On"
 msgstr "Užbaigtas"
 
-#: ui-gtk/UgtkMenubar-ui.c:217
+#: ui-gtk/UgtkMenubar-ui.c:213
 msgid "Download Columns"
 msgstr "Atsiuntimo stulpeliai"
 
-#: ui-gtk/UgtkMenubar-ui.c:222
+#: ui-gtk/UgtkMenubar-ui.c:218
 msgid "View"
 msgstr "Rodinys"
 
-#: ui-gtk/UgtkMenubar-ui.c:230 ui-gtk/UgtkMenubar-ui.c:1141
+#: ui-gtk/UgtkMenubar-ui.c:226 ui-gtk/UgtkMenubar-ui.c:1137
 msgid "Delete Category"
 msgstr "Ištrinti kategoriją"
 
-#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
+#: ui-gtk/UgtkMenubar-ui.c:244 ui-gtk/UgtkMenubar-ui.c:1158
 msgid "Delete Entry"
 msgstr "Ištrinti įrašą"
 
-#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
+#: ui-gtk/UgtkMenubar-ui.c:245 ui-gtk/UgtkMenubar-ui.c:1159
 msgid "Delete Entry and File"
 msgstr "Ištrinti įrašą ir failą"
 
-#: ui-gtk/UgtkMenubar-ui.c:252 ui-gtk/UgtkMenubar-ui.c:1166
+#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
 msgid "Open"
 msgstr "Atidaryti"
 
-#: ui-gtk/UgtkMenubar-ui.c:253 ui-gtk/UgtkMenubar-ui.c:1167
+#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
 msgid "Open Containing Folder"
 msgstr "Atverti vidinį aplanką"
 
-#: ui-gtk/UgtkMenubar-ui.c:258 ui-gtk/UgtkMenubar-ui.c:1172
+#: ui-gtk/UgtkMenubar-ui.c:254 ui-gtk/UgtkMenubar-ui.c:1168
 msgid "Force Start"
 msgstr "Priverstinai pradėti"
 
-#: ui-gtk/UgtkMenubar-ui.c:259 ui-gtk/UgtkMenubar-ui.c:1173
+#: ui-gtk/UgtkMenubar-ui.c:255 ui-gtk/UgtkMenubar-ui.c:1169
 msgid "Runnable"
 msgstr "Paleisti"
 
-#: ui-gtk/UgtkMenubar-ui.c:268 ui-gtk/UgtkMenubar-ui.c:1182
+#: ui-gtk/UgtkMenubar-ui.c:264 ui-gtk/UgtkMenubar-ui.c:1178
 msgid "Move To"
 msgstr "Perkelti į"
 
-#: ui-gtk/UgtkMenubar-ui.c:275 ui-gtk/UgtkMenubar-ui.c:1189
+#: ui-gtk/UgtkMenubar-ui.c:271 ui-gtk/UgtkMenubar-ui.c:1185
 msgid "Move to Top"
 msgstr "Perkelti į viršų"
 
-#: ui-gtk/UgtkMenubar-ui.c:276 ui-gtk/UgtkMenubar-ui.c:1190
+#: ui-gtk/UgtkMenubar-ui.c:272 ui-gtk/UgtkMenubar-ui.c:1186
 msgid "Move to Bottom"
 msgstr "Perkelti į apačią"
 
-#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
+#: ui-gtk/UgtkMenubar-ui.c:279 ui-gtk/UgtkMenubar-ui.c:1193
 msgid "High"
 msgstr "Aukšta"
 
 #. colors
-#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
+#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
 #: ui-gtk/UgtkScheduleForm.c:124
 msgid "Normal"
 msgstr "Įprasta"
 
-#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
+#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
 msgid "Low"
 msgstr "Žema"
 
-#: ui-gtk/UgtkMenubar-ui.c:295 ui-gtk/UgtkMenubar-ui.c:1209
+#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
 msgid "Priority"
 msgstr "Pirmenybė"
 
-#: ui-gtk/UgtkMenubar-ui.c:305
+#: ui-gtk/UgtkMenubar-ui.c:301
 msgid "Download"
 msgstr "Atsiuntimas"
 
-#: ui-gtk/UgtkMenubar-ui.c:312
+#: ui-gtk/UgtkMenubar-ui.c:308
 msgid "Documentation"
 msgstr "Dokumentacija"
 
-#: ui-gtk/UgtkMenubar-ui.c:313
+#: ui-gtk/UgtkMenubar-ui.c:309
 msgid "Report an Issue"
 msgstr "Pranešti apie problemą"
 
-#: ui-gtk/UgtkMenubar-ui.c:314
+#: ui-gtk/UgtkMenubar-ui.c:310
 msgid "Check for Updates"
 msgstr "Tikrinti ar yra atnaujinimų"
 
-#: ui-gtk/UgtkMenubar-ui.c:317 ui-gtk/UgtkTrayIcon.c:502
+#: ui-gtk/UgtkMenubar-ui.c:313 ui-gtk/UgtkTrayIcon-win32.c:194
+#: ui-gtk/UgtkTrayIcon.c:502
 msgid "About"
 msgstr "Apie"
 
-#: ui-gtk/UgtkMenubar-ui.c:1226
+#: ui-gtk/UgtkMenubar-ui.c:1222
 msgid "Copy"
 msgstr "Kopijuoti"
 
-#: ui-gtk/UgtkMenubar-ui.c:1227
+#: ui-gtk/UgtkMenubar-ui.c:1223
 msgid "Copy All"
 msgstr "Kopijuoti viską"
 
-#: ui-gtk/UgtkMenubar-ui.c:1248 ui-gtk/UgtkMenubar.c:89
+#: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "be pavadinimo"
 
-#: ui-gtk/UgtkNodeDialog.c:204
+#: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"
 msgstr "URI jau buvo"
 
-#: ui-gtk/UgtkNodeDialog.c:206
+#: ui-gtk/UgtkNodeDialog.c:207
 msgid "This URI had existed, are you sure to continue?"
 msgstr "Šis URI jau buvo, ar tikrai norite tęsti?"
 
-#: ui-gtk/UgtkNodeDialog.c:208
+#: ui-gtk/UgtkNodeDialog.c:209
 msgid "_No"
 msgstr "_Ne"
 
-#: ui-gtk/UgtkNodeDialog.c:208
+#: ui-gtk/UgtkNodeDialog.c:209
 msgid "_Yes"
 msgstr "_Taip"
 
-#: ui-gtk/UgtkNodeDialog.c:382
+#: ui-gtk/UgtkNodeDialog.c:383
 msgid "New downloads"
 msgstr "Nauji atsisiuntimai"
 
-#: ui-gtk/UgtkNodeDialog.c:382
+#: ui-gtk/UgtkNodeDialog.c:383
 msgid "General"
 msgstr "Bendros"
 
-#: ui-gtk/UgtkNodeDialog.c:384
+#: ui-gtk/UgtkNodeDialog.c:385
 msgid "Login and proxy"
 msgstr "Prisijungimas ir proxy"
 
-#: ui-gtk/UgtkNodeDialog.c:386
+#: ui-gtk/UgtkNodeDialog.c:387
 msgid "Advanced"
 msgstr "Išplėstinės"
 
-#: ui-gtk/UgtkNodeDialog.c:420 ui-gtk/UgtkNodeView.c:169
+#: ui-gtk/UgtkNodeDialog.c:421 ui-gtk/UgtkNodeView.c:169
 #: ui-gtk/UgtkNodeView.c:543 ui-gtk/UgtkSummary.c:110
 msgid "unnamed"
 msgstr "be pavadinimo"
@@ -1192,7 +1220,7 @@ msgstr "Pažanga"
 msgid "Left"
 msgstr "Liko"
 
-#: ui-gtk/UgtkNodeView.c:717
+#: ui-gtk/UgtkNodeView.c:717 ui-gtk/UgtkTrayIcon-win32.c:432
 msgid "Up Speed"
 msgstr "Išsiuntimo sparta"
 
@@ -1265,7 +1293,7 @@ msgid "Sun"
 msgstr "Sek"
 
 #. Enable Scheduler
-#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:159
+#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:160
 msgid "Scheduler"
 msgstr "Planuoklė"
 
@@ -1377,261 +1405,265 @@ msgstr "URI laukelyje nėra pakaitos simbolio (*)."
 msgid "No character in 'From' or 'To' entry."
 msgstr "\"Nuo\" ar \"Iki\" įraše nėra simbolio."
 
-#: ui-gtk/UgtkSettingDialog.c:153
+#: ui-gtk/UgtkSettingDialog.c:154
 msgid "User Interface"
 msgstr "Naudotojo sąsaja"
 
-#: ui-gtk/UgtkSettingDialog.c:157
+#: ui-gtk/UgtkSettingDialog.c:158
 msgid "Bandwidth"
 msgstr "Siuntimo sparta"
 
-#: ui-gtk/UgtkSettingDialog.c:161 ui-gtk/UgtkSettingForm.c:376
+#: ui-gtk/UgtkSettingDialog.c:162 ui-gtk/UgtkSettingForm.c:377
 msgid "Plug-in"
 msgstr "Įskiepis"
 
-#: ui-gtk/UgtkSettingDialog.c:163 ui-gtk/UgtkSettingForm.c:537
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:573
 msgid "Media"
 msgstr "Medija"
 
-#: ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkSettingForm.c:103
 msgid "_Watch the clipboard for links"
 msgstr "_Įjungti iškarpinės prižiūryklę"
 
-#: ui-gtk/UgtkSettingForm.c:103
+#: ui-gtk/UgtkSettingForm.c:104
 msgid "Copied links open the download window"
 msgstr "Kopijuotos nuorodos atidaro atsisiuntimo langą"
 
-#: ui-gtk/UgtkSettingForm.c:104
+#: ui-gtk/UgtkSettingForm.c:105
 msgid "_Add links without asking"
 msgstr "_Automatinis nukopijuotų nuorodų įterpimas"
 
-#: ui-gtk/UgtkSettingForm.c:105
+#: ui-gtk/UgtkSettingForm.c:106
 msgid "_Include links of video pages"
 msgstr "_Įtraukti vaizdo įrašų puslapių nuorodas"
 
-#: ui-gtk/UgtkSettingForm.c:106
-msgid "Requires yt-dlp"
-msgstr "Reikalinga „yt-dlp“"
-
 #. Nth category
 #. --category-index
-#: ui-gtk/UgtkSettingForm.c:108 ui-gtk/UgtkSettingForm.c:338
+#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
 msgid "Default category index"
 msgstr "Numatytoji kategorijos rodyklė"
 
-#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
+#: ui-gtk/UgtkSettingForm.c:110 ui-gtk/UgtkSettingForm.c:340
 msgid "Adding to Nth category if no matched category."
 msgstr "Jei nėra atitinkamos kategorijos, pridedama į N-tą kategorija."
 
 #. file type pattern
-#: ui-gtk/UgtkSettingForm.c:113
+#: ui-gtk/UgtkSettingForm.c:114
 msgid "File types"
 msgstr "Failų tipai"
 
-#: ui-gtk/UgtkSettingForm.c:114
+#: ui-gtk/UgtkSettingForm.c:115
 msgid "Monitor clipboard for specified file types:"
 msgstr "Iškarpinėje stebėti nurodytus failų tipus:"
 
-#: ui-gtk/UgtkSettingForm.c:115
+#: ui-gtk/UgtkSettingForm.c:116
 msgid ""
 "Separate the types with character '|'. You can use regular expressions here."
 msgstr ""
-"Atskirkite tipus, naudodami \"|\" simbolį. Čia galite naudoti reguliariuosius"
-" reiškinius."
+"Atskirkite tipus, naudodami \"|\" simbolį. Čia galite naudoti "
+"reguliariuosius reiškinius."
 
 #. Confirmation
-#: ui-gtk/UgtkSettingForm.c:158
+#: ui-gtk/UgtkSettingForm.c:159
 msgid "Confirmation"
 msgstr "Patvirtinimas"
 
-#: ui-gtk/UgtkSettingForm.c:160
+#: ui-gtk/UgtkSettingForm.c:161
 msgid "Ask before quitting"
 msgstr "Išeinant, rodyti patvirtinimo dialogą"
 
-#: ui-gtk/UgtkSettingForm.c:162
+#: ui-gtk/UgtkSettingForm.c:163
 msgid "Ask before deleting files"
 msgstr "Ištrinant failus, klausti patvirtinimo"
 
 #. System Tray
-#: ui-gtk/UgtkSettingForm.c:164
+#: ui-gtk/UgtkSettingForm.c:165
 msgid "System Tray"
 msgstr "Sistemos dėklas"
 
-#: ui-gtk/UgtkSettingForm.c:166
+#: ui-gtk/UgtkSettingForm.c:167
 msgid "Always show tray icon"
 msgstr "Visada rodyti dėklo piktogramą"
 
-#: ui-gtk/UgtkSettingForm.c:168
+#: ui-gtk/UgtkSettingForm.c:169
 msgid "Start in the tray"
 msgstr "Paleidus programą, suskleisti į sistemos dėklą"
 
-#: ui-gtk/UgtkSettingForm.c:170
+#: ui-gtk/UgtkSettingForm.c:171
 msgid "Keep running when the window is closed"
 msgstr "Užvėrus langą, suskleisti į dėklą"
 
-#: ui-gtk/UgtkSettingForm.c:171
+#: ui-gtk/UgtkSettingForm.c:172
 msgid "uGet stays in the tray"
 msgstr "„uGet“ lieka sisteminiame dėkle"
 
 #. Notifications
-#: ui-gtk/UgtkSettingForm.c:173
+#: ui-gtk/UgtkSettingForm.c:174
 msgid "Notifications"
 msgstr "Pranešimai"
 
-#: ui-gtk/UgtkSettingForm.c:175
+#: ui-gtk/UgtkSettingForm.c:176
 msgid "Notify when a download starts"
 msgstr "Pranešimas apie pradedamą atsiuntimą"
 
-#: ui-gtk/UgtkSettingForm.c:177
+#: ui-gtk/UgtkSettingForm.c:178
 msgid "Play a sound when a download is finished"
 msgstr "Užbaigus atsiuntimą, groti garsą"
 
 #. Others
-#: ui-gtk/UgtkSettingForm.c:179
+#: ui-gtk/UgtkSettingForm.c:180
 msgid "Downloads"
 msgstr "Atsisiuntimai"
 
-#: ui-gtk/UgtkSettingForm.c:181
+#: ui-gtk/UgtkSettingForm.c:182
 msgid "Start in offline mode"
 msgstr "Paleidimo metu įjungti autonominę veikseną"
 
-#: ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkSettingForm.c:185
 msgid "New downloads use the settings of the last one"
 msgstr "Nauji atsisiuntimai naudoja paskutinio atsisiuntimo nustatymus"
 
-#: ui-gtk/UgtkSettingForm.c:234
+#: ui-gtk/UgtkSettingForm.c:235
 msgid "Global speed limit"
 msgstr "Visuotiniai spartos apribojimai"
 
-#: ui-gtk/UgtkSettingForm.c:235
+#: ui-gtk/UgtkSettingForm.c:236
 msgid "These will affect all plug-ins."
 msgstr "Tai paveiks visus įskiepius."
 
-#: ui-gtk/UgtkSettingForm.c:263
+#: ui-gtk/UgtkSettingForm.c:264
 msgid "Commands for the action \"Custom\" in the Edit menu."
 msgstr "Veiksmo „Pasirinktinai“ meniu „Taisa“ komandos."
 
-#: ui-gtk/UgtkSettingForm.c:264
+#: ui-gtk/UgtkSettingForm.c:265
 msgid "Command"
 msgstr "Pasirinktinė komanda"
 
-#: ui-gtk/UgtkSettingForm.c:265
+#: ui-gtk/UgtkSettingForm.c:266
 msgid "Command after an error"
 msgstr "Pasirinktinė komanda, jei įvyko klaida"
 
-#: ui-gtk/UgtkSettingForm.c:303
+#: ui-gtk/UgtkSettingForm.c:304
 msgid "Autosave"
 msgstr "Automatinis įrašymas"
 
-#: ui-gtk/UgtkSettingForm.c:305
+#: ui-gtk/UgtkSettingForm.c:306
 msgid "_Save downloads and settings regularly"
 msgstr "_Reguliarus atsisiuntimų ir nustatymų išsaugojimas"
 
-#: ui-gtk/UgtkSettingForm.c:306
+#: ui-gtk/UgtkSettingForm.c:307
 msgid "_Interval:"
 msgstr "_Intervalas:"
 
-#: ui-gtk/UgtkSettingForm.c:307
+#: ui-gtk/UgtkSettingForm.c:308
 msgid "minutes"
 msgstr "minutės"
 
 #. --quiet
-#: ui-gtk/UgtkSettingForm.c:335
+#: ui-gtk/UgtkSettingForm.c:336
 msgid "Add downloads without asking"
 msgstr "Automatinis atsisiuntimų pridėjimas"
 
-#: ui-gtk/UgtkSettingForm.c:336
+#: ui-gtk/UgtkSettingForm.c:337
 msgid "Same as '--quiet'"
 msgstr "Tas pats, kas „--quiet“"
 
-#: ui-gtk/UgtkSettingForm.c:378
+#: ui-gtk/UgtkSettingForm.c:379
 msgid "Plug-in matching order:"
 msgstr "Įskiepio atitikimo tvarka:"
 
-#: ui-gtk/UgtkSettingForm.c:379
+#: ui-gtk/UgtkSettingForm.c:380
 msgid "aria2 is needed for BitTorrent and Metalink"
 msgstr "„aria2“ reikalinga „BitTorrent“ ir „Metalink“"
 
-#: ui-gtk/UgtkSettingForm.c:386
+#: ui-gtk/UgtkSettingForm.c:387
 msgid "Aria2 plug-in options"
 msgstr "Aria2 įskiepio parametrai"
 
-#: ui-gtk/UgtkSettingForm.c:388
+#: ui-gtk/UgtkSettingForm.c:389
 msgid "Secret token"
 msgstr "Slaptažodžio žetonas"
 
 #. Speed Limits
-#: ui-gtk/UgtkSettingForm.c:391
+#: ui-gtk/UgtkSettingForm.c:392
 msgid "Global speed limit for aria2 only"
 msgstr "Visuotinis spartos apribojimas, skirtas tik aria2"
 
 #. aria2 works on local device
-#: ui-gtk/UgtkSettingForm.c:398
+#: ui-gtk/UgtkSettingForm.c:399
 msgid "Launch aria2 on local device"
 msgstr "Paleisti aria2 vietiniame įrenginyje"
 
-#: ui-gtk/UgtkSettingForm.c:399
+#: ui-gtk/UgtkSettingForm.c:400
 msgid "_Launch aria2 on startup"
 msgstr "Pa_leidžiant programą, paleisti aria2"
 
-#: ui-gtk/UgtkSettingForm.c:400
+#: ui-gtk/UgtkSettingForm.c:401
 msgid "_Shutdown aria2 on exit"
 msgstr "_Išeinant iš programos, išjungti aria2"
 
-#: ui-gtk/UgtkSettingForm.c:403 ui-gtk/UgtkSettingForm.c:555
+#: ui-gtk/UgtkSettingForm.c:404 ui-gtk/UgtkSettingForm.c:591
 msgid "Path"
 msgstr "Kelias"
 
-#: ui-gtk/UgtkSettingForm.c:404
+#: ui-gtk/UgtkSettingForm.c:405
 msgid "Arguments"
 msgstr "Argumentai"
 
-#: ui-gtk/UgtkSettingForm.c:405
+#: ui-gtk/UgtkSettingForm.c:406
 msgid "You must restart uGet after modifying it."
 msgstr "Juos modifikavę, privalote paleisti uGet iš naujo."
 
-#: ui-gtk/UgtkSettingForm.c:513
+#: ui-gtk/UgtkSettingForm.c:518
 msgid "yt-dlp is ready to use."
 msgstr "„yt-dlp“ yra paruoštas naudoti."
 
-#: ui-gtk/UgtkSettingForm.c:516
+#: ui-gtk/UgtkSettingForm.c:519
 msgid "yt-dlp was not found. Install it or set its path above."
 msgstr "yt-dlp nerasta. Įdiekite ją arba nustatykite jos kelią aukščiau."
 
-#: ui-gtk/UgtkSettingForm.c:527 ui-gtk/UgtkSettingForm.c:529
+#: ui-gtk/UgtkSettingForm.c:550 ui-gtk/UgtkSettingForm.c:596
+msgid "Select yt-dlp"
+msgstr "Pasirinkite „yt-dlp“"
+
+#: ui-gtk/UgtkSettingForm.c:563 ui-gtk/UgtkSettingForm.c:565
 msgid "Best"
 msgstr "Geriausia iš galimų"
 
-#: ui-gtk/UgtkSettingForm.c:539
+#: ui-gtk/UgtkSettingForm.c:575
 msgid "_Find videos in web pages"
 msgstr "_Vaizdo įrašų paieška tinklalapiuose"
 
-#: ui-gtk/UgtkSettingForm.c:540
+#: ui-gtk/UgtkSettingForm.c:576
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
 msgstr ""
 "Naujo atsisiuntimo nuorodos laukelyje esantis didintuvas rodo galimus "
 "formatus"
 
-#: ui-gtk/UgtkSettingForm.c:544
+#: ui-gtk/UgtkSettingForm.c:580
 msgid "Format"
 msgstr "Formatas"
 
-#: ui-gtk/UgtkSettingForm.c:546
+#: ui-gtk/UgtkSettingForm.c:582
 msgid "_Choose the best format automatically"
 msgstr "Geriausio formato _automatinis pasirinkimas"
 
-#: ui-gtk/UgtkSettingForm.c:547
+#: ui-gtk/UgtkSettingForm.c:583
 msgid "Applies to pasted links"
 msgstr "Taikoma įklijuotoms nuorodoms"
 
-#: ui-gtk/UgtkSettingForm.c:549
+#: ui-gtk/UgtkSettingForm.c:585
 msgid "Max resolution:"
 msgstr "Maksimali skiriamoji geba:"
 
-#: ui-gtk/UgtkSettingForm.c:551
+#: ui-gtk/UgtkSettingForm.c:587
 msgid "Preferred container:"
 msgstr "Pageidaujamas konteineris:"
+
+#: ui-gtk/UgtkSettingForm.c:611
+msgid "Get yt-dlp"
+msgstr "Atsisiųskite „yt-dlp“"
 
 #: ui-gtk/UgtkSummary.c:59
 msgid "Select a download to see its details"
@@ -1647,27 +1679,30 @@ msgstr ""
 "Nukopijuokite nuorodą arba pasirinkite „Naujas“, kad pridėtumėte "
 "atsisiuntimą."
 
-#: ui-gtk/UgtkTrayIcon.c:461
+#. Section 1: Create downloads
+#: ui-gtk/UgtkTrayIcon-win32.c:175 ui-gtk/UgtkTrayIcon.c:461
 msgid "New Download..."
 msgstr "Naujos atsiuntimas..."
 
-#: ui-gtk/UgtkTrayIcon.c:463
+#: ui-gtk/UgtkTrayIcon-win32.c:176 ui-gtk/UgtkTrayIcon.c:463
 msgid "New Clipboard batch..."
 msgstr "Naujas paketinis atsiuntimas iš iškarpinės..."
 
 #. Section 2: Torrent/Metalink
-#: ui-gtk/UgtkTrayIcon.c:468
+#: ui-gtk/UgtkTrayIcon-win32.c:180 ui-gtk/UgtkTrayIcon.c:468
 msgid "New Torrent..."
 msgstr "Naujas torentas..."
 
-#: ui-gtk/UgtkTrayIcon.c:470
+#: ui-gtk/UgtkTrayIcon-win32.c:181 ui-gtk/UgtkTrayIcon.c:470
 msgid "New Metalink..."
 msgstr "Nauja metanuoroda..."
 
-#: ui-gtk/UgtkTrayIcon.c:500
+#. Section 4: Settings and About
+#: ui-gtk/UgtkTrayIcon-win32.c:193 ui-gtk/UgtkTrayIcon.c:500
 msgid "Settings..."
 msgstr "Nustatymai..."
 
-#: ui-gtk/UgtkTrayIcon.c:508
+#. Section 5: Window, Offline, Quit
+#: ui-gtk/UgtkTrayIcon-win32.c:198 ui-gtk/UgtkTrayIcon.c:508
 msgid "Show window"
 msgstr "Rodyti langą"

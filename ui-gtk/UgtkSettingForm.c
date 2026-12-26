@@ -38,6 +38,7 @@
 #include <UgString.h>
 #include <UgetResolver.h>
 #include <UgtkSettingForm.h>
+#include <UgtkUtil.h>
 #include <UgtkCard.h>
 
 #include <glib/gi18n.h>
@@ -484,6 +485,8 @@ static int height_to_index (int height)
 	return 0;  // Best
 }
 
+#define UGTK_RESOLVER_URI    "https://github.com/yt-dlp/yt-dlp#installation"
+
 static int ext_to_index (const char* ext)
 {
 	int i;
@@ -507,19 +510,52 @@ static void on_resolver_enable_changed (GObject* object, GParamSpec* pspec, stru
 
 static void resolver_refresh_status (struct UgtkResolverForm* rform)
 {
+	gboolean  available;
+
 	uget_resolver_invalidate ();
-	if (uget_resolver_available ())
-		gtk_label_set_text (rform->status,
-				_("yt-dlp is ready to use."));
-	else
-		gtk_label_set_text (rform->status,
-				_("yt-dlp was not found. Install it or set its path above."));
+	available = uget_resolver_available ();
+	gtk_label_set_text (rform->status, available ?
+			_("yt-dlp is ready to use.") :
+			_("yt-dlp was not found. Install it or set its path above."));
+	gtk_widget_set_visible (rform->link, available == FALSE);
 }
 
 static void on_resolver_path_changed (GtkEditable* editable, struct UgtkResolverForm* rform)
 {
 	uget_resolver_set_path (gtk_editable_get_text (editable));
 	resolver_refresh_status (rform);
+}
+
+static void on_resolver_selected (GObject* source, GAsyncResult* result, gpointer entry)
+{
+	GFile*  file;
+	char*   path;
+
+	file = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, NULL);
+	if (file) {
+		path = g_file_get_path (file);
+		if (path && gtk_widget_get_root (entry))
+			gtk_editable_set_text (GTK_EDITABLE (entry), path);
+		g_free (path);
+		g_object_unref (file);
+	}
+	g_object_unref (entry);
+}
+
+static void on_select_resolver (GtkEntry* entry, GtkEntryIconPosition icon_pos, gpointer data)
+{
+	GtkFileDialog*  dialog;
+
+	dialog = gtk_file_dialog_new ();
+	gtk_file_dialog_set_title (dialog, _("Select yt-dlp"));
+	gtk_file_dialog_open (dialog, GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (entry))),
+			NULL, on_resolver_selected, g_object_ref (entry));
+	g_object_unref (dialog);
+}
+
+static gboolean on_resolver_link (GtkLinkButton* button, gpointer data)
+{
+	return ugtk_launch_uri (gtk_link_button_get_uri (button));
 }
 
 void  ugtk_resolver_form_init (struct UgtkResolverForm* rform)
@@ -554,16 +590,30 @@ void  ugtk_resolver_form_init (struct UgtkResolverForm* rform)
 	card = ugtk_card_new (box, "yt-dlp", NULL);
 	rform->path = ugtk_card_add_entry (card, _("Path"));
 	gtk_entry_set_placeholder_text (rform->path, "yt-dlp");
+	gtk_entry_set_icon_from_icon_name (rform->path,
+			GTK_ENTRY_ICON_SECONDARY, "uget-open-symbolic");
+	gtk_entry_set_icon_tooltip_text (rform->path,
+			GTK_ENTRY_ICON_SECONDARY, _("Select yt-dlp"));
+	g_signal_connect (rform->path, "icon-press",
+			G_CALLBACK (on_select_resolver), NULL);
 	g_signal_connect (rform->path, "changed",
 			G_CALLBACK (on_resolver_path_changed), rform);
 
 	// Status line
+	box = (GtkBox*) gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
 	widget = gtk_label_new ("");
 	gtk_label_set_xalign (GTK_LABEL (widget), 0.0);
 	gtk_label_set_wrap (GTK_LABEL (widget), TRUE);
+	gtk_widget_set_hexpand (widget, TRUE);
 	gtk_widget_add_css_class (widget, "uget-subtitle");
 	rform->status = GTK_LABEL (widget);
-	ugtk_card_add_wide (card, widget);
+	gtk_box_append (box, widget);
+	widget = gtk_link_button_new_with_label (UGTK_RESOLVER_URI, _("Get yt-dlp"));
+	gtk_widget_set_valign (widget, GTK_ALIGN_CENTER);
+	g_signal_connect (widget, "activate-link", G_CALLBACK (on_resolver_link), NULL);
+	rform->link = widget;
+	gtk_box_append (box, widget);
+	ugtk_card_add_wide (card, GTK_WIDGET (box));
 }
 
 void  ugtk_resolver_form_set (struct UgtkResolverForm* rform, UgtkSetting* setting)

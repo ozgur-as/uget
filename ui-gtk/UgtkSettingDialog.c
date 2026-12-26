@@ -39,6 +39,7 @@
 #endif
 
 #include <UgUtil.h>
+#include <UgetResolver.h>
 #include <UgtkSettingDialog.h>
 #include <UgtkUtil.h>
 #include <UgtkCard.h>
@@ -148,7 +149,7 @@ UgtkSettingDialog*  ugtk_setting_dialog_new (const gchar* title, GtkWindow* pare
 	g_signal_connect (dialog->selection, "notify::selected",
 			G_CALLBACK (on_selection_changed), dialog);
 
-	// order of pages: UgtkSettingPage
+	// order of pages: UgtkSettingDialogPage
 	ugtk_user_interface_form_init (&dialog->ui);
 	add_page (dialog, _("User Interface"), dialog->ui.self);
 	ugtk_clipboard_form_init (&dialog->clipboard);
@@ -281,8 +282,11 @@ static void on_setting_ok (GtkWidget* button, UgtkSettingDialog* sdialog)
 
 static void on_setting_cancel (GtkWidget* button, UgtkSettingDialog* sdialog)
 {
-	if (sdialog->app)
+	if (sdialog->app) {
 		sdialog->app->dialogs.setting = NULL;
+		// path is changed while the user edits it
+		uget_resolver_set_path (sdialog->app->setting.resolver.path);
+	}
 	ugtk_setting_dialog_free (sdialog);
 }
 

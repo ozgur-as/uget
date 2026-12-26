@@ -110,8 +110,92 @@ static void test_output_template(void)
 	g_free(folder);
 }
 
+static void test_video_page(void)
+{
+	assert(uget_resolver_is_video_page("https://www.youtube.com/watch?v=1"));
+	assert(uget_resolver_is_video_page("https://m.youtube.com/shorts/1"));
+	assert(uget_resolver_is_video_page("https://youtu.be/1"));
+	assert(uget_resolver_is_video_page("https://youtu.be/") == FALSE);
+	assert(uget_resolver_is_video_page("https://www.youtube.com/") == FALSE);
+	assert(uget_resolver_is_video_page("https://notyoutube.com/watch?v=1") == FALSE);
+	assert(uget_resolver_is_video_page("https://example.com/watch?v=1") == FALSE);
+	assert(uget_resolver_is_video_page("https://example.com/1.zip") == FALSE);
+}
+
+static void test_sort_order(void)
+{
+	char*  order;
+
+	assert(uget_resolver_get_sort_order() == NULL);
+	uget_resolver_set_preferred(1080, NULL);
+	order = uget_resolver_get_sort_order();
+	assert(strcmp(order, "res:1080") == 0);
+	g_free(order);
+	uget_resolver_set_preferred(720, "mp4");
+	order = uget_resolver_get_sort_order();
+	assert(strcmp(order, "res:720,ext:mp4") == 0);
+	g_free(order);
+	uget_resolver_set_preferred(0, "");
+	assert(uget_resolver_get_sort_order() == NULL);
+}
+
+// download without format id
+static void test_no_format(void)
+{
+	UgetPlugin*  plugin;
+	UgetCommon*  common;
+	UgInfo*      info;
+	char*        folder;
+	char*        path;
+	char*        log_path;
+	char*        text;
+	UgetProgress*  progress;
+
+	folder = g_dir_make_tmp("uget-test-XXXXXX", NULL);
+	path = g_build_filename(folder, "extractor", NULL);
+	log_path = g_strconcat(path, ".log", NULL);
+	assert(g_file_set_contents(path,
+			"#!/bin/sh\necho \"$@\" > \"$0.log\"\n"
+			"echo \"[uget-progress]500|500|1|100%|0\"\nsleep 1\n", -1, NULL));
+	assert(g_chmod(path, 0700) == 0);
+	uget_resolver_set_path(path);
+	uget_resolver_set_preferred(720, "mp4");
+
+	info = ug_info_new(8, 0);
+	common = ug_info_realloc(info, UgetCommonInfo);
+	common->uri = ug_strdup("https://www.youtube.com/watch?v=1");
+	plugin = uget_plugin_new(UgetPluginYtdlpInfo);
+	assert(uget_plugin_accept(plugin, info));
+	assert(uget_plugin_start(plugin));
+	while (uget_plugin_sync(plugin, info))
+		g_usleep(20 * 1000);
+	progress = ug_info_get(info, UgetProgressInfo);
+	assert(progress->percent == 100);
+	assert(progress->total == 500);
+	assert(progress->elapsed >= 1);
+	uget_plugin_unref(plugin);
+	ug_info_unref(info);
+
+	assert(g_file_get_contents(log_path, &text, NULL, NULL));
+	assert(strstr(text, " -S res:720,ext:mp4 "));
+	assert(strstr(text, " -f ") == NULL);
+	g_free(text);
+
+	uget_resolver_set_preferred(0, NULL);
+	uget_resolver_set_path(NULL);
+	g_unlink(log_path);
+	g_unlink(path);
+	g_rmdir(folder);
+	g_free(log_path);
+	g_free(path);
+	g_free(folder);
+}
+
 int main(void)
 {
+	test_video_page();
+	test_sort_order();
+	test_no_format();
 	test_output_template();
 	return 0;
 }

@@ -36,6 +36,7 @@
 
 #include <UgtkNodeView.h>
 #include <UgtkNodeObject.h>
+#include <UgetResolver.h>
 #include <UgtkNodeDialog.h>
 #include <UgtkUtil.h>
 #include <UgtkCard.h>
@@ -485,12 +486,25 @@ static void on_ok_new_category (GtkWidget* button, UgtkNodeDialog* ndialog)
 	ugtk_node_dialog_free (ndialog);
 }
 
+// Return TRUE if the video can't be downloaded without the resolver.
+static gboolean need_resolver (UgtkNodeDialog* ndialog)
+{
+	const char* uri;
+
+	uri = gtk_editable_get_text ((GtkEditable*) ndialog->download.uri_entry);
+	return ndialog->app->setting.resolver.enable &&
+	       uget_resolver_is_video_page (uri) &&
+	       ugtk_app_need_resolver (ndialog->app, (GtkWindow*) ndialog->self);
+}
+
 static void on_ok_new_download (GtkWidget* button, UgtkNodeDialog* ndialog)
 {
 	UgetNode*   cnode;
 	UgetNode*   dnode;
 	const char* uri;
 
+	if (need_resolver (ndialog))
+		return;
 	ugtk_node_dialog_store_recent (ndialog, ndialog->app);
 	dnode = uget_node_new (NULL);
 	ugtk_node_dialog_get(ndialog, dnode->info);

@@ -26,6 +26,7 @@
 #ifndef UGET_PLUGIN_YTDLP_H
 #define UGET_PLUGIN_YTDLP_H
 
+#include <time.h>
 #include <UgetPlugin.h>
 #include <UgetData.h>
 #include <UgThread.h>
@@ -67,6 +68,7 @@ struct UgetPluginYtdlp
 	int            speed;
 	int            percent;
 	int            eta_seconds;
+	time_t         start_time;
 	uint8_t        postprocessing;     // TRUE while yt-dlp is muxing / remuxing
 
 	// Internal stream-boundary tracking. yt-dlp reports progress for each

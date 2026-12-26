@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 03:23+0300\n"
+"POT-Creation-Date: 2026-12-26 06:01+0300\n"
 "PO-Revision-Date: 2017-04-09 14:59+0000\n"
 "Last-Translator: Naofumi\n"
 "Language-Team: Japanese (http://www.transifex.com/uget/uget/language/ja/)\n"
@@ -19,11 +19,15 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: tools/po-deepl-fill.py (DeepL) for entries added after 2.2\n"
 
-#: uget/UgetApp.c:135
+#: uget/UgetApp.c:136
 msgid "All Category"
 msgstr "すべてのカテゴリー"
 
-#: uget/UgetApp.c:1009
+#: uget/UgetApp.c:1004 ui-gtk/UgtkSettingForm.c:107
+msgid "Requires yt-dlp"
+msgstr "yt-dlp が必要です"
+
+#: uget/UgetApp.c:1024
 msgid "MEGA links are not supported."
 msgstr "MEGAリンクはサポートされていません。"
 
@@ -38,7 +42,7 @@ msgid "Transmitting..."
 msgstr "送信中..."
 
 #. UGET_EVENT_NORMAL_TRANSMIT,
-#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:729
+#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:729
 msgid "Retry"
 msgstr "リトライ"
 
@@ -81,7 +85,8 @@ msgstr "フォルダーを作成できません。"
 #. UGET_EVENT_ERROR_FOLDER_CREATE_FAILED
 #: uget/UgetEvent.c:83
 msgid "File can't be created (bad filename or file exist)."
-msgstr "ファイルを作成できません (ファイル名が正しくないか、ファイルが存在します)。"
+msgstr ""
+"ファイルを作成できません (ファイル名が正しくないか、ファイルが存在します)。"
 
 #. UGET_EVENT_ERROR_FILE_CREATE_FAILED
 #: uget/UgetEvent.c:84
@@ -156,7 +161,8 @@ msgid ""
 "aria2 saw the specified number of 'resource not found' error. See --max-file-"
 "not-found option"
 msgstr ""
-"aria2 で指定された回数の「リソースが見つかりません」エラーが発生しました。--max-file-not-found オプションを参照してください。"
+"aria2 で指定された回数の「リソースが見つかりません」エラーが発生しました。--"
+"max-file-not-found オプションを参照してください。"
 
 #: uget/UgetPluginAria2.c:283
 msgid "aria2: speed was too slow."
@@ -191,7 +197,9 @@ msgstr "aria2 が同じ情報ハッシュの torrent をダウンロードして
 
 #: uget/UgetPluginAria2.c:292
 msgid "aria2: file already existed. See --allow-overwrite option."
-msgstr "aria2: ファイルがすでに存在します。 --allow-overwrite オプションを参照してください。"
+msgstr ""
+"aria2: ファイルがすでに存在します。 --allow-overwrite オプションを参照してく"
+"ださい。"
 
 #. _("Output file can't be renamed."),
 #: uget/UgetPluginAria2.c:294
@@ -200,7 +208,8 @@ msgstr "aria2: 既存のファイルを開くことができませんでした�
 
 #: uget/UgetPluginAria2.c:295
 msgid "aria2: could not create new file or truncate existing file."
-msgstr "aria2: 新しいファイルを作成、または既存のファイルを削除できませんでした。"
+msgstr ""
+"aria2: 新しいファイルを作成、または既存のファイルを削除できませんでした。"
 
 #: uget/UgetPluginAria2.c:296
 msgid "aria2: file I/O error occurred."
@@ -234,7 +243,9 @@ msgstr "aria2: HTTP 認証に失敗しました。"
 
 #: uget/UgetPluginAria2.c:305
 msgid "aria2: could not parse bencoded file(usually .torrent file)."
-msgstr "aria2: bencode されたファイル (通常 .torrent ファイル) を解析できませんでした。"
+msgstr ""
+"aria2: bencode されたファイル (通常 .torrent ファイル) を解析できませんでし"
+"た。"
 
 #: uget/UgetPluginAria2.c:306
 msgid "aria2: torrent file was corrupted or missing information."
@@ -248,7 +259,9 @@ msgstr "aria2: Magnet URI が間違っています。"
 msgid ""
 "aria2: bad/unrecognized option was given or unexpected option argument was "
 "given."
-msgstr "aria2: 間違った/認識できないオプションが指定されたか、予期しないオプション引数が指定されました。"
+msgstr ""
+"aria2: 間違った/認識できないオプションが指定されたか、予期しないオプション引"
+"数が指定されました。"
 
 #: uget/UgetPluginAria2.c:309
 msgid "aria2: remote server was unable to handle the request."
@@ -267,19 +280,19 @@ msgstr "応答がありません。 aria2 がシャットダウンされてい�
 msgid "aria2: gid was removed."
 msgstr "aria2: gid が削除されました。"
 
-#: uget/UgetPluginMega.c:173
+#: uget/UgetPluginMega.c:174
 msgid "Can't handle this MEGA URL."
 msgstr "このMEGAのURLを処理できません。"
 
-#: uget/UgetPluginMega.c:217
+#: uget/UgetPluginMega.c:218
 msgid "Can't get download URL."
 msgstr "ダウンロードURLを取得できません。"
 
-#: uget/UgetPluginMega.c:677
+#: uget/UgetPluginMega.c:679
 msgid "decrypting file..."
 msgstr "ファイルの復号化..."
 
-#: uget/UgetPluginMega.c:766
+#: uget/UgetPluginMega.c:768
 msgid "decryption completed"
 msgstr "復号が完了しました"
 
@@ -291,130 +304,130 @@ msgstr "ダウンロードマネージャー"
 msgid "translator-credits"
 msgstr ""
 
-#: ui-gtk/UgtkApp-timeout.c:248
+#: ui-gtk/UgtkApp-timeout.c:251
 msgid "tasks"
 msgstr "タスク"
 
-#: ui-gtk/UgtkApp-timeout.c:373
+#: ui-gtk/UgtkApp-timeout.c:376
 msgid "New from Clipboard"
 msgstr "クリップボードから新規"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:375 ui-gtk/UgtkApp.c:867 ui-gtk/UgtkMenubar-ui.c:79
+#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:882 ui-gtk/UgtkMenubar-ui.c:75
 msgid "New Download"
 msgstr "新規ダウンロード"
 
-#: ui-gtk/UgtkApp-timeout.c:399 ui-gtk/UgtkApp.c:1647
-#: ui-gtk/UgtkSettingDialog.c:155
+#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1662
+#: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "クリップボード"
 
-#: ui-gtk/UgtkApp-timeout.c:401 ui-gtk/UgtkSettingForm.c:333
+#: ui-gtk/UgtkApp-timeout.c:404 ui-gtk/UgtkSettingForm.c:334
 msgid "Command line"
 msgstr "コマンドライン"
 
-#: ui-gtk/UgtkApp-timeout.c:786
+#: ui-gtk/UgtkApp-timeout.c:760
 msgid "Error Occurred"
 msgstr "エラーが発生しました"
 
-#: ui-gtk/UgtkApp-timeout.c:787
+#: ui-gtk/UgtkApp-timeout.c:761
 msgid "Error Occurred during downloading."
 msgstr "ダウンロード中にエラーが発生しました。"
 
-#: ui-gtk/UgtkApp-timeout.c:788
+#: ui-gtk/UgtkApp-timeout.c:762
 msgid "Download Starting"
 msgstr "ダウンロードを開始しました"
 
-#: ui-gtk/UgtkApp-timeout.c:789
+#: ui-gtk/UgtkApp-timeout.c:763
 msgid "Starting download queue."
 msgstr "ダウンロードキューを開始しています。"
 
-#: ui-gtk/UgtkApp-timeout.c:790
+#: ui-gtk/UgtkApp-timeout.c:764
 msgid "Download Completed"
 msgstr "ダウロード完了"
 
-#: ui-gtk/UgtkApp-timeout.c:791
+#: ui-gtk/UgtkApp-timeout.c:765
 msgid "All queuing downloads have been completed."
 msgstr "すべてのキューのダウンロードが完了しました。"
 
-#: ui-gtk/UgtkApp-ui.c:485
+#: ui-gtk/UgtkApp-ui.c:504
 msgid "Status"
 msgstr "ステータス"
 
-#: ui-gtk/UgtkApp-ui.c:487 ui-gtk/UgtkMenubar-ui.c:184
-#: ui-gtk/UgtkMenubar-ui.c:192 ui-gtk/UgtkMenubar-ui.c:213
-#: ui-gtk/UgtkMenubar-ui.c:240 ui-gtk/UgtkNodeDialog.c:379
-#: ui-gtk/UgtkNodeDialog.c:439 ui-gtk/UgtkNodeDialog.c:441
+#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
+#: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
 #: ui-gtk/UgtkNodeView.c:733 ui-gtk/UgtkSummary.c:122
 msgid "Category"
 msgstr "カテゴリー"
 
-#: ui-gtk/UgtkApp-ui.c:589 ui-gtk/UgtkApp.c:1695 ui-gtk/UgtkMenubar-ui.c:247
-#: ui-gtk/UgtkMenubar-ui.c:1161
+#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "新規"
 
-#: ui-gtk/UgtkApp-ui.c:593
+#: ui-gtk/UgtkApp-ui.c:612
 msgid "Create new download"
 msgstr "新規ダウンロードを作成"
 
-#: ui-gtk/UgtkApp-ui.c:599 ui-gtk/UgtkApp.c:790 ui-gtk/UgtkMenubar-ui.c:80
-#: ui-gtk/UgtkMenubar-ui.c:229 ui-gtk/UgtkMenubar-ui.c:1140
+#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "新規カテゴリー"
 
-#: ui-gtk/UgtkApp-ui.c:600 ui-gtk/UgtkApp.c:1640 ui-gtk/UgtkMenubar-ui.c:85
+#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "クリップボード一括"
 
-#: ui-gtk/UgtkApp-ui.c:601 ui-gtk/UgtkApp.c:1588 ui-gtk/UgtkMenubar-ui.c:86
+#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "URL 順序一括"
 
-#: ui-gtk/UgtkApp-ui.c:605 ui-gtk/UgtkApp.c:1188
+#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "新規 Torrent"
 
-#: ui-gtk/UgtkApp-ui.c:606 ui-gtk/UgtkApp.c:1204
+#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "新規 Metalink"
 
-#: ui-gtk/UgtkApp-ui.c:620
+#: ui-gtk/UgtkApp-ui.c:639
 msgid "Start"
 msgstr "開始"
 
-#: ui-gtk/UgtkApp-ui.c:621 ui-gtk/UgtkMenubar-ui.c:260
-#: ui-gtk/UgtkMenubar-ui.c:1174
+#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "一時停止"
 
-#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkMenubar-ui.c:237
-#: ui-gtk/UgtkMenubar-ui.c:301 ui-gtk/UgtkMenubar-ui.c:1150
-#: ui-gtk/UgtkMenubar-ui.c:1215
+#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
+#: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "プロパティ"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkMenubar-ui.c:232
-#: ui-gtk/UgtkMenubar-ui.c:273 ui-gtk/UgtkMenubar-ui.c:1144
-#: ui-gtk/UgtkMenubar-ui.c:1187
+#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
+#: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "1つ上の位置に移動"
 
-#: ui-gtk/UgtkApp-ui.c:626 ui-gtk/UgtkMenubar-ui.c:233
-#: ui-gtk/UgtkMenubar-ui.c:274 ui-gtk/UgtkMenubar-ui.c:1145
-#: ui-gtk/UgtkMenubar-ui.c:1188
+#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
+#: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "1つ下に移動"
 
-#: ui-gtk/UgtkApp-ui.c:627
+#: ui-gtk/UgtkApp-ui.c:646
 msgid "Move Top"
 msgstr "リストの一番上に移動"
 
-#: ui-gtk/UgtkApp-ui.c:628
+#: ui-gtk/UgtkApp-ui.c:647
 msgid "Move Bottom"
 msgstr "リストの一番下へ移動"
 
-#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1307
+#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1322
 msgid "Failed to load category file."
 msgstr "カテゴリーファイルの読み込みに失敗しました。"
 
@@ -422,108 +435,131 @@ msgstr "カテゴリーファイルの読み込みに失敗しました。"
 msgid "Failed to save settings and downloads in this folder:"
 msgstr "設定とダウンロードをこのフォルダに保存できませんでした:"
 
-#: ui-gtk/UgtkApp.c:807
+#: ui-gtk/UgtkApp.c:822
 msgid "Copy - "
 msgstr "コピー -"
 
-#: ui-gtk/UgtkApp.c:991
+#: ui-gtk/UgtkApp.c:1006
 msgid "Category Properties"
 msgstr "カテゴリープロパティ"
 
-#: ui-gtk/UgtkApp.c:1009
+#: ui-gtk/UgtkApp.c:1024
 msgid "Download Properties"
 msgstr "ダウンロードプロパティ"
 
-#: ui-gtk/UgtkApp.c:1216
+#: ui-gtk/UgtkApp.c:1231
 msgid "Open Torrent file"
 msgstr "Torrent ファイルを開く"
 
-#: ui-gtk/UgtkApp.c:1222
+#: ui-gtk/UgtkApp.c:1237
 msgid "Torrent file (*.torrent)"
 msgstr "Torrent ファイル (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1242
+#: ui-gtk/UgtkApp.c:1257
 msgid "Open Metalink file"
 msgstr "Metalink ファイルを開く"
 
-#: ui-gtk/UgtkApp.c:1285
+#: ui-gtk/UgtkApp.c:1300
 msgid "Failed to save category file."
 msgstr "カテゴリーファイルの保存に失敗しました。"
 
-#: ui-gtk/UgtkApp.c:1318
+#: ui-gtk/UgtkApp.c:1333
 msgid "Save Category file"
 msgstr "カテゴリーファイルを保存"
 
-#: ui-gtk/UgtkApp.c:1337
+#: ui-gtk/UgtkApp.c:1352
 msgid "Open Category file"
 msgstr "カテゴリーファイルを開く"
 
-#: ui-gtk/UgtkApp.c:1343
+#: ui-gtk/UgtkApp.c:1358
 msgid "JSON file (*.json)"
 msgstr "JSON ファイル (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1409
+#: ui-gtk/UgtkApp.c:1424
 msgid "Link <A>"
 msgstr "リンク <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1414
+#: ui-gtk/UgtkApp.c:1429
 msgid "Image <IMG>"
 msgstr "画像 <IMG>"
 
-#: ui-gtk/UgtkApp.c:1464
+#: ui-gtk/UgtkApp.c:1479
 msgid "Text File"
 msgstr "テキストファイル"
 
-#: ui-gtk/UgtkApp.c:1519
+#: ui-gtk/UgtkApp.c:1534
 msgid "Import URLs from HTML file"
 msgstr "HTML ファイルから URL をインポート"
 
-#: ui-gtk/UgtkApp.c:1525
+#: ui-gtk/UgtkApp.c:1540
 msgid "HTML file (*.htm, *.html)"
 msgstr "HTML ファイル (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1545
+#: ui-gtk/UgtkApp.c:1560
 msgid "Import URLs from text file"
 msgstr "テキストファイルから URL をインポート"
 
-#: ui-gtk/UgtkApp.c:1551
+#: ui-gtk/UgtkApp.c:1566
 msgid "Plain text file"
 msgstr "プレーンテキストファイル"
 
-#: ui-gtk/UgtkApp.c:1569
+#: ui-gtk/UgtkApp.c:1584
 msgid "Export URLs to text file"
 msgstr "URL をテキストファイルにエクスポート"
 
-#: ui-gtk/UgtkApp.c:1626
+#: ui-gtk/UgtkApp.c:1641
 msgid "No URLs found in clipboard."
 msgstr "クリップボードに URL が見つかりません。"
 
-#: ui-gtk/UgtkApp.c:1635
+#: ui-gtk/UgtkApp.c:1650
 msgid "All URLs had existed."
 msgstr "すべての URL が存在しています。"
 
-#: ui-gtk/UgtkApp.c:1718 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1733 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "エラー"
 
-#: ui-gtk/UgtkApp.c:1720 ui-gtk/UgtkMenubar-ui.c:194 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1735 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "メッセージ"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1724 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:118 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:176
+#: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
+#: ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "OK(_O)"
 
-#: ui-gtk/UgtkApp.c:1732 ui-gtk/UgtkMenubar-ui.c:171
+#: ui-gtk/UgtkApp.c:1751 ui-gtk/UgtkMenubar-ui.c:167
 msgid "Settings"
 msgstr "設定"
 
-#: ui-gtk/UgtkApp.c:1847
+#: ui-gtk/UgtkApp.c:1784
+msgid "This video needs yt-dlp"
+msgstr "この動画には yt-dlp が必要です"
+
+#: ui-gtk/UgtkApp.c:1786
+msgid ""
+"uGet uses the free program yt-dlp to download videos from web pages. Open "
+"the settings to get it or to select where it is."
+msgstr "uGetは、ウェブページから動画をダウンロードするために、フリーソフトのyt-dlpを使用しています。設定画面を開いて、yt-dlpを入手するか、その保存場所を選択してください。"
+
+#. cancel button
+#. OK & cancel buttons
+#: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
+#: ui-gtk/UgtkSettingDialog.c:175
+msgid "_Cancel"
+msgstr "キャンセル(_C)"
+
+#: ui-gtk/UgtkApp.c:1789
+msgid "Open _Settings"
+msgstr "設定を開く(_S)"
+
+#: ui-gtk/UgtkApp.c:1878
 #, c-format
 msgid "Selected %d items"
 msgstr "%d アイテム選択済"
@@ -537,14 +573,6 @@ msgstr "戻る(_B)"
 #: ui-gtk/UgtkBatchDialog.c:67
 msgid "_Forward"
 msgstr "次へ(_F)"
-
-#. cancel button
-#. OK & cancel buttons
-#: ui-gtk/UgtkBatchDialog.c:70 ui-gtk/UgtkConfirmDialog.c:132
-#: ui-gtk/UgtkFormatPicker.c:252 ui-gtk/UgtkNodeDialog.c:116
-#: ui-gtk/UgtkSelector.c:379 ui-gtk/UgtkSettingDialog.c:174
-msgid "_Cancel"
-msgstr "キャンセル(_C)"
 
 #: ui-gtk/UgtkCategoryForm.c:59
 msgid "Category _name:"
@@ -587,7 +615,9 @@ msgstr "URI 一致条件"
 #: ui-gtk/UgtkCategoryForm.c:77
 msgid ""
 "Matching downloads are added to this category. Separate the values with ';'."
-msgstr "これらの値に一致するダウンロードが、このカテゴリに追加されます。複数の値はセミコロン（;）で区切ってください。"
+msgstr ""
+"これらの値に一致するダウンロードが、このカテゴリに追加されます。複数の値はセ"
+"ミコロン（;）で区切ってください。"
 
 #: ui-gtk/UgtkCategoryForm.c:79
 msgid "Matched _Hosts:"
@@ -611,7 +641,8 @@ msgstr "終了してもよろしいですか?"
 
 #: ui-gtk/UgtkConfirmDialog.c:71
 msgid "Active downloads will stop and continue the next time you start uGet."
-msgstr "進行中のダウンロードは停止されます。次回 uGet を起動した際に再開されます。"
+msgstr ""
+"進行中のダウンロードは停止されます。次回 uGet を起動した際に再開されます。"
 
 #: ui-gtk/UgtkConfirmDialog.c:72
 msgid "_Quit"
@@ -628,7 +659,8 @@ msgstr "ファイルを削除してもよろしいですか?"
 #: ui-gtk/UgtkConfirmDialog.c:78
 msgid ""
 "Selected downloads and their files will be deleted. This cannot be undone."
-msgstr "選択したダウンロードとそのファイルは削除されます。この操作は元に戻せません。"
+msgstr ""
+"選択したダウンロードとそのファイルは削除されます。この操作は元に戻せません。"
 
 #: ui-gtk/UgtkConfirmDialog.c:79 ui-gtk/UgtkConfirmDialog.c:86
 msgid "_Delete"
@@ -656,7 +688,7 @@ msgstr "今後表示しない"
 msgid "_Link"
 msgstr "リンク(_L)"
 
-#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:719
+#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:718
 msgid "Fetch media stream formats from this URL"
 msgstr "このURLからメディアストリームのフォーマットを取得する"
 
@@ -674,7 +706,7 @@ msgstr "サーバー上と同じ"
 msgid "_Folder:"
 msgstr "フォルダー(_F):"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1082
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
 msgid "Select Folder"
 msgstr "フォルダーを選択"
 
@@ -709,25 +741,25 @@ msgstr "ユーザー:"
 msgid "Password:"
 msgstr "パスワード:"
 
-#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:236
-#: ui-gtk/UgtkSettingForm.c:392
+#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:237
+#: ui-gtk/UgtkSettingForm.c:393
 msgid "Max download speed"
 msgstr "最大ダウンロード速度"
 
 #: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkDownloadForm.c:196
-#: ui-gtk/UgtkSettingForm.c:237 ui-gtk/UgtkSettingForm.c:393
+#: ui-gtk/UgtkSettingForm.c:238 ui-gtk/UgtkSettingForm.c:394
 msgid "0 means no limit"
 msgstr "0 は制限なしを意味します"
 
 #: ui-gtk/UgtkDownloadForm.c:191 ui-gtk/UgtkDownloadForm.c:194
-#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:237
-#: ui-gtk/UgtkSettingForm.c:239 ui-gtk/UgtkSettingForm.c:393
-#: ui-gtk/UgtkSettingForm.c:395
+#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:238
+#: ui-gtk/UgtkSettingForm.c:240 ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkSettingForm.c:396
 msgid "KiB/s"
 msgstr "KiB/s"
 
-#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:238
-#: ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:239
+#: ui-gtk/UgtkSettingForm.c:395
 msgid "Max upload speed"
 msgstr "最大アップロード速度"
 
@@ -769,7 +801,7 @@ msgstr "User Agent:"
 msgid "Cookie file:"
 msgstr "Cookie ファイル:"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1129
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
 msgid "Select Cookie File"
 msgstr "Cookie ファイルを選択"
 
@@ -778,13 +810,13 @@ msgstr "Cookie ファイルを選択"
 msgid "Post file:"
 msgstr "Post ファイル:"
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1176
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
 msgid "Select Post File"
 msgstr "Post ファイルを選択"
 
 #. ----------------------------------------------------
 #. Others
-#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:165
+#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:166
 msgid "Others"
 msgstr "その他"
 
@@ -805,13 +837,15 @@ msgstr "信頼できるサーバーでのみこれを使用してください"
 msgid ""
 "Warning: other people may be able to read or change the downloaded file and "
 "see your password."
-msgstr "警告：他の人がダウンロードしたファイルを読み取ったり変更したりして、あなたのパスワードを閲覧できる可能性があります。"
+msgstr ""
+"警告：他の人がダウンロードしたファイルを読み取ったり変更したりして、あなたの"
+"パスワードを閲覧できる可能性があります。"
 
-#: ui-gtk/UgtkDownloadForm.c:715
+#: ui-gtk/UgtkDownloadForm.c:714
 msgid "Media format selected. Click to choose a different one."
 msgstr "選択されたメディア形式。クリックして別の形式を選択してください。"
 
-#: ui-gtk/UgtkDownloadForm.c:940
+#: ui-gtk/UgtkDownloadForm.c:939
 msgid "Could not fetch media formats"
 msgstr "メディア形式を取得できませんでした"
 
@@ -819,319 +853,327 @@ msgstr "メディア形式を取得できませんでした"
 msgid "Select media format"
 msgstr "メディア形式を選択"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:146
+#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
 msgid "_Download"
 msgstr "ダウンロード(_D)"
 
-#: ui-gtk/UgtkMenubar-ui.c:87
+#: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
 msgstr "テキストファイルインポート (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:88
+#: ui-gtk/UgtkMenubar-ui.c:84
 msgid "HTML file import (.html)"
 msgstr "HTML ファイルインポート (.html)"
 
-#: ui-gtk/UgtkMenubar-ui.c:89
+#: ui-gtk/UgtkMenubar-ui.c:85
 msgid "Export to Text File (.txt)"
 msgstr "テキストファイルにエクスポート (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:90
+#: ui-gtk/UgtkMenubar-ui.c:86
 msgid "Batch Downloads"
 msgstr "一括ダウンロード"
 
-#: ui-gtk/UgtkMenubar-ui.c:97
+#: ui-gtk/UgtkMenubar-ui.c:93
 msgid "Open category"
 msgstr "カテゴリーを開く"
 
-#: ui-gtk/UgtkMenubar-ui.c:98
+#: ui-gtk/UgtkMenubar-ui.c:94
 msgid "Save category as"
 msgstr "名前を付けてカテゴリーを保存"
 
-#: ui-gtk/UgtkMenubar-ui.c:99
+#: ui-gtk/UgtkMenubar-ui.c:95
 msgid "Save all settings"
 msgstr "すべての設定を保存"
 
-#: ui-gtk/UgtkMenubar-ui.c:105 ui-gtk/UgtkTrayIcon.c:510
+#: ui-gtk/UgtkMenubar-ui.c:101 ui-gtk/UgtkTrayIcon-win32.c:199
+#: ui-gtk/UgtkTrayIcon.c:510
 msgid "Offline Mode"
 msgstr "オフラインモード"
 
-#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkTrayIcon.c:513
+#: ui-gtk/UgtkMenubar-ui.c:107 ui-gtk/UgtkTrayIcon-win32.c:200
+#: ui-gtk/UgtkTrayIcon.c:513
 msgid "Quit"
 msgstr "終了"
 
-#: ui-gtk/UgtkMenubar-ui.c:115 ui-gtk/UgtkSummary.c:107
+#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkSummary.c:107
 msgid "File"
 msgstr "ファイル"
 
 #. Clipboard options, skip/apply
-#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:101
-#: ui-gtk/UgtkTrayIcon.c:477
+#. Section 3: Setting toggles
+#: ui-gtk/UgtkMenubar-ui.c:120 ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkTrayIcon-win32.c:185 ui-gtk/UgtkTrayIcon.c:477
 msgid "Clipboard Monitor"
 msgstr "クリップボードモニター"
 
-#: ui-gtk/UgtkMenubar-ui.c:125 ui-gtk/UgtkTrayIcon.c:481
+#: ui-gtk/UgtkMenubar-ui.c:121 ui-gtk/UgtkTrayIcon-win32.c:186
+#: ui-gtk/UgtkTrayIcon.c:481
 msgid "Clipboard works quietly"
 msgstr "クリップボードを静かに動作"
 
-#: ui-gtk/UgtkMenubar-ui.c:126 ui-gtk/UgtkTrayIcon.c:485
+#: ui-gtk/UgtkMenubar-ui.c:122 ui-gtk/UgtkTrayIcon-win32.c:187
+#: ui-gtk/UgtkTrayIcon.c:485
 msgid "Command-line works quietly"
 msgstr "コマンドラインを静かに動作"
 
-#: ui-gtk/UgtkMenubar-ui.c:127 ui-gtk/UgtkTrayIcon.c:489
+#: ui-gtk/UgtkMenubar-ui.c:123 ui-gtk/UgtkTrayIcon-win32.c:188
+#: ui-gtk/UgtkTrayIcon.c:489
 msgid "Skip existing URI"
 msgstr "既存の URI をスキップ"
 
-#: ui-gtk/UgtkMenubar-ui.c:128 ui-gtk/UgtkSettingForm.c:183
-#: ui-gtk/UgtkTrayIcon.c:493
+#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkTrayIcon-win32.c:189 ui-gtk/UgtkTrayIcon.c:493
 msgid "Apply recent download settings"
 msgstr "最近のダウンロード設定を適用"
 
-#: ui-gtk/UgtkMenubar-ui.c:135
+#: ui-gtk/UgtkMenubar-ui.c:131
 msgid "Disable"
 msgstr "無効にする"
 
-#: ui-gtk/UgtkMenubar-ui.c:139
+#: ui-gtk/UgtkMenubar-ui.c:135
 msgid "Hibernate"
 msgstr "休止状態"
 
-#: ui-gtk/UgtkMenubar-ui.c:143
+#: ui-gtk/UgtkMenubar-ui.c:139
 msgid "Suspend"
 msgstr "サスペンド"
 
-#: ui-gtk/UgtkMenubar-ui.c:147
+#: ui-gtk/UgtkMenubar-ui.c:143
 msgid "Shutdown"
 msgstr "シャットダウン"
 
-#: ui-gtk/UgtkMenubar-ui.c:151
+#: ui-gtk/UgtkMenubar-ui.c:147
 msgid "Reboot"
 msgstr "再起動"
 
-#: ui-gtk/UgtkMenubar-ui.c:155
+#: ui-gtk/UgtkMenubar-ui.c:151
 msgid "Custom"
 msgstr "カスタム"
 
-#: ui-gtk/UgtkMenubar-ui.c:160
+#: ui-gtk/UgtkMenubar-ui.c:156
 msgid "Remember"
 msgstr "この選択を記憶する"
 
-#: ui-gtk/UgtkMenubar-ui.c:161 ui-gtk/UgtkMenubar-ui.c:321
+#: ui-gtk/UgtkMenubar-ui.c:157 ui-gtk/UgtkMenubar-ui.c:317
 msgid "Help"
 msgstr "ヘルプ"
 
-#: ui-gtk/UgtkMenubar-ui.c:164 ui-gtk/UgtkSettingForm.c:262
+#: ui-gtk/UgtkMenubar-ui.c:160 ui-gtk/UgtkSettingForm.c:263
 msgid "Completion Auto-Actions"
 msgstr "完了自動操作"
 
-#: ui-gtk/UgtkMenubar-ui.c:175
+#: ui-gtk/UgtkMenubar-ui.c:171
 msgid "Edit"
 msgstr "編集"
 
-#: ui-gtk/UgtkMenubar-ui.c:182
+#: ui-gtk/UgtkMenubar-ui.c:178
 msgid "Toolbar"
 msgstr "ツールバー"
 
-#: ui-gtk/UgtkMenubar-ui.c:183
+#: ui-gtk/UgtkMenubar-ui.c:179
 msgid "Statusbar"
 msgstr "ステータスバー"
 
-#: ui-gtk/UgtkMenubar-ui.c:185
+#: ui-gtk/UgtkMenubar-ui.c:181
 msgid "Summary"
 msgstr "サマリー"
 
-#: ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkNodeView.c:689
+#: ui-gtk/UgtkMenubar-ui.c:186 ui-gtk/UgtkNodeView.c:689
 #: ui-gtk/UgtkSummary.c:103
 msgid "Name"
 msgstr "名前"
 
-#: ui-gtk/UgtkMenubar-ui.c:191 ui-gtk/UgtkSummary.c:116
+#: ui-gtk/UgtkMenubar-ui.c:187 ui-gtk/UgtkSummary.c:116
 msgid "Folder"
 msgstr "フォルダー"
 
-#: ui-gtk/UgtkMenubar-ui.c:193 ui-gtk/UgtkMenubar-ui.c:214
-#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:387
+#: ui-gtk/UgtkMenubar-ui.c:189 ui-gtk/UgtkMenubar-ui.c:210
+#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:388
 #: ui-gtk/UgtkSummary.c:134
 msgid "URI"
 msgstr "URI"
 
-#: ui-gtk/UgtkMenubar-ui.c:195
+#: ui-gtk/UgtkMenubar-ui.c:191
 msgid "Summary Items"
 msgstr "アイテムのサマリー"
 
-#: ui-gtk/UgtkMenubar-ui.c:203 ui-gtk/UgtkNodeView.c:693
+#: ui-gtk/UgtkMenubar-ui.c:199 ui-gtk/UgtkNodeView.c:693
 msgid "Complete"
 msgstr "完了"
 
-#: ui-gtk/UgtkMenubar-ui.c:204
+#: ui-gtk/UgtkMenubar-ui.c:200
 msgid "Total"
 msgstr "合計"
 
-#: ui-gtk/UgtkMenubar-ui.c:205
+#: ui-gtk/UgtkMenubar-ui.c:201
 msgid "Percent"
 msgstr "パーセント"
 
-#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:705
+#: ui-gtk/UgtkMenubar-ui.c:202 ui-gtk/UgtkNodeView.c:705
 msgid "Elapsed"
 msgstr "予測"
 
-#: ui-gtk/UgtkMenubar-ui.c:207
+#: ui-gtk/UgtkMenubar-ui.c:203
 msgid "Remaining"
 msgstr "残り時間"
 
-#: ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkMenubar-ui.c:204 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkTrayIcon-win32.c:431
 msgid "Speed"
 msgstr "速度"
 
-#: ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:205
 msgid "Upload Speed"
 msgstr "アップロード速度"
 
-#: ui-gtk/UgtkMenubar-ui.c:210 ui-gtk/UgtkNodeView.c:721
+#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:721
 msgid "Uploaded"
 msgstr "アップロード済"
 
-#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:725
+#: ui-gtk/UgtkMenubar-ui.c:207 ui-gtk/UgtkNodeView.c:725
 msgid "Ratio"
 msgstr "レシオ"
 
-#: ui-gtk/UgtkMenubar-ui.c:215 ui-gtk/UgtkNodeView.c:741
+#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:741
 msgid "Added On"
 msgstr "追加"
 
-#: ui-gtk/UgtkMenubar-ui.c:216 ui-gtk/UgtkNodeView.c:745
+#: ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:745
 msgid "Completed On"
 msgstr "完了"
 
-#: ui-gtk/UgtkMenubar-ui.c:217
+#: ui-gtk/UgtkMenubar-ui.c:213
 msgid "Download Columns"
 msgstr "ダウンロード列"
 
-#: ui-gtk/UgtkMenubar-ui.c:222
+#: ui-gtk/UgtkMenubar-ui.c:218
 msgid "View"
 msgstr "表示"
 
-#: ui-gtk/UgtkMenubar-ui.c:230 ui-gtk/UgtkMenubar-ui.c:1141
+#: ui-gtk/UgtkMenubar-ui.c:226 ui-gtk/UgtkMenubar-ui.c:1137
 msgid "Delete Category"
 msgstr "カテゴリーを削除"
 
-#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
+#: ui-gtk/UgtkMenubar-ui.c:244 ui-gtk/UgtkMenubar-ui.c:1158
 msgid "Delete Entry"
 msgstr "エントリを削除"
 
-#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
+#: ui-gtk/UgtkMenubar-ui.c:245 ui-gtk/UgtkMenubar-ui.c:1159
 msgid "Delete Entry and File"
 msgstr "エントリとファイルを削除"
 
-#: ui-gtk/UgtkMenubar-ui.c:252 ui-gtk/UgtkMenubar-ui.c:1166
+#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
 msgid "Open"
 msgstr "開く"
 
-#: ui-gtk/UgtkMenubar-ui.c:253 ui-gtk/UgtkMenubar-ui.c:1167
+#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
 msgid "Open Containing Folder"
 msgstr "含むフォルダーを開く"
 
-#: ui-gtk/UgtkMenubar-ui.c:258 ui-gtk/UgtkMenubar-ui.c:1172
+#: ui-gtk/UgtkMenubar-ui.c:254 ui-gtk/UgtkMenubar-ui.c:1168
 msgid "Force Start"
 msgstr "強制開始"
 
-#: ui-gtk/UgtkMenubar-ui.c:259 ui-gtk/UgtkMenubar-ui.c:1173
+#: ui-gtk/UgtkMenubar-ui.c:255 ui-gtk/UgtkMenubar-ui.c:1169
 msgid "Runnable"
 msgstr "実行可能"
 
-#: ui-gtk/UgtkMenubar-ui.c:268 ui-gtk/UgtkMenubar-ui.c:1182
+#: ui-gtk/UgtkMenubar-ui.c:264 ui-gtk/UgtkMenubar-ui.c:1178
 msgid "Move To"
 msgstr "移動"
 
-#: ui-gtk/UgtkMenubar-ui.c:275 ui-gtk/UgtkMenubar-ui.c:1189
+#: ui-gtk/UgtkMenubar-ui.c:271 ui-gtk/UgtkMenubar-ui.c:1185
 msgid "Move to Top"
 msgstr "一番上に移動"
 
-#: ui-gtk/UgtkMenubar-ui.c:276 ui-gtk/UgtkMenubar-ui.c:1190
+#: ui-gtk/UgtkMenubar-ui.c:272 ui-gtk/UgtkMenubar-ui.c:1186
 msgid "Move to Bottom"
 msgstr "一番下に移動"
 
-#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
+#: ui-gtk/UgtkMenubar-ui.c:279 ui-gtk/UgtkMenubar-ui.c:1193
 msgid "High"
 msgstr "高"
 
 #. colors
-#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
+#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
 #: ui-gtk/UgtkScheduleForm.c:124
 msgid "Normal"
 msgstr "通常"
 
-#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
+#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
 msgid "Low"
 msgstr "低"
 
-#: ui-gtk/UgtkMenubar-ui.c:295 ui-gtk/UgtkMenubar-ui.c:1209
+#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
 msgid "Priority"
 msgstr "優先度"
 
-#: ui-gtk/UgtkMenubar-ui.c:305
+#: ui-gtk/UgtkMenubar-ui.c:301
 msgid "Download"
 msgstr "ダウンロード"
 
-#: ui-gtk/UgtkMenubar-ui.c:312
+#: ui-gtk/UgtkMenubar-ui.c:308
 msgid "Documentation"
 msgstr "ドキュメント"
 
-#: ui-gtk/UgtkMenubar-ui.c:313
+#: ui-gtk/UgtkMenubar-ui.c:309
 msgid "Report an Issue"
 msgstr "問題を報告する"
 
-#: ui-gtk/UgtkMenubar-ui.c:314
+#: ui-gtk/UgtkMenubar-ui.c:310
 msgid "Check for Updates"
 msgstr "更新を確認"
 
-#: ui-gtk/UgtkMenubar-ui.c:317 ui-gtk/UgtkTrayIcon.c:502
+#: ui-gtk/UgtkMenubar-ui.c:313 ui-gtk/UgtkTrayIcon-win32.c:194
+#: ui-gtk/UgtkTrayIcon.c:502
 msgid "About"
 msgstr "概要"
 
-#: ui-gtk/UgtkMenubar-ui.c:1226
+#: ui-gtk/UgtkMenubar-ui.c:1222
 msgid "Copy"
 msgstr "コピー"
 
-#: ui-gtk/UgtkMenubar-ui.c:1227
+#: ui-gtk/UgtkMenubar-ui.c:1223
 msgid "Copy All"
 msgstr "すべてコピー"
 
-#: ui-gtk/UgtkMenubar-ui.c:1248 ui-gtk/UgtkMenubar.c:89
+#: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "名前なし"
 
-#: ui-gtk/UgtkNodeDialog.c:204
+#: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"
 msgstr "URI が存在していました"
 
-#: ui-gtk/UgtkNodeDialog.c:206
+#: ui-gtk/UgtkNodeDialog.c:207
 msgid "This URI had existed, are you sure to continue?"
 msgstr "この URI は存在していました、続行してもよろしいですか?"
 
-#: ui-gtk/UgtkNodeDialog.c:208
+#: ui-gtk/UgtkNodeDialog.c:209
 msgid "_No"
 msgstr "いいえ(_N)"
 
-#: ui-gtk/UgtkNodeDialog.c:208
+#: ui-gtk/UgtkNodeDialog.c:209
 msgid "_Yes"
 msgstr "はい(_Y)"
 
-#: ui-gtk/UgtkNodeDialog.c:382
+#: ui-gtk/UgtkNodeDialog.c:383
 msgid "New downloads"
 msgstr "新しいダウンロード"
 
-#: ui-gtk/UgtkNodeDialog.c:382
+#: ui-gtk/UgtkNodeDialog.c:383
 msgid "General"
 msgstr "全般"
 
-#: ui-gtk/UgtkNodeDialog.c:384
+#: ui-gtk/UgtkNodeDialog.c:385
 msgid "Login and proxy"
 msgstr "ログインとプロキシ"
 
-#: ui-gtk/UgtkNodeDialog.c:386
+#: ui-gtk/UgtkNodeDialog.c:387
 msgid "Advanced"
 msgstr "詳細"
 
-#: ui-gtk/UgtkNodeDialog.c:420 ui-gtk/UgtkNodeView.c:169
+#: ui-gtk/UgtkNodeDialog.c:421 ui-gtk/UgtkNodeView.c:169
 #: ui-gtk/UgtkNodeView.c:543 ui-gtk/UgtkSummary.c:110
 msgid "unnamed"
 msgstr "名前なし"
@@ -1177,7 +1219,7 @@ msgstr "進行状況"
 msgid "Left"
 msgstr "残り"
 
-#: ui-gtk/UgtkNodeView.c:717
+#: ui-gtk/UgtkNodeView.c:717 ui-gtk/UgtkTrayIcon-win32.c:432
 msgid "Up Speed"
 msgstr "アップ速度"
 
@@ -1250,7 +1292,7 @@ msgid "Sun"
 msgstr "日"
 
 #. Enable Scheduler
-#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:159
+#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:160
 msgid "Scheduler"
 msgstr "スケジューラ―"
 
@@ -1362,257 +1404,265 @@ msgstr "URI 欄にワイルドカード (*) がありません。"
 msgid "No character in 'From' or 'To' entry."
 msgstr "'開始' または '終了' エントリに文字がありません。"
 
-#: ui-gtk/UgtkSettingDialog.c:153
+#: ui-gtk/UgtkSettingDialog.c:154
 msgid "User Interface"
 msgstr "ユーザーインターフェース"
 
-#: ui-gtk/UgtkSettingDialog.c:157
+#: ui-gtk/UgtkSettingDialog.c:158
 msgid "Bandwidth"
 msgstr "帯域幅"
 
-#: ui-gtk/UgtkSettingDialog.c:161 ui-gtk/UgtkSettingForm.c:376
+#: ui-gtk/UgtkSettingDialog.c:162 ui-gtk/UgtkSettingForm.c:377
 msgid "Plug-in"
 msgstr "プラグイン"
 
-#: ui-gtk/UgtkSettingDialog.c:163 ui-gtk/UgtkSettingForm.c:537
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:573
 msgid "Media"
 msgstr "メディア"
 
-#: ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkSettingForm.c:103
 msgid "_Watch the clipboard for links"
 msgstr "クリップボードモニターを有効にする(_W)"
 
-#: ui-gtk/UgtkSettingForm.c:103
+#: ui-gtk/UgtkSettingForm.c:104
 msgid "Copied links open the download window"
 msgstr "リンクをコピーするとダウンロードウィンドウが開きます"
 
-#: ui-gtk/UgtkSettingForm.c:104
+#: ui-gtk/UgtkSettingForm.c:105
 msgid "_Add links without asking"
 msgstr "コピーされたリンクの自動追加(_A)"
 
-#: ui-gtk/UgtkSettingForm.c:105
+#: ui-gtk/UgtkSettingForm.c:106
 msgid "_Include links of video pages"
 msgstr "動画ページのリンクも含める(_I)"
 
-#: ui-gtk/UgtkSettingForm.c:106
-msgid "Requires yt-dlp"
-msgstr "yt-dlp が必要です"
-
 #. Nth category
 #. --category-index
-#: ui-gtk/UgtkSettingForm.c:108 ui-gtk/UgtkSettingForm.c:338
+#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
 msgid "Default category index"
 msgstr "デフォルトのカテゴリーインデックス"
 
-#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
+#: ui-gtk/UgtkSettingForm.c:110 ui-gtk/UgtkSettingForm.c:340
 msgid "Adding to Nth category if no matched category."
 msgstr "カテゴリーが一致しない場合、N番目のカテゴリーに追加します。"
 
 #. file type pattern
-#: ui-gtk/UgtkSettingForm.c:113
+#: ui-gtk/UgtkSettingForm.c:114
 msgid "File types"
 msgstr "ファイルの種類"
 
-#: ui-gtk/UgtkSettingForm.c:114
+#: ui-gtk/UgtkSettingForm.c:115
 msgid "Monitor clipboard for specified file types:"
 msgstr "指定したファイルタイプのクリップボードをモニター:"
 
-#: ui-gtk/UgtkSettingForm.c:115
+#: ui-gtk/UgtkSettingForm.c:116
 msgid ""
 "Separate the types with character '|'. You can use regular expressions here."
 msgstr "文字 '|' でタイプを区切ります。ここで正規表現を使うことができます。"
 
 #. Confirmation
-#: ui-gtk/UgtkSettingForm.c:158
+#: ui-gtk/UgtkSettingForm.c:159
 msgid "Confirmation"
 msgstr "確認"
 
-#: ui-gtk/UgtkSettingForm.c:160
+#: ui-gtk/UgtkSettingForm.c:161
 msgid "Ask before quitting"
 msgstr "終了時に確認ダイアログを表示します"
 
-#: ui-gtk/UgtkSettingForm.c:162
+#: ui-gtk/UgtkSettingForm.c:163
 msgid "Ask before deleting files"
 msgstr "ファイルを削除するときに確認します"
 
 #. System Tray
-#: ui-gtk/UgtkSettingForm.c:164
+#: ui-gtk/UgtkSettingForm.c:165
 msgid "System Tray"
 msgstr "システムトレイ"
 
-#: ui-gtk/UgtkSettingForm.c:166
+#: ui-gtk/UgtkSettingForm.c:167
 msgid "Always show tray icon"
 msgstr "常にトレイアイコンを表示"
 
-#: ui-gtk/UgtkSettingForm.c:168
+#: ui-gtk/UgtkSettingForm.c:169
 msgid "Start in the tray"
 msgstr "起動時にトレイに最小化"
 
-#: ui-gtk/UgtkSettingForm.c:170
+#: ui-gtk/UgtkSettingForm.c:171
 msgid "Keep running when the window is closed"
 msgstr "ウインドウを閉じる時にトレイに閉じる"
 
-#: ui-gtk/UgtkSettingForm.c:171
+#: ui-gtk/UgtkSettingForm.c:172
 msgid "uGet stays in the tray"
 msgstr "uGetはトレイに常駐します"
 
 #. Notifications
-#: ui-gtk/UgtkSettingForm.c:173
+#: ui-gtk/UgtkSettingForm.c:174
 msgid "Notifications"
 msgstr "通知"
 
-#: ui-gtk/UgtkSettingForm.c:175
+#: ui-gtk/UgtkSettingForm.c:176
 msgid "Notify when a download starts"
 msgstr "ダウンロード開始通知"
 
-#: ui-gtk/UgtkSettingForm.c:177
+#: ui-gtk/UgtkSettingForm.c:178
 msgid "Play a sound when a download is finished"
 msgstr "ダウンロード完了時にサウンド"
 
 #. Others
-#: ui-gtk/UgtkSettingForm.c:179
+#: ui-gtk/UgtkSettingForm.c:180
 msgid "Downloads"
 msgstr "ダウンロード"
 
-#: ui-gtk/UgtkSettingForm.c:181
+#: ui-gtk/UgtkSettingForm.c:182
 msgid "Start in offline mode"
 msgstr "起動時にオフラインモードを有効にする"
 
-#: ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkSettingForm.c:185
 msgid "New downloads use the settings of the last one"
 msgstr "新しいダウンロードでは、前回の設定が引き継がれます"
 
-#: ui-gtk/UgtkSettingForm.c:234
+#: ui-gtk/UgtkSettingForm.c:235
 msgid "Global speed limit"
 msgstr "グローバル速度制限"
 
-#: ui-gtk/UgtkSettingForm.c:235
+#: ui-gtk/UgtkSettingForm.c:236
 msgid "These will affect all plug-ins."
 msgstr "これはすべてのプラグインに影響します。"
 
-#: ui-gtk/UgtkSettingForm.c:263
+#: ui-gtk/UgtkSettingForm.c:264
 msgid "Commands for the action \"Custom\" in the Edit menu."
 msgstr "「編集」メニューの「カスタム」アクションで実行するコマンドです。"
 
-#: ui-gtk/UgtkSettingForm.c:264
+#: ui-gtk/UgtkSettingForm.c:265
 msgid "Command"
 msgstr "カスタムコマンド"
 
-#: ui-gtk/UgtkSettingForm.c:265
+#: ui-gtk/UgtkSettingForm.c:266
 msgid "Command after an error"
 msgstr "エラーが発生した場合のカスタムコマンド"
 
-#: ui-gtk/UgtkSettingForm.c:303
+#: ui-gtk/UgtkSettingForm.c:304
 msgid "Autosave"
 msgstr "自動保存"
 
-#: ui-gtk/UgtkSettingForm.c:305
+#: ui-gtk/UgtkSettingForm.c:306
 msgid "_Save downloads and settings regularly"
 msgstr "ダウンロードデータと設定の定期的な保存(_R)"
 
-#: ui-gtk/UgtkSettingForm.c:306
+#: ui-gtk/UgtkSettingForm.c:307
 msgid "_Interval:"
 msgstr "間隔(_I):"
 
-#: ui-gtk/UgtkSettingForm.c:307
+#: ui-gtk/UgtkSettingForm.c:308
 msgid "minutes"
 msgstr "分"
 
 #. --quiet
-#: ui-gtk/UgtkSettingForm.c:335
+#: ui-gtk/UgtkSettingForm.c:336
 msgid "Add downloads without asking"
 msgstr "ダウンロードの自動追加"
 
-#: ui-gtk/UgtkSettingForm.c:336
+#: ui-gtk/UgtkSettingForm.c:337
 msgid "Same as '--quiet'"
 msgstr "「--quiet」と同じ"
 
-#: ui-gtk/UgtkSettingForm.c:378
+#: ui-gtk/UgtkSettingForm.c:379
 msgid "Plug-in matching order:"
 msgstr "プラグインの一致順序:"
 
-#: ui-gtk/UgtkSettingForm.c:379
+#: ui-gtk/UgtkSettingForm.c:380
 msgid "aria2 is needed for BitTorrent and Metalink"
 msgstr "BitTorrentおよびMetalinkにはaria2が必要です"
 
-#: ui-gtk/UgtkSettingForm.c:386
+#: ui-gtk/UgtkSettingForm.c:387
 msgid "Aria2 plug-in options"
 msgstr "Aria2 プラグインオプション"
 
-#: ui-gtk/UgtkSettingForm.c:388
+#: ui-gtk/UgtkSettingForm.c:389
 msgid "Secret token"
 msgstr "シークレットトークン"
 
 #. Speed Limits
-#: ui-gtk/UgtkSettingForm.c:391
+#: ui-gtk/UgtkSettingForm.c:392
 msgid "Global speed limit for aria2 only"
 msgstr "aria2 のみのグローバル速度制限"
 
 #. aria2 works on local device
-#: ui-gtk/UgtkSettingForm.c:398
+#: ui-gtk/UgtkSettingForm.c:399
 msgid "Launch aria2 on local device"
 msgstr "ローカルデバイスで aria2 を起動する"
 
-#: ui-gtk/UgtkSettingForm.c:399
+#: ui-gtk/UgtkSettingForm.c:400
 msgid "_Launch aria2 on startup"
 msgstr "起動時に aria2 を起動(_L)"
 
-#: ui-gtk/UgtkSettingForm.c:400
+#: ui-gtk/UgtkSettingForm.c:401
 msgid "_Shutdown aria2 on exit"
 msgstr "終了時に aria2 をシャットダウン(_S)"
 
-#: ui-gtk/UgtkSettingForm.c:403 ui-gtk/UgtkSettingForm.c:555
+#: ui-gtk/UgtkSettingForm.c:404 ui-gtk/UgtkSettingForm.c:591
 msgid "Path"
 msgstr "パス"
 
-#: ui-gtk/UgtkSettingForm.c:404
+#: ui-gtk/UgtkSettingForm.c:405
 msgid "Arguments"
 msgstr "引数"
 
-#: ui-gtk/UgtkSettingForm.c:405
+#: ui-gtk/UgtkSettingForm.c:406
 msgid "You must restart uGet after modifying it."
 msgstr "変更後に uGet を再起動する必要があります。"
 
-#: ui-gtk/UgtkSettingForm.c:513
+#: ui-gtk/UgtkSettingForm.c:518
 msgid "yt-dlp is ready to use."
 msgstr "yt-dlpはすぐに使用可能です。"
 
-#: ui-gtk/UgtkSettingForm.c:516
+#: ui-gtk/UgtkSettingForm.c:519
 msgid "yt-dlp was not found. Install it or set its path above."
-msgstr "yt-dlpが見つかりませんでした。インストールするか、上記でそのパスを設定してください。"
+msgstr ""
+"yt-dlpが見つかりませんでした。インストールするか、上記でそのパスを設定してく"
+"ださい。"
 
-#: ui-gtk/UgtkSettingForm.c:527 ui-gtk/UgtkSettingForm.c:529
+#: ui-gtk/UgtkSettingForm.c:550 ui-gtk/UgtkSettingForm.c:596
+msgid "Select yt-dlp"
+msgstr "yt-dlp を選択"
+
+#: ui-gtk/UgtkSettingForm.c:563 ui-gtk/UgtkSettingForm.c:565
 msgid "Best"
 msgstr "利用可能な最高画質"
 
-#: ui-gtk/UgtkSettingForm.c:539
+#: ui-gtk/UgtkSettingForm.c:575
 msgid "_Find videos in web pages"
 msgstr "ウェブページ上の動画検索(_V)"
 
-#: ui-gtk/UgtkSettingForm.c:540
+#: ui-gtk/UgtkSettingForm.c:576
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
-msgstr "新規ダウンロードのリンクフィールドにある拡大鏡アイコンをクリックすると、利用可能な形式の一覧が表示されます"
+msgstr ""
+"新規ダウンロードのリンクフィールドにある拡大鏡アイコンをクリックすると、利用"
+"可能な形式の一覧が表示されます"
 
-#: ui-gtk/UgtkSettingForm.c:544
+#: ui-gtk/UgtkSettingForm.c:580
 msgid "Format"
 msgstr "フォーマット"
 
-#: ui-gtk/UgtkSettingForm.c:546
+#: ui-gtk/UgtkSettingForm.c:582
 msgid "_Choose the best format automatically"
 msgstr "最適な形式の自動選択(_A)"
 
-#: ui-gtk/UgtkSettingForm.c:547
+#: ui-gtk/UgtkSettingForm.c:583
 msgid "Applies to pasted links"
 msgstr "貼り付けられたリンクに適用されます"
 
-#: ui-gtk/UgtkSettingForm.c:549
+#: ui-gtk/UgtkSettingForm.c:585
 msgid "Max resolution:"
 msgstr "最大解像度:"
 
-#: ui-gtk/UgtkSettingForm.c:551
+#: ui-gtk/UgtkSettingForm.c:587
 msgid "Preferred container:"
 msgstr "優先するコンテナ:"
+
+#: ui-gtk/UgtkSettingForm.c:611
+msgid "Get yt-dlp"
+msgstr "yt-dlpを入手する"
 
 #: ui-gtk/UgtkSummary.c:59
 msgid "Select a download to see its details"
@@ -1626,27 +1676,30 @@ msgstr "ダウンロードはありません"
 msgid "Copy a link, or choose New to add one."
 msgstr "リンクをコピーするか、「新規」を選択してダウンロードを追加します。"
 
-#: ui-gtk/UgtkTrayIcon.c:461
+#. Section 1: Create downloads
+#: ui-gtk/UgtkTrayIcon-win32.c:175 ui-gtk/UgtkTrayIcon.c:461
 msgid "New Download..."
 msgstr "新規ダウンロード..."
 
-#: ui-gtk/UgtkTrayIcon.c:463
+#: ui-gtk/UgtkTrayIcon-win32.c:176 ui-gtk/UgtkTrayIcon.c:463
 msgid "New Clipboard batch..."
 msgstr "新規クリップボード一括..."
 
 #. Section 2: Torrent/Metalink
-#: ui-gtk/UgtkTrayIcon.c:468
+#: ui-gtk/UgtkTrayIcon-win32.c:180 ui-gtk/UgtkTrayIcon.c:468
 msgid "New Torrent..."
 msgstr "新規 Torrent..."
 
-#: ui-gtk/UgtkTrayIcon.c:470
+#: ui-gtk/UgtkTrayIcon-win32.c:181 ui-gtk/UgtkTrayIcon.c:470
 msgid "New Metalink..."
 msgstr "新規 Metalink..."
 
-#: ui-gtk/UgtkTrayIcon.c:500
+#. Section 4: Settings and About
+#: ui-gtk/UgtkTrayIcon-win32.c:193 ui-gtk/UgtkTrayIcon.c:500
 msgid "Settings..."
 msgstr "設定..."
 
-#: ui-gtk/UgtkTrayIcon.c:508
+#. Section 5: Window, Offline, Quit
+#: ui-gtk/UgtkTrayIcon-win32.c:198 ui-gtk/UgtkTrayIcon.c:508
 msgid "Show window"
 msgstr "ウインドウを表示"

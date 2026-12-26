@@ -679,7 +679,6 @@ static void on_uri_entry_changed (GtkEditable* editable, UgtkDownloadForm* dform
 	// Enable the resolve icon iff the URL looks like something the
 	// external extractor can handle. Only the URI entry has the icon.
 	if (editable == GTK_EDITABLE (dform->uri_entry) &&
-	    uget_resolver_available () &&
 	    (dform->app == NULL || dform->app->setting.resolver.enable))
 	{
 		const char* text = gtk_editable_get_text (editable);
@@ -980,8 +979,6 @@ static void dform_kick_resolver (UgtkDownloadForm* dform, gboolean auto_mode)
 
 	if (dform == NULL || dform->uri_entry == NULL)
 		return;
-	if (!uget_resolver_available ())
-		return;
 	if (dform->app && dform->app->setting.resolver.enable == FALSE)
 		return;
 
@@ -990,6 +987,11 @@ static void dform_kick_resolver (UgtkDownloadForm* dform, gboolean auto_mode)
 		return;
 	if (!uget_resolver_should_handle (url))
 		return;
+	if (!uget_resolver_available ()) {
+		if (auto_mode || dform->app == NULL || dform->parent == NULL ||
+		    ugtk_app_need_resolver (dform->app, dform->parent))
+			return;
+	}
 
 	dform->resolve_auto = auto_mode;
 

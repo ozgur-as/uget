@@ -144,6 +144,13 @@ PER_STRING_CONTEXT = {
                          "only its icon in the system tray, not its window.",
     "uGet stays in the tray": "Hint. The icon of uGet stays in the system tray.",
     "Requires yt-dlp": "Hint. yt-dlp is the name of a program.",
+    "This video needs yt-dlp": "Title of a question. yt-dlp is the name of a "
+                               "program that is not installed.",
+    "Open _Settings": "Button that opens the settings of uGet.",
+    "Get yt-dlp": "Text of a link to the website where the program yt-dlp can "
+                  "be downloaded.",
+    "Select yt-dlp": "Title of a file dialog where the user selects the file "
+                     "of the program yt-dlp.",
 }
 
 # Where the msgid is too terse for any amount of context to disambiguate, hand

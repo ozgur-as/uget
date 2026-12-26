@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 03:23+0300\n"
+"POT-Creation-Date: 2026-12-26 06:01+0300\n"
 "PO-Revision-Date: 2016-11-09 16:16+0000\n"
 "Last-Translator: Michael Tunnell\n"
 "Language-Team: Vietnamese (http://www.transifex.com/uget/uget/language/vi/)\n"
@@ -19,11 +19,15 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: tools/po-deepl-fill.py (DeepL) for entries added after 2.2\n"
 
-#: uget/UgetApp.c:135
+#: uget/UgetApp.c:136
 msgid "All Category"
 msgstr "Danh mục"
 
-#: uget/UgetApp.c:1009
+#: uget/UgetApp.c:1004 ui-gtk/UgtkSettingForm.c:107
+msgid "Requires yt-dlp"
+msgstr "Yêu cầu có yt-dlp"
+
+#: uget/UgetApp.c:1024
 msgid "MEGA links are not supported."
 msgstr "Không hỗ trợ các liên kết MEGA."
 
@@ -38,7 +42,7 @@ msgid "Transmitting..."
 msgstr "Đang truyền dữ liệu..."
 
 #. UGET_EVENT_NORMAL_TRANSMIT,
-#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:729
+#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:729
 msgid "Retry"
 msgstr "Thử lại"
 
@@ -272,19 +276,19 @@ msgstr "Không có phản hồi. Aria2 sẽ tắt?"
 msgid "aria2: gid was removed."
 msgstr "aria2: gid đã bị xóa."
 
-#: uget/UgetPluginMega.c:173
+#: uget/UgetPluginMega.c:174
 msgid "Can't handle this MEGA URL."
 msgstr "Không thể xử lý URL MEGA này."
 
-#: uget/UgetPluginMega.c:217
+#: uget/UgetPluginMega.c:218
 msgid "Can't get download URL."
 msgstr "Không thể lấy được URL tải xuống."
 
-#: uget/UgetPluginMega.c:677
+#: uget/UgetPluginMega.c:679
 msgid "decrypting file..."
 msgstr "giải mã tệp..."
 
-#: uget/UgetPluginMega.c:766
+#: uget/UgetPluginMega.c:768
 msgid "decryption completed"
 msgstr "quá trình giải mã đã hoàn tất"
 
@@ -296,132 +300,132 @@ msgstr "Trình quản lý"
 msgid "translator-credits"
 msgstr "Dự án Vetati"
 
-#: ui-gtk/UgtkApp-timeout.c:248
+#: ui-gtk/UgtkApp-timeout.c:251
 msgid "tasks"
 msgstr "các tác vụ"
 
-#: ui-gtk/UgtkApp-timeout.c:373
+#: ui-gtk/UgtkApp-timeout.c:376
 msgid "New from Clipboard"
 msgstr "Tạo phần tải về mới từ bộ nhớ ảo"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:375 ui-gtk/UgtkApp.c:867 ui-gtk/UgtkMenubar-ui.c:79
+#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:882 ui-gtk/UgtkMenubar-ui.c:75
 msgid "New Download"
 msgstr "Tạo một phần tải về mới"
 
-#: ui-gtk/UgtkApp-timeout.c:399 ui-gtk/UgtkApp.c:1647
-#: ui-gtk/UgtkSettingDialog.c:155
+#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1662
+#: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "Bộ nhớ ảo"
 
-#: ui-gtk/UgtkApp-timeout.c:401 ui-gtk/UgtkSettingForm.c:333
+#: ui-gtk/UgtkApp-timeout.c:404 ui-gtk/UgtkSettingForm.c:334
 msgid "Command line"
 msgstr "Chế độ dòng lệnh"
 
-#: ui-gtk/UgtkApp-timeout.c:786
+#: ui-gtk/UgtkApp-timeout.c:760
 msgid "Error Occurred"
 msgstr "Xảy ra lỗi"
 
-#: ui-gtk/UgtkApp-timeout.c:787
+#: ui-gtk/UgtkApp-timeout.c:761
 msgid "Error Occurred during downloading."
 msgstr "Lỗi trong khi tải"
 
-#: ui-gtk/UgtkApp-timeout.c:788
+#: ui-gtk/UgtkApp-timeout.c:762
 msgid "Download Starting"
 msgstr "Đang bắt đầu tải về"
 
-#: ui-gtk/UgtkApp-timeout.c:789
+#: ui-gtk/UgtkApp-timeout.c:763
 msgid "Starting download queue."
 msgstr "Đang bắt đầu tải về đối tượng trong danh sách đợi."
 
-#: ui-gtk/UgtkApp-timeout.c:790
+#: ui-gtk/UgtkApp-timeout.c:764
 msgid "Download Completed"
 msgstr "Tiến Trình Tải Về Đã Hoàn Tất"
 
-#: ui-gtk/UgtkApp-timeout.c:791
+#: ui-gtk/UgtkApp-timeout.c:765
 msgid "All queuing downloads have been completed."
 msgstr ""
 "Tiến trình tải về của toàn bộ các đối tượng trong danh sách đợi đã được hoàn "
 "tất."
 
-#: ui-gtk/UgtkApp-ui.c:485
+#: ui-gtk/UgtkApp-ui.c:504
 msgid "Status"
 msgstr "Trạng thái"
 
-#: ui-gtk/UgtkApp-ui.c:487 ui-gtk/UgtkMenubar-ui.c:184
-#: ui-gtk/UgtkMenubar-ui.c:192 ui-gtk/UgtkMenubar-ui.c:213
-#: ui-gtk/UgtkMenubar-ui.c:240 ui-gtk/UgtkNodeDialog.c:379
-#: ui-gtk/UgtkNodeDialog.c:439 ui-gtk/UgtkNodeDialog.c:441
+#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
+#: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
 #: ui-gtk/UgtkNodeView.c:733 ui-gtk/UgtkSummary.c:122
 msgid "Category"
 msgstr "Phân loại"
 
-#: ui-gtk/UgtkApp-ui.c:589 ui-gtk/UgtkApp.c:1695 ui-gtk/UgtkMenubar-ui.c:247
-#: ui-gtk/UgtkMenubar-ui.c:1161
+#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "Mới"
 
-#: ui-gtk/UgtkApp-ui.c:593
+#: ui-gtk/UgtkApp-ui.c:612
 msgid "Create new download"
 msgstr "Tạo một phần tải về mới"
 
-#: ui-gtk/UgtkApp-ui.c:599 ui-gtk/UgtkApp.c:790 ui-gtk/UgtkMenubar-ui.c:80
-#: ui-gtk/UgtkMenubar-ui.c:229 ui-gtk/UgtkMenubar-ui.c:1140
+#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "Phân loại mới"
 
-#: ui-gtk/UgtkApp-ui.c:600 ui-gtk/UgtkApp.c:1640 ui-gtk/UgtkMenubar-ui.c:85
+#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "Chuyển dữ liệu từ bộ nhớ ảo sang"
 
-#: ui-gtk/UgtkApp-ui.c:601 ui-gtk/UgtkApp.c:1588 ui-gtk/UgtkMenubar-ui.c:86
+#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "Chuỗi đường dẫn liên tiếp"
 
-#: ui-gtk/UgtkApp-ui.c:605 ui-gtk/UgtkApp.c:1188
+#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "Tạo torrent mới"
 
-#: ui-gtk/UgtkApp-ui.c:606 ui-gtk/UgtkApp.c:1204
+#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "Tạo mới metalink"
 
-#: ui-gtk/UgtkApp-ui.c:620
+#: ui-gtk/UgtkApp-ui.c:639
 msgid "Start"
 msgstr "Bắt đầu"
 
-#: ui-gtk/UgtkApp-ui.c:621 ui-gtk/UgtkMenubar-ui.c:260
-#: ui-gtk/UgtkMenubar-ui.c:1174
+#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "Tạm ngưng"
 
-#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkMenubar-ui.c:237
-#: ui-gtk/UgtkMenubar-ui.c:301 ui-gtk/UgtkMenubar-ui.c:1150
-#: ui-gtk/UgtkMenubar-ui.c:1215
+#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
+#: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "Thuộc tính"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkMenubar-ui.c:232
-#: ui-gtk/UgtkMenubar-ui.c:273 ui-gtk/UgtkMenubar-ui.c:1144
-#: ui-gtk/UgtkMenubar-ui.c:1187
+#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
+#: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "Di chuyển lên một vị trí"
 
-#: ui-gtk/UgtkApp-ui.c:626 ui-gtk/UgtkMenubar-ui.c:233
-#: ui-gtk/UgtkMenubar-ui.c:274 ui-gtk/UgtkMenubar-ui.c:1145
-#: ui-gtk/UgtkMenubar-ui.c:1188
+#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
+#: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "Di chuyển xuống một vị trí"
 
-#: ui-gtk/UgtkApp-ui.c:627
+#: ui-gtk/UgtkApp-ui.c:646
 msgid "Move Top"
 msgstr "Di chuyển lên đầu danh sách"
 
-#: ui-gtk/UgtkApp-ui.c:628
+#: ui-gtk/UgtkApp-ui.c:647
 msgid "Move Bottom"
 msgstr "Di chuyển xuống cuối cùng của danh sách"
 
-#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1307
+#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1322
 msgid "Failed to load category file."
 msgstr "Không thể tải tệp danh mục."
 
@@ -429,108 +433,131 @@ msgstr "Không thể tải tệp danh mục."
 msgid "Failed to save settings and downloads in this folder:"
 msgstr "Các cài đặt và tệp tải xuống không thể được lưu vào thư mục này:"
 
-#: ui-gtk/UgtkApp.c:807
+#: ui-gtk/UgtkApp.c:822
 msgid "Copy - "
 msgstr "Sao chép -"
 
-#: ui-gtk/UgtkApp.c:991
+#: ui-gtk/UgtkApp.c:1006
 msgid "Category Properties"
 msgstr "Thuộc tính của phân loại"
 
-#: ui-gtk/UgtkApp.c:1009
+#: ui-gtk/UgtkApp.c:1024
 msgid "Download Properties"
 msgstr "Thuộc tính tải về"
 
-#: ui-gtk/UgtkApp.c:1216
+#: ui-gtk/UgtkApp.c:1231
 msgid "Open Torrent file"
 msgstr "Mở tập tin torrent"
 
-#: ui-gtk/UgtkApp.c:1222
+#: ui-gtk/UgtkApp.c:1237
 msgid "Torrent file (*.torrent)"
 msgstr "Tệp torrent (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1242
+#: ui-gtk/UgtkApp.c:1257
 msgid "Open Metalink file"
 msgstr "Mở tập tin metalink"
 
-#: ui-gtk/UgtkApp.c:1285
+#: ui-gtk/UgtkApp.c:1300
 msgid "Failed to save category file."
 msgstr "Không thể lưu tệp danh mục."
 
-#: ui-gtk/UgtkApp.c:1318
+#: ui-gtk/UgtkApp.c:1333
 msgid "Save Category file"
 msgstr "Lưu tệp Danh mục"
 
-#: ui-gtk/UgtkApp.c:1337
+#: ui-gtk/UgtkApp.c:1352
 msgid "Open Category file"
 msgstr "Mở tệp Danh mục"
 
-#: ui-gtk/UgtkApp.c:1343
+#: ui-gtk/UgtkApp.c:1358
 msgid "JSON file (*.json)"
 msgstr "Tệp JSON (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1409
+#: ui-gtk/UgtkApp.c:1424
 msgid "Link <A>"
 msgstr "Liên kết <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1414
+#: ui-gtk/UgtkApp.c:1429
 msgid "Image <IMG>"
 msgstr "Hình ảnh <IMG>"
 
-#: ui-gtk/UgtkApp.c:1464
+#: ui-gtk/UgtkApp.c:1479
 msgid "Text File"
 msgstr "Tập tin Văn bản"
 
-#: ui-gtk/UgtkApp.c:1519
+#: ui-gtk/UgtkApp.c:1534
 msgid "Import URLs from HTML file"
 msgstr "Nhập đường dẫn liên kết từ tập tin HTML"
 
-#: ui-gtk/UgtkApp.c:1525
+#: ui-gtk/UgtkApp.c:1540
 msgid "HTML file (*.htm, *.html)"
 msgstr "Tệp HTML (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1545
+#: ui-gtk/UgtkApp.c:1560
 msgid "Import URLs from text file"
 msgstr "Nhập đường dẫn liên kết từ tập tin văn bản"
 
-#: ui-gtk/UgtkApp.c:1551
+#: ui-gtk/UgtkApp.c:1566
 msgid "Plain text file"
 msgstr "Tệp văn bản thuần túy"
 
-#: ui-gtk/UgtkApp.c:1569
+#: ui-gtk/UgtkApp.c:1584
 msgid "Export URLs to text file"
 msgstr "Xuất URL sang tệp văn bản"
 
-#: ui-gtk/UgtkApp.c:1626
+#: ui-gtk/UgtkApp.c:1641
 msgid "No URLs found in clipboard."
 msgstr "Không tìm thấy chuỗi đường dẫn liên tiếp trong bộ nhớ ảo."
 
-#: ui-gtk/UgtkApp.c:1635
+#: ui-gtk/UgtkApp.c:1650
 msgid "All URLs had existed."
 msgstr "Tất cả các URL đều đã tồn tại."
 
-#: ui-gtk/UgtkApp.c:1718 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1733 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "Xảy ra lỗi"
 
-#: ui-gtk/UgtkApp.c:1720 ui-gtk/UgtkMenubar-ui.c:194 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1735 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "Thông báo"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1724 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:118 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:176
+#: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
+#: ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_OK"
 
-#: ui-gtk/UgtkApp.c:1732 ui-gtk/UgtkMenubar-ui.c:171
+#: ui-gtk/UgtkApp.c:1751 ui-gtk/UgtkMenubar-ui.c:167
 msgid "Settings"
 msgstr "Thiết lập"
 
-#: ui-gtk/UgtkApp.c:1847
+#: ui-gtk/UgtkApp.c:1784
+msgid "This video needs yt-dlp"
+msgstr "Video này cần yt-dlp"
+
+#: ui-gtk/UgtkApp.c:1786
+msgid ""
+"uGet uses the free program yt-dlp to download videos from web pages. Open "
+"the settings to get it or to select where it is."
+msgstr "uGet sử dụng chương trình miễn phí yt-dlp để tải video từ các trang web. Mở phần cài đặt để tải chương trình này hoặc chọn vị trí lưu trữ của nó."
+
+#. cancel button
+#. OK & cancel buttons
+#: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
+#: ui-gtk/UgtkSettingDialog.c:175
+msgid "_Cancel"
+msgstr "_Hủy"
+
+#: ui-gtk/UgtkApp.c:1789
+msgid "Open _Settings"
+msgstr "_Mở Cài đặt"
+
+#: ui-gtk/UgtkApp.c:1878
 #, c-format
 msgid "Selected %d items"
 msgstr "Đã chọn %d đối tượng"
@@ -544,14 +571,6 @@ msgstr "_Quay lại"
 #: ui-gtk/UgtkBatchDialog.c:67
 msgid "_Forward"
 msgstr "_Tiếp theo"
-
-#. cancel button
-#. OK & cancel buttons
-#: ui-gtk/UgtkBatchDialog.c:70 ui-gtk/UgtkConfirmDialog.c:132
-#: ui-gtk/UgtkFormatPicker.c:252 ui-gtk/UgtkNodeDialog.c:116
-#: ui-gtk/UgtkSelector.c:379 ui-gtk/UgtkSettingDialog.c:174
-msgid "_Cancel"
-msgstr "_Hủy"
 
 #: ui-gtk/UgtkCategoryForm.c:59
 msgid "Category _name:"
@@ -669,7 +688,7 @@ msgstr "Không yêu cầu lần nữa"
 msgid "_Link"
 msgstr "_Liên kết"
 
-#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:719
+#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:718
 msgid "Fetch media stream formats from this URL"
 msgstr "Lấy các định dạng luồng phương tiện từ URL này"
 
@@ -687,7 +706,7 @@ msgstr "Giống như trên máy chủ"
 msgid "_Folder:"
 msgstr "_Thư mục:"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1082
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
 msgid "Select Folder"
 msgstr "Chọn thư mục"
 
@@ -724,25 +743,25 @@ msgstr "Người dùng:"
 msgid "Password:"
 msgstr "Mật khẩu:"
 
-#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:236
-#: ui-gtk/UgtkSettingForm.c:392
+#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:237
+#: ui-gtk/UgtkSettingForm.c:393
 msgid "Max download speed"
 msgstr "Tải về tối đa"
 
 #: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkDownloadForm.c:196
-#: ui-gtk/UgtkSettingForm.c:237 ui-gtk/UgtkSettingForm.c:393
+#: ui-gtk/UgtkSettingForm.c:238 ui-gtk/UgtkSettingForm.c:394
 msgid "0 means no limit"
 msgstr "0 có nghĩa là không có giới hạn"
 
 #: ui-gtk/UgtkDownloadForm.c:191 ui-gtk/UgtkDownloadForm.c:194
-#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:237
-#: ui-gtk/UgtkSettingForm.c:239 ui-gtk/UgtkSettingForm.c:393
-#: ui-gtk/UgtkSettingForm.c:395
+#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:238
+#: ui-gtk/UgtkSettingForm.c:240 ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkSettingForm.c:396
 msgid "KiB/s"
 msgstr "KiB/giây"
 
-#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:238
-#: ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:239
+#: ui-gtk/UgtkSettingForm.c:395
 msgid "Max upload speed"
 msgstr "Gửi đi tối đa"
 
@@ -784,7 +803,7 @@ msgstr "Người đại diện:"
 msgid "Cookie file:"
 msgstr "Các tập tin cookie:"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1129
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
 msgid "Select Cookie File"
 msgstr "Chọn tập tin Cookie"
 
@@ -793,13 +812,13 @@ msgstr "Chọn tập tin Cookie"
 msgid "Post file:"
 msgstr "Tập tin post:"
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1176
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
 msgid "Select Post File"
 msgstr "Chọn tập tin post"
 
 #. ----------------------------------------------------
 #. Others
-#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:165
+#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:166
 msgid "Others"
 msgstr "Các phần khác"
 
@@ -824,11 +843,11 @@ msgstr ""
 "Cảnh báo: người khác có thể đọc hoặc thay đổi tệp đã tải xuống và xem mật "
 "khẩu của bạn."
 
-#: ui-gtk/UgtkDownloadForm.c:715
+#: ui-gtk/UgtkDownloadForm.c:714
 msgid "Media format selected. Click to choose a different one."
 msgstr "Định dạng phương tiện đã được chọn. Nhấp để chọn định dạng khác."
 
-#: ui-gtk/UgtkDownloadForm.c:940
+#: ui-gtk/UgtkDownloadForm.c:939
 msgid "Could not fetch media formats"
 msgstr "Không thể lấy định dạng phương tiện"
 
@@ -836,319 +855,327 @@ msgstr "Không thể lấy định dạng phương tiện"
 msgid "Select media format"
 msgstr "Chọn định dạng phương tiện"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:146
+#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
 msgid "_Download"
 msgstr "_Tải về"
 
-#: ui-gtk/UgtkMenubar-ui.c:87
+#: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
 msgstr "Nhập dữ liệu từ tập tin văn bản (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:88
+#: ui-gtk/UgtkMenubar-ui.c:84
 msgid "HTML file import (.html)"
 msgstr "Nhập dữ liệu từ tập tin HTML (.html)"
 
-#: ui-gtk/UgtkMenubar-ui.c:89
+#: ui-gtk/UgtkMenubar-ui.c:85
 msgid "Export to Text File (.txt)"
 msgstr "Xuất dữ liệu sang tập tin dạng văn bản (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:90
+#: ui-gtk/UgtkMenubar-ui.c:86
 msgid "Batch Downloads"
 msgstr "Tải về liên tiếp"
 
-#: ui-gtk/UgtkMenubar-ui.c:97
+#: ui-gtk/UgtkMenubar-ui.c:93
 msgid "Open category"
 msgstr "Mở danh mục"
 
-#: ui-gtk/UgtkMenubar-ui.c:98
+#: ui-gtk/UgtkMenubar-ui.c:94
 msgid "Save category as"
 msgstr "Lưu danh mục dưới dạng"
 
-#: ui-gtk/UgtkMenubar-ui.c:99
+#: ui-gtk/UgtkMenubar-ui.c:95
 msgid "Save all settings"
 msgstr "Lưu toàn bộ thiết lập"
 
-#: ui-gtk/UgtkMenubar-ui.c:105 ui-gtk/UgtkTrayIcon.c:510
+#: ui-gtk/UgtkMenubar-ui.c:101 ui-gtk/UgtkTrayIcon-win32.c:199
+#: ui-gtk/UgtkTrayIcon.c:510
 msgid "Offline Mode"
 msgstr "Chế độ không kết nối"
 
-#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkTrayIcon.c:513
+#: ui-gtk/UgtkMenubar-ui.c:107 ui-gtk/UgtkTrayIcon-win32.c:200
+#: ui-gtk/UgtkTrayIcon.c:513
 msgid "Quit"
 msgstr "Thoát"
 
-#: ui-gtk/UgtkMenubar-ui.c:115 ui-gtk/UgtkSummary.c:107
+#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkSummary.c:107
 msgid "File"
 msgstr "Tập tin"
 
 #. Clipboard options, skip/apply
-#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:101
-#: ui-gtk/UgtkTrayIcon.c:477
+#. Section 3: Setting toggles
+#: ui-gtk/UgtkMenubar-ui.c:120 ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkTrayIcon-win32.c:185 ui-gtk/UgtkTrayIcon.c:477
 msgid "Clipboard Monitor"
 msgstr "Quản lý bộ nhớ ảo"
 
-#: ui-gtk/UgtkMenubar-ui.c:125 ui-gtk/UgtkTrayIcon.c:481
+#: ui-gtk/UgtkMenubar-ui.c:121 ui-gtk/UgtkTrayIcon-win32.c:186
+#: ui-gtk/UgtkTrayIcon.c:481
 msgid "Clipboard works quietly"
 msgstr "Bộ nhớ tạm hoạt động một cách im lặng"
 
-#: ui-gtk/UgtkMenubar-ui.c:126 ui-gtk/UgtkTrayIcon.c:485
+#: ui-gtk/UgtkMenubar-ui.c:122 ui-gtk/UgtkTrayIcon-win32.c:187
+#: ui-gtk/UgtkTrayIcon.c:485
 msgid "Command-line works quietly"
 msgstr "Dòng lệnh hoạt động một cách im lặng"
 
-#: ui-gtk/UgtkMenubar-ui.c:127 ui-gtk/UgtkTrayIcon.c:489
+#: ui-gtk/UgtkMenubar-ui.c:123 ui-gtk/UgtkTrayIcon-win32.c:188
+#: ui-gtk/UgtkTrayIcon.c:489
 msgid "Skip existing URI"
 msgstr "Bỏ qua URI hiện có"
 
-#: ui-gtk/UgtkMenubar-ui.c:128 ui-gtk/UgtkSettingForm.c:183
-#: ui-gtk/UgtkTrayIcon.c:493
+#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkTrayIcon-win32.c:189 ui-gtk/UgtkTrayIcon.c:493
 msgid "Apply recent download settings"
 msgstr "Áp dụng các thiết lập tải về gần đây"
 
-#: ui-gtk/UgtkMenubar-ui.c:135
+#: ui-gtk/UgtkMenubar-ui.c:131
 msgid "Disable"
 msgstr "Vô hiệu hóa"
 
-#: ui-gtk/UgtkMenubar-ui.c:139
+#: ui-gtk/UgtkMenubar-ui.c:135
 msgid "Hibernate"
 msgstr "Ngủ đông"
 
-#: ui-gtk/UgtkMenubar-ui.c:143
+#: ui-gtk/UgtkMenubar-ui.c:139
 msgid "Suspend"
 msgstr "Ngủ"
 
-#: ui-gtk/UgtkMenubar-ui.c:147
+#: ui-gtk/UgtkMenubar-ui.c:143
 msgid "Shutdown"
 msgstr "Tắt máy"
 
-#: ui-gtk/UgtkMenubar-ui.c:151
+#: ui-gtk/UgtkMenubar-ui.c:147
 msgid "Reboot"
 msgstr "Khởi động lại"
 
-#: ui-gtk/UgtkMenubar-ui.c:155
+#: ui-gtk/UgtkMenubar-ui.c:151
 msgid "Custom"
 msgstr "Mặc định"
 
-#: ui-gtk/UgtkMenubar-ui.c:160
+#: ui-gtk/UgtkMenubar-ui.c:156
 msgid "Remember"
 msgstr "Ghi nhớ lựa chọn này"
 
-#: ui-gtk/UgtkMenubar-ui.c:161 ui-gtk/UgtkMenubar-ui.c:321
+#: ui-gtk/UgtkMenubar-ui.c:157 ui-gtk/UgtkMenubar-ui.c:317
 msgid "Help"
 msgstr "Dịch bởi Vetati"
 
-#: ui-gtk/UgtkMenubar-ui.c:164 ui-gtk/UgtkSettingForm.c:262
+#: ui-gtk/UgtkMenubar-ui.c:160 ui-gtk/UgtkSettingForm.c:263
 msgid "Completion Auto-Actions"
 msgstr "Hành động tự động khi hoàn thành"
 
-#: ui-gtk/UgtkMenubar-ui.c:175
+#: ui-gtk/UgtkMenubar-ui.c:171
 msgid "Edit"
 msgstr "Chỉnh sửa"
 
-#: ui-gtk/UgtkMenubar-ui.c:182
+#: ui-gtk/UgtkMenubar-ui.c:178
 msgid "Toolbar"
 msgstr "Thanh công cụ"
 
-#: ui-gtk/UgtkMenubar-ui.c:183
+#: ui-gtk/UgtkMenubar-ui.c:179
 msgid "Statusbar"
 msgstr "Thanh trạng thái"
 
-#: ui-gtk/UgtkMenubar-ui.c:185
+#: ui-gtk/UgtkMenubar-ui.c:181
 msgid "Summary"
 msgstr "Tóm tắt:"
 
-#: ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkNodeView.c:689
+#: ui-gtk/UgtkMenubar-ui.c:186 ui-gtk/UgtkNodeView.c:689
 #: ui-gtk/UgtkSummary.c:103
 msgid "Name"
 msgstr "Tên"
 
-#: ui-gtk/UgtkMenubar-ui.c:191 ui-gtk/UgtkSummary.c:116
+#: ui-gtk/UgtkMenubar-ui.c:187 ui-gtk/UgtkSummary.c:116
 msgid "Folder"
 msgstr "Thư mục"
 
-#: ui-gtk/UgtkMenubar-ui.c:193 ui-gtk/UgtkMenubar-ui.c:214
-#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:387
+#: ui-gtk/UgtkMenubar-ui.c:189 ui-gtk/UgtkMenubar-ui.c:210
+#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:388
 #: ui-gtk/UgtkSummary.c:134
 msgid "URI"
 msgstr "URI"
 
-#: ui-gtk/UgtkMenubar-ui.c:195
+#: ui-gtk/UgtkMenubar-ui.c:191
 msgid "Summary Items"
 msgstr "Tóm tắt các đối tượng"
 
-#: ui-gtk/UgtkMenubar-ui.c:203 ui-gtk/UgtkNodeView.c:693
+#: ui-gtk/UgtkMenubar-ui.c:199 ui-gtk/UgtkNodeView.c:693
 msgid "Complete"
 msgstr "Hoàn tất"
 
-#: ui-gtk/UgtkMenubar-ui.c:204
+#: ui-gtk/UgtkMenubar-ui.c:200
 msgid "Total"
 msgstr "Tổng cộng"
 
-#: ui-gtk/UgtkMenubar-ui.c:205
+#: ui-gtk/UgtkMenubar-ui.c:201
 msgid "Percent"
 msgstr "Phần trăm"
 
-#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:705
+#: ui-gtk/UgtkMenubar-ui.c:202 ui-gtk/UgtkNodeView.c:705
 msgid "Elapsed"
 msgstr "Đã trôi qua"
 
-#: ui-gtk/UgtkMenubar-ui.c:207
+#: ui-gtk/UgtkMenubar-ui.c:203
 msgid "Remaining"
 msgstr "Còn lại"
 
-#: ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkMenubar-ui.c:204 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkTrayIcon-win32.c:431
 msgid "Speed"
 msgstr "Tốc độ"
 
-#: ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:205
 msgid "Upload Speed"
 msgstr "Tốc độ tải lên"
 
-#: ui-gtk/UgtkMenubar-ui.c:210 ui-gtk/UgtkNodeView.c:721
+#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:721
 msgid "Uploaded"
 msgstr "Đã tải lên"
 
-#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:725
+#: ui-gtk/UgtkMenubar-ui.c:207 ui-gtk/UgtkNodeView.c:725
 msgid "Ratio"
 msgstr "Tỉ lệ"
 
-#: ui-gtk/UgtkMenubar-ui.c:215 ui-gtk/UgtkNodeView.c:741
+#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:741
 msgid "Added On"
 msgstr "_Được thêm vào"
 
-#: ui-gtk/UgtkMenubar-ui.c:216 ui-gtk/UgtkNodeView.c:745
+#: ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:745
 msgid "Completed On"
 msgstr "_Đã hoàn tất vào"
 
-#: ui-gtk/UgtkMenubar-ui.c:217
+#: ui-gtk/UgtkMenubar-ui.c:213
 msgid "Download Columns"
 msgstr "Cột hiển thị tải về"
 
-#: ui-gtk/UgtkMenubar-ui.c:222
+#: ui-gtk/UgtkMenubar-ui.c:218
 msgid "View"
 msgstr "Chế độ hiển thị"
 
-#: ui-gtk/UgtkMenubar-ui.c:230 ui-gtk/UgtkMenubar-ui.c:1141
+#: ui-gtk/UgtkMenubar-ui.c:226 ui-gtk/UgtkMenubar-ui.c:1137
 msgid "Delete Category"
 msgstr "Xóa phân loại"
 
-#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
+#: ui-gtk/UgtkMenubar-ui.c:244 ui-gtk/UgtkMenubar-ui.c:1158
 msgid "Delete Entry"
 msgstr "Xóa mục"
 
-#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
+#: ui-gtk/UgtkMenubar-ui.c:245 ui-gtk/UgtkMenubar-ui.c:1159
 msgid "Delete Entry and File"
 msgstr "Xóa mục và tệp"
 
-#: ui-gtk/UgtkMenubar-ui.c:252 ui-gtk/UgtkMenubar-ui.c:1166
+#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
 msgid "Open"
 msgstr "Mở"
 
-#: ui-gtk/UgtkMenubar-ui.c:253 ui-gtk/UgtkMenubar-ui.c:1167
+#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
 msgid "Open Containing Folder"
 msgstr "Mở thư mục chứa"
 
-#: ui-gtk/UgtkMenubar-ui.c:258 ui-gtk/UgtkMenubar-ui.c:1172
+#: ui-gtk/UgtkMenubar-ui.c:254 ui-gtk/UgtkMenubar-ui.c:1168
 msgid "Force Start"
 msgstr "Buộc phải bắt đầu tải"
 
-#: ui-gtk/UgtkMenubar-ui.c:259 ui-gtk/UgtkMenubar-ui.c:1173
+#: ui-gtk/UgtkMenubar-ui.c:255 ui-gtk/UgtkMenubar-ui.c:1169
 msgid "Runnable"
 msgstr "Có thể chạy được"
 
-#: ui-gtk/UgtkMenubar-ui.c:268 ui-gtk/UgtkMenubar-ui.c:1182
+#: ui-gtk/UgtkMenubar-ui.c:264 ui-gtk/UgtkMenubar-ui.c:1178
 msgid "Move To"
 msgstr "Chuyển vào"
 
-#: ui-gtk/UgtkMenubar-ui.c:275 ui-gtk/UgtkMenubar-ui.c:1189
+#: ui-gtk/UgtkMenubar-ui.c:271 ui-gtk/UgtkMenubar-ui.c:1185
 msgid "Move to Top"
 msgstr "Di chuyển lên đầu"
 
-#: ui-gtk/UgtkMenubar-ui.c:276 ui-gtk/UgtkMenubar-ui.c:1190
+#: ui-gtk/UgtkMenubar-ui.c:272 ui-gtk/UgtkMenubar-ui.c:1186
 msgid "Move to Bottom"
 msgstr "Di chuyển xuống cuối"
 
-#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
+#: ui-gtk/UgtkMenubar-ui.c:279 ui-gtk/UgtkMenubar-ui.c:1193
 msgid "High"
 msgstr "Cao"
 
 #. colors
-#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
+#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
 #: ui-gtk/UgtkScheduleForm.c:124
 msgid "Normal"
 msgstr "Bình thường"
 
-#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
+#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
 msgid "Low"
 msgstr "Thấp"
 
-#: ui-gtk/UgtkMenubar-ui.c:295 ui-gtk/UgtkMenubar-ui.c:1209
+#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
 msgid "Priority"
 msgstr "Mức độ"
 
-#: ui-gtk/UgtkMenubar-ui.c:305
+#: ui-gtk/UgtkMenubar-ui.c:301
 msgid "Download"
 msgstr "Tải về"
 
-#: ui-gtk/UgtkMenubar-ui.c:312
+#: ui-gtk/UgtkMenubar-ui.c:308
 msgid "Documentation"
 msgstr "Tài liệu hướng dẫn"
 
-#: ui-gtk/UgtkMenubar-ui.c:313
+#: ui-gtk/UgtkMenubar-ui.c:309
 msgid "Report an Issue"
 msgstr "Báo cáo sự cố"
 
-#: ui-gtk/UgtkMenubar-ui.c:314
+#: ui-gtk/UgtkMenubar-ui.c:310
 msgid "Check for Updates"
 msgstr "Kiểm tra cập nhật"
 
-#: ui-gtk/UgtkMenubar-ui.c:317 ui-gtk/UgtkTrayIcon.c:502
+#: ui-gtk/UgtkMenubar-ui.c:313 ui-gtk/UgtkTrayIcon-win32.c:194
+#: ui-gtk/UgtkTrayIcon.c:502
 msgid "About"
 msgstr "Giới thiệu"
 
-#: ui-gtk/UgtkMenubar-ui.c:1226
+#: ui-gtk/UgtkMenubar-ui.c:1222
 msgid "Copy"
 msgstr "Sao chép"
 
-#: ui-gtk/UgtkMenubar-ui.c:1227
+#: ui-gtk/UgtkMenubar-ui.c:1223
 msgid "Copy All"
 msgstr "Sao chép tất cả"
 
-#: ui-gtk/UgtkMenubar-ui.c:1248 ui-gtk/UgtkMenubar.c:89
+#: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "Chưa đặt tên"
 
-#: ui-gtk/UgtkNodeDialog.c:204
+#: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"
 msgstr "URI đã tồn tại"
 
-#: ui-gtk/UgtkNodeDialog.c:206
+#: ui-gtk/UgtkNodeDialog.c:207
 msgid "This URI had existed, are you sure to continue?"
 msgstr "URI  này đã tồn tại, bạn có muốn tiếp tục?"
 
-#: ui-gtk/UgtkNodeDialog.c:208
+#: ui-gtk/UgtkNodeDialog.c:209
 msgid "_No"
 msgstr "_Không"
 
-#: ui-gtk/UgtkNodeDialog.c:208
+#: ui-gtk/UgtkNodeDialog.c:209
 msgid "_Yes"
 msgstr "_Có"
 
-#: ui-gtk/UgtkNodeDialog.c:382
+#: ui-gtk/UgtkNodeDialog.c:383
 msgid "New downloads"
 msgstr "Tải xuống mới"
 
-#: ui-gtk/UgtkNodeDialog.c:382
+#: ui-gtk/UgtkNodeDialog.c:383
 msgid "General"
 msgstr "Tổng quan"
 
-#: ui-gtk/UgtkNodeDialog.c:384
+#: ui-gtk/UgtkNodeDialog.c:385
 msgid "Login and proxy"
 msgstr "Đăng nhập và proxy"
 
-#: ui-gtk/UgtkNodeDialog.c:386
+#: ui-gtk/UgtkNodeDialog.c:387
 msgid "Advanced"
 msgstr "Nâng cao"
 
-#: ui-gtk/UgtkNodeDialog.c:420 ui-gtk/UgtkNodeView.c:169
+#: ui-gtk/UgtkNodeDialog.c:421 ui-gtk/UgtkNodeView.c:169
 #: ui-gtk/UgtkNodeView.c:543 ui-gtk/UgtkSummary.c:110
 msgid "unnamed"
 msgstr "Chưa đặt tên"
@@ -1194,7 +1221,7 @@ msgstr "Tiến trình"
 msgid "Left"
 msgstr "Còn lại"
 
-#: ui-gtk/UgtkNodeView.c:717
+#: ui-gtk/UgtkNodeView.c:717 ui-gtk/UgtkTrayIcon-win32.c:432
 msgid "Up Speed"
 msgstr "Tốc độ tải lên"
 
@@ -1267,7 +1294,7 @@ msgid "Sun"
 msgstr "CN"
 
 #. Enable Scheduler
-#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:159
+#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:160
 msgid "Scheduler"
 msgstr "Thời khóa biểu"
 
@@ -1380,62 +1407,58 @@ msgstr "Không có ký tự đại diện (*) trong trường URI."
 msgid "No character in 'From' or 'To' entry."
 msgstr "Không có ký tự trong mục 'Từ' hoặc 'Đến'."
 
-#: ui-gtk/UgtkSettingDialog.c:153
+#: ui-gtk/UgtkSettingDialog.c:154
 msgid "User Interface"
 msgstr "Giao diện người dùng"
 
-#: ui-gtk/UgtkSettingDialog.c:157
+#: ui-gtk/UgtkSettingDialog.c:158
 msgid "Bandwidth"
 msgstr "Băng thông"
 
-#: ui-gtk/UgtkSettingDialog.c:161 ui-gtk/UgtkSettingForm.c:376
+#: ui-gtk/UgtkSettingDialog.c:162 ui-gtk/UgtkSettingForm.c:377
 msgid "Plug-in"
 msgstr "Tiện ích"
 
-#: ui-gtk/UgtkSettingDialog.c:163 ui-gtk/UgtkSettingForm.c:537
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:573
 msgid "Media"
 msgstr "Phương tiện"
 
-#: ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkSettingForm.c:103
 msgid "_Watch the clipboard for links"
 msgstr "_Có thể dùng clipboard"
 
-#: ui-gtk/UgtkSettingForm.c:103
+#: ui-gtk/UgtkSettingForm.c:104
 msgid "Copied links open the download window"
 msgstr "Các liên kết được sao chép sẽ mở cửa sổ tải xuống"
 
-#: ui-gtk/UgtkSettingForm.c:104
+#: ui-gtk/UgtkSettingForm.c:105
 msgid "_Add links without asking"
 msgstr "_Tự động thêm các liên kết đã sao chép"
 
-#: ui-gtk/UgtkSettingForm.c:105
+#: ui-gtk/UgtkSettingForm.c:106
 msgid "_Include links of video pages"
 msgstr "_Bao gồm liên kết của các trang video"
 
-#: ui-gtk/UgtkSettingForm.c:106
-msgid "Requires yt-dlp"
-msgstr "Yêu cầu có yt-dlp"
-
 #. Nth category
 #. --category-index
-#: ui-gtk/UgtkSettingForm.c:108 ui-gtk/UgtkSettingForm.c:338
+#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
 msgid "Default category index"
 msgstr "Chỉ mục danh mục mặc định"
 
-#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
+#: ui-gtk/UgtkSettingForm.c:110 ui-gtk/UgtkSettingForm.c:340
 msgid "Adding to Nth category if no matched category."
 msgstr "Nếu không tìm thấy danh mục phù hợp, hãy thêm vào danh mục Nth."
 
 #. file type pattern
-#: ui-gtk/UgtkSettingForm.c:113
+#: ui-gtk/UgtkSettingForm.c:114
 msgid "File types"
 msgstr "Các loại tệp"
 
-#: ui-gtk/UgtkSettingForm.c:114
+#: ui-gtk/UgtkSettingForm.c:115
 msgid "Monitor clipboard for specified file types:"
 msgstr "Theo dõi khay nhớ tạm để tìm các loại tệp đã chỉ định:"
 
-#: ui-gtk/UgtkSettingForm.c:115
+#: ui-gtk/UgtkSettingForm.c:116
 msgid ""
 "Separate the types with character '|'. You can use regular expressions here."
 msgstr ""
@@ -1443,199 +1466,207 @@ msgstr ""
 "ở đây."
 
 #. Confirmation
-#: ui-gtk/UgtkSettingForm.c:158
+#: ui-gtk/UgtkSettingForm.c:159
 msgid "Confirmation"
 msgstr "Xác nhận"
 
-#: ui-gtk/UgtkSettingForm.c:160
+#: ui-gtk/UgtkSettingForm.c:161
 msgid "Ask before quitting"
 msgstr "Hiển thị hộp thoại xác nhận khi thoát"
 
-#: ui-gtk/UgtkSettingForm.c:162
+#: ui-gtk/UgtkSettingForm.c:163
 msgid "Ask before deleting files"
 msgstr "Xác nhận khi xóa các tập tin"
 
 #. System Tray
-#: ui-gtk/UgtkSettingForm.c:164
+#: ui-gtk/UgtkSettingForm.c:165
 msgid "System Tray"
 msgstr "Khay hệ thống"
 
-#: ui-gtk/UgtkSettingForm.c:166
+#: ui-gtk/UgtkSettingForm.c:167
 msgid "Always show tray icon"
 msgstr "Luôn hiển thị biểu tượng ở khay hệ thống"
 
-#: ui-gtk/UgtkSettingForm.c:168
+#: ui-gtk/UgtkSettingForm.c:169
 msgid "Start in the tray"
 msgstr "Thu nhỏ xuống khay hệ thống"
 
-#: ui-gtk/UgtkSettingForm.c:170
+#: ui-gtk/UgtkSettingForm.c:171
 msgid "Keep running when the window is closed"
 msgstr "Ẩn tới khay hệ thống khi đóng"
 
-#: ui-gtk/UgtkSettingForm.c:171
+#: ui-gtk/UgtkSettingForm.c:172
 msgid "uGet stays in the tray"
 msgstr "uGet luôn hiển thị trong khay hệ thống"
 
 #. Notifications
-#: ui-gtk/UgtkSettingForm.c:173
+#: ui-gtk/UgtkSettingForm.c:174
 msgid "Notifications"
 msgstr "Thông báo"
 
-#: ui-gtk/UgtkSettingForm.c:175
+#: ui-gtk/UgtkSettingForm.c:176
 msgid "Notify when a download starts"
 msgstr "Thông báo khi bắt đầu tải"
 
-#: ui-gtk/UgtkSettingForm.c:177
+#: ui-gtk/UgtkSettingForm.c:178
 msgid "Play a sound when a download is finished"
 msgstr "Phát âm thanh thông báo khi phần tải về đã được hoàn tất"
 
 #. Others
-#: ui-gtk/UgtkSettingForm.c:179
+#: ui-gtk/UgtkSettingForm.c:180
 msgid "Downloads"
 msgstr "Tải xuống"
 
-#: ui-gtk/UgtkSettingForm.c:181
+#: ui-gtk/UgtkSettingForm.c:182
 msgid "Start in offline mode"
 msgstr "Bật chế độ offline khi khởi động"
 
-#: ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkSettingForm.c:185
 msgid "New downloads use the settings of the last one"
 msgstr "Các lần tải xuống mới sẽ sử dụng cài đặt của lần tải xuống trước đó"
 
-#: ui-gtk/UgtkSettingForm.c:234
+#: ui-gtk/UgtkSettingForm.c:235
 msgid "Global speed limit"
 msgstr "Giới hạn tốc độ chung"
 
-#: ui-gtk/UgtkSettingForm.c:235
+#: ui-gtk/UgtkSettingForm.c:236
 msgid "These will affect all plug-ins."
 msgstr "Những nội dung này sẽ ảnh hưởng đến tất cả các tiện ích mở rộng."
 
-#: ui-gtk/UgtkSettingForm.c:263
+#: ui-gtk/UgtkSettingForm.c:264
 msgid "Commands for the action \"Custom\" in the Edit menu."
 msgstr "Các lệnh cho thao tác \"Mặc định\" trong menu \"Chỉnh sửa\"."
 
-#: ui-gtk/UgtkSettingForm.c:264
+#: ui-gtk/UgtkSettingForm.c:265
 msgid "Command"
 msgstr "Lệnh tùy chỉnh"
 
-#: ui-gtk/UgtkSettingForm.c:265
+#: ui-gtk/UgtkSettingForm.c:266
 msgid "Command after an error"
 msgstr "Lệnh tùy chỉnh nếu xảy ra lỗi"
 
-#: ui-gtk/UgtkSettingForm.c:303
+#: ui-gtk/UgtkSettingForm.c:304
 msgid "Autosave"
 msgstr "Tự động lưu"
 
-#: ui-gtk/UgtkSettingForm.c:305
+#: ui-gtk/UgtkSettingForm.c:306
 msgid "_Save downloads and settings regularly"
 msgstr "_Lưu định kỳ các tệp đã tải xuống và cài đặt"
 
-#: ui-gtk/UgtkSettingForm.c:306
+#: ui-gtk/UgtkSettingForm.c:307
 msgid "_Interval:"
 msgstr "_Khoảng thời gian:"
 
-#: ui-gtk/UgtkSettingForm.c:307
+#: ui-gtk/UgtkSettingForm.c:308
 msgid "minutes"
 msgstr "phút"
 
 #. --quiet
-#: ui-gtk/UgtkSettingForm.c:335
+#: ui-gtk/UgtkSettingForm.c:336
 msgid "Add downloads without asking"
 msgstr "Tự động thêm các tệp tải xuống"
 
-#: ui-gtk/UgtkSettingForm.c:336
+#: ui-gtk/UgtkSettingForm.c:337
 msgid "Same as '--quiet'"
 msgstr "Tương tự như '--quiet'"
 
-#: ui-gtk/UgtkSettingForm.c:378
+#: ui-gtk/UgtkSettingForm.c:379
 msgid "Plug-in matching order:"
 msgstr "Thứ tự khớp của các plugin:"
 
-#: ui-gtk/UgtkSettingForm.c:379
+#: ui-gtk/UgtkSettingForm.c:380
 msgid "aria2 is needed for BitTorrent and Metalink"
 msgstr "aria2 là cần thiết cho BitTorrent và Metalink"
 
-#: ui-gtk/UgtkSettingForm.c:386
+#: ui-gtk/UgtkSettingForm.c:387
 msgid "Aria2 plug-in options"
 msgstr "Cài đặt Aria2"
 
-#: ui-gtk/UgtkSettingForm.c:388
+#: ui-gtk/UgtkSettingForm.c:389
 msgid "Secret token"
 msgstr "Mã thông báo bí mật"
 
 #. Speed Limits
-#: ui-gtk/UgtkSettingForm.c:391
+#: ui-gtk/UgtkSettingForm.c:392
 msgid "Global speed limit for aria2 only"
 msgstr "Giới hạn tốc độ chung chỉ dành cho aria2"
 
 #. aria2 works on local device
-#: ui-gtk/UgtkSettingForm.c:398
+#: ui-gtk/UgtkSettingForm.c:399
 msgid "Launch aria2 on local device"
 msgstr "Chạy aria2 mặc định"
 
-#: ui-gtk/UgtkSettingForm.c:399
+#: ui-gtk/UgtkSettingForm.c:400
 msgid "_Launch aria2 on startup"
 msgstr "_Chạy aria3 khi khởi động"
 
-#: ui-gtk/UgtkSettingForm.c:400
+#: ui-gtk/UgtkSettingForm.c:401
 msgid "_Shutdown aria2 on exit"
 msgstr "_Tắt aria2 khi thoát"
 
-#: ui-gtk/UgtkSettingForm.c:403 ui-gtk/UgtkSettingForm.c:555
+#: ui-gtk/UgtkSettingForm.c:404 ui-gtk/UgtkSettingForm.c:591
 msgid "Path"
 msgstr "Đường dẫn"
 
-#: ui-gtk/UgtkSettingForm.c:404
+#: ui-gtk/UgtkSettingForm.c:405
 msgid "Arguments"
 msgstr "Đối số"
 
-#: ui-gtk/UgtkSettingForm.c:405
+#: ui-gtk/UgtkSettingForm.c:406
 msgid "You must restart uGet after modifying it."
 msgstr "Bạn phải khởi động lại Uget sau khi cài đặt lại nó."
 
-#: ui-gtk/UgtkSettingForm.c:513
+#: ui-gtk/UgtkSettingForm.c:518
 msgid "yt-dlp is ready to use."
 msgstr "yt-dlp đã sẵn sàng để sử dụng."
 
-#: ui-gtk/UgtkSettingForm.c:516
+#: ui-gtk/UgtkSettingForm.c:519
 msgid "yt-dlp was not found. Install it or set its path above."
 msgstr ""
 "Không tìm thấy yt-dlp. Hãy cài đặt nó hoặc thiết lập đường dẫn của nó ở trên."
 
-#: ui-gtk/UgtkSettingForm.c:527 ui-gtk/UgtkSettingForm.c:529
+#: ui-gtk/UgtkSettingForm.c:550 ui-gtk/UgtkSettingForm.c:596
+msgid "Select yt-dlp"
+msgstr "Chọn yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:563 ui-gtk/UgtkSettingForm.c:565
 msgid "Best"
 msgstr "Chất lượng tốt nhất có sẵn"
 
-#: ui-gtk/UgtkSettingForm.c:539
+#: ui-gtk/UgtkSettingForm.c:575
 msgid "_Find videos in web pages"
 msgstr "Tìm kiếm _video trên các trang web"
 
-#: ui-gtk/UgtkSettingForm.c:540
+#: ui-gtk/UgtkSettingForm.c:576
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
 msgstr ""
 "Kính lúp trong trường liên kết của một tệp tải xuống mới liệt kê các định "
 "dạng có sẵn"
 
-#: ui-gtk/UgtkSettingForm.c:544
+#: ui-gtk/UgtkSettingForm.c:580
 msgid "Format"
 msgstr "Định dạng"
 
-#: ui-gtk/UgtkSettingForm.c:546
+#: ui-gtk/UgtkSettingForm.c:582
 msgid "_Choose the best format automatically"
 msgstr "_Tự động chọn định dạng phù hợp nhất"
 
-#: ui-gtk/UgtkSettingForm.c:547
+#: ui-gtk/UgtkSettingForm.c:583
 msgid "Applies to pasted links"
 msgstr "Áp dụng cho các liên kết được dán vào"
 
-#: ui-gtk/UgtkSettingForm.c:549
+#: ui-gtk/UgtkSettingForm.c:585
 msgid "Max resolution:"
 msgstr "Độ phân giải tối đa:"
 
-#: ui-gtk/UgtkSettingForm.c:551
+#: ui-gtk/UgtkSettingForm.c:587
 msgid "Preferred container:"
 msgstr "Thùng chứa ưu tiên:"
+
+#: ui-gtk/UgtkSettingForm.c:611
+msgid "Get yt-dlp"
+msgstr "Tải xuống yt-dlp"
 
 #: ui-gtk/UgtkSummary.c:59
 msgid "Select a download to see its details"
@@ -1649,27 +1680,30 @@ msgstr "Không có tải xuống nào"
 msgid "Copy a link, or choose New to add one."
 msgstr "Sao chép một liên kết hoặc chọn \"Mới\" để thêm tải xuống."
 
-#: ui-gtk/UgtkTrayIcon.c:461
+#. Section 1: Create downloads
+#: ui-gtk/UgtkTrayIcon-win32.c:175 ui-gtk/UgtkTrayIcon.c:461
 msgid "New Download..."
 msgstr "Tạo một phần tải về mới..."
 
-#: ui-gtk/UgtkTrayIcon.c:463
+#: ui-gtk/UgtkTrayIcon-win32.c:176 ui-gtk/UgtkTrayIcon.c:463
 msgid "New Clipboard batch..."
 msgstr "Truyền dữ liệu mới từ bộ nhớ ảo..."
 
 #. Section 2: Torrent/Metalink
-#: ui-gtk/UgtkTrayIcon.c:468
+#: ui-gtk/UgtkTrayIcon-win32.c:180 ui-gtk/UgtkTrayIcon.c:468
 msgid "New Torrent..."
 msgstr "Tạo torrent mới..."
 
-#: ui-gtk/UgtkTrayIcon.c:470
+#: ui-gtk/UgtkTrayIcon-win32.c:181 ui-gtk/UgtkTrayIcon.c:470
 msgid "New Metalink..."
 msgstr "Tạo mới metalink..."
 
-#: ui-gtk/UgtkTrayIcon.c:500
+#. Section 4: Settings and About
+#: ui-gtk/UgtkTrayIcon-win32.c:193 ui-gtk/UgtkTrayIcon.c:500
 msgid "Settings..."
 msgstr "Thiết lập..."
 
-#: ui-gtk/UgtkTrayIcon.c:508
+#. Section 5: Window, Offline, Quit
+#: ui-gtk/UgtkTrayIcon-win32.c:198 ui-gtk/UgtkTrayIcon.c:508
 msgid "Show window"
 msgstr "Hiện cửa sổ"

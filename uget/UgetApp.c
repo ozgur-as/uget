@@ -43,6 +43,7 @@
 #include <UgJsonFile.h>
 #include <UgetApp.h>
 #include <UgetData.h>
+#include <UgetResolver.h>
 
 #ifdef HAVE_CONFIG_H
 #include <config.h>
@@ -968,6 +969,7 @@ int   uget_app_activate_download (UgetApp* app, UgetNode* dnode)
 	UgetRelation*    relation;
 	UgetNode*        cnode;
 	UgetNode*        sibling;
+	int              is_page;
 	union {
 		UgetCategory*    category;
 		UgetPluginInfo*  pinfo;
@@ -984,11 +986,24 @@ int   uget_app_activate_download (UgetApp* app, UgetNode* dnode)
 	// If a format id is set, the user (or auto-pick) picked a non-combined
 	// stream and the download must go through the external resolver plugin
 	// which can download + mux. Look it up by name in the registry.
+	// Pages of videos need it too, even if there is no format id.
 	temp.pinfo = NULL;
-	if (common->format_id && common->format_id[0]) {
+	is_page = uget_resolver_get_enabled () &&
+	          uget_resolver_is_video_page (common->uri);
+	if (is_page || (common->format_id && common->format_id[0])) {
 		const UgetPluginInfo* p = NULL;
 		if (uget_app_find_plugin (app, "ytdlp", &p))
 			temp.pinfo = (UgetPluginInfo*) p;
+	}
+	if (is_page && uget_resolver_available () == FALSE) {
+		// don't download the page instead of the video
+		uget_app_queue_download (app, dnode);
+		relation->group |= UGET_GROUP_ERROR;
+		ug_list_prepend (&log->messages,
+				(UgLink*) uget_event_new_error (
+						UGET_EVENT_ERROR_CUSTOM, _("Requires yt-dlp")));
+		uget_node_updated (dnode);
+		return FALSE;
 	}
 	if (temp.pinfo == NULL)
 		temp.pinfo = uget_app_match_plugin (app, common->uri, NULL);

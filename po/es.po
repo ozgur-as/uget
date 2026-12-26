@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 03:23+0300\n"
+"POT-Creation-Date: 2026-12-26 06:01+0300\n"
 "PO-Revision-Date: 2017-09-22 23:51+0000\n"
 "Last-Translator: Juan Roberto García Sánchez\n"
 "Language-Team: Spanish (http://www.transifex.com/uget/uget/language/es/)\n"
@@ -22,11 +22,15 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: tools/po-deepl-fill.py (DeepL) for entries added after 2.2\n"
 
-#: uget/UgetApp.c:135
+#: uget/UgetApp.c:136
 msgid "All Category"
 msgstr "Todas las categorías"
 
-#: uget/UgetApp.c:1009
+#: uget/UgetApp.c:1004 ui-gtk/UgtkSettingForm.c:107
+msgid "Requires yt-dlp"
+msgstr "Requiere yt-dlp"
+
+#: uget/UgetApp.c:1024
 msgid "MEGA links are not supported."
 msgstr "No se admiten enlaces MEGA."
 
@@ -41,7 +45,7 @@ msgid "Transmitting..."
 msgstr "Transmitiendo..."
 
 #. UGET_EVENT_NORMAL_TRANSMIT,
-#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:729
+#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:729
 msgid "Retry"
 msgstr "Reintentos"
 
@@ -183,8 +187,8 @@ msgstr "Recursos insuficientes"
 #: uget/UgetPluginAria2.c:288
 msgid "aria2: piece length was different from one in .aria2 control file."
 msgstr ""
-"aria2: la longitud de la pieza era diferente en el archivo de control de "
-".aria2."
+"aria2: la longitud de la pieza era diferente en el archivo de control "
+"de .aria2."
 
 #. 11 - 20
 #: uget/UgetPluginAria2.c:290
@@ -241,8 +245,8 @@ msgstr "aria2: HTTP error de autorización."
 #: uget/UgetPluginAria2.c:305
 msgid "aria2: could not parse bencoded file(usually .torrent file)."
 msgstr ""
-"aria2: no se pudo analizar el archivo bencoded (normalmente archivo "
-".torrent)."
+"aria2: no se pudo analizar el archivo bencoded (normalmente "
+"archivo .torrent)."
 
 #: uget/UgetPluginAria2.c:306
 msgid "aria2: torrent file was corrupted or missing information."
@@ -277,19 +281,19 @@ msgstr "No hay respuesta. ¿Está aria2 apagado?"
 msgid "aria2: gid was removed."
 msgstr "aria2: gid fue eliminado."
 
-#: uget/UgetPluginMega.c:173
+#: uget/UgetPluginMega.c:174
 msgid "Can't handle this MEGA URL."
 msgstr "No se puede gestionar esta URL de MEGA."
 
-#: uget/UgetPluginMega.c:217
+#: uget/UgetPluginMega.c:218
 msgid "Can't get download URL."
 msgstr "No se puede obtener la URL de descarga."
 
-#: uget/UgetPluginMega.c:677
+#: uget/UgetPluginMega.c:679
 msgid "decrypting file..."
 msgstr "descifrando archivo..."
 
-#: uget/UgetPluginMega.c:766
+#: uget/UgetPluginMega.c:768
 msgid "decryption completed"
 msgstr "descifrado completado"
 
@@ -301,130 +305,130 @@ msgstr "Gestor de descargas"
 msgid "translator-credits"
 msgstr "Victor Emmanuel"
 
-#: ui-gtk/UgtkApp-timeout.c:248
+#: ui-gtk/UgtkApp-timeout.c:251
 msgid "tasks"
 msgstr "tareas"
 
-#: ui-gtk/UgtkApp-timeout.c:373
+#: ui-gtk/UgtkApp-timeout.c:376
 msgid "New from Clipboard"
 msgstr "Nuevo desde el portapapeles"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:375 ui-gtk/UgtkApp.c:867 ui-gtk/UgtkMenubar-ui.c:79
+#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:882 ui-gtk/UgtkMenubar-ui.c:75
 msgid "New Download"
 msgstr "Nueva descarga"
 
-#: ui-gtk/UgtkApp-timeout.c:399 ui-gtk/UgtkApp.c:1647
-#: ui-gtk/UgtkSettingDialog.c:155
+#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1662
+#: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "Portapapeles"
 
-#: ui-gtk/UgtkApp-timeout.c:401 ui-gtk/UgtkSettingForm.c:333
+#: ui-gtk/UgtkApp-timeout.c:404 ui-gtk/UgtkSettingForm.c:334
 msgid "Command line"
 msgstr "Línea de comandos"
 
-#: ui-gtk/UgtkApp-timeout.c:786
+#: ui-gtk/UgtkApp-timeout.c:760
 msgid "Error Occurred"
 msgstr "Se ha producido un error"
 
-#: ui-gtk/UgtkApp-timeout.c:787
+#: ui-gtk/UgtkApp-timeout.c:761
 msgid "Error Occurred during downloading."
 msgstr "Se ha producido un error al descargar."
 
-#: ui-gtk/UgtkApp-timeout.c:788
+#: ui-gtk/UgtkApp-timeout.c:762
 msgid "Download Starting"
 msgstr "Iniciando descarga"
 
-#: ui-gtk/UgtkApp-timeout.c:789
+#: ui-gtk/UgtkApp-timeout.c:763
 msgid "Starting download queue."
 msgstr "Iniciando cola de descargas."
 
-#: ui-gtk/UgtkApp-timeout.c:790
+#: ui-gtk/UgtkApp-timeout.c:764
 msgid "Download Completed"
 msgstr "Descarga completa"
 
-#: ui-gtk/UgtkApp-timeout.c:791
+#: ui-gtk/UgtkApp-timeout.c:765
 msgid "All queuing downloads have been completed."
 msgstr "Todas las descargas en cola se han completado."
 
-#: ui-gtk/UgtkApp-ui.c:485
+#: ui-gtk/UgtkApp-ui.c:504
 msgid "Status"
 msgstr "Estado"
 
-#: ui-gtk/UgtkApp-ui.c:487 ui-gtk/UgtkMenubar-ui.c:184
-#: ui-gtk/UgtkMenubar-ui.c:192 ui-gtk/UgtkMenubar-ui.c:213
-#: ui-gtk/UgtkMenubar-ui.c:240 ui-gtk/UgtkNodeDialog.c:379
-#: ui-gtk/UgtkNodeDialog.c:439 ui-gtk/UgtkNodeDialog.c:441
+#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
+#: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
 #: ui-gtk/UgtkNodeView.c:733 ui-gtk/UgtkSummary.c:122
 msgid "Category"
 msgstr "Categoría"
 
-#: ui-gtk/UgtkApp-ui.c:589 ui-gtk/UgtkApp.c:1695 ui-gtk/UgtkMenubar-ui.c:247
-#: ui-gtk/UgtkMenubar-ui.c:1161
+#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "Nuevo"
 
-#: ui-gtk/UgtkApp-ui.c:593
+#: ui-gtk/UgtkApp-ui.c:612
 msgid "Create new download"
 msgstr "Crea una nueva descarga"
 
-#: ui-gtk/UgtkApp-ui.c:599 ui-gtk/UgtkApp.c:790 ui-gtk/UgtkMenubar-ui.c:80
-#: ui-gtk/UgtkMenubar-ui.c:229 ui-gtk/UgtkMenubar-ui.c:1140
+#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "Nueva categoría"
 
-#: ui-gtk/UgtkApp-ui.c:600 ui-gtk/UgtkApp.c:1640 ui-gtk/UgtkMenubar-ui.c:85
+#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "En masa del portapapeles"
 
-#: ui-gtk/UgtkApp-ui.c:601 ui-gtk/UgtkApp.c:1588 ui-gtk/UgtkMenubar-ui.c:86
+#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "Secuencia de URL's en masa"
 
-#: ui-gtk/UgtkApp-ui.c:605 ui-gtk/UgtkApp.c:1188
+#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "Nuevo Torrent"
 
-#: ui-gtk/UgtkApp-ui.c:606 ui-gtk/UgtkApp.c:1204
+#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "Nuevo metaenlace"
 
-#: ui-gtk/UgtkApp-ui.c:620
+#: ui-gtk/UgtkApp-ui.c:639
 msgid "Start"
 msgstr "Iniciar"
 
-#: ui-gtk/UgtkApp-ui.c:621 ui-gtk/UgtkMenubar-ui.c:260
-#: ui-gtk/UgtkMenubar-ui.c:1174
+#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "Pausar"
 
-#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkMenubar-ui.c:237
-#: ui-gtk/UgtkMenubar-ui.c:301 ui-gtk/UgtkMenubar-ui.c:1150
-#: ui-gtk/UgtkMenubar-ui.c:1215
+#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
+#: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "Propiedades"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkMenubar-ui.c:232
-#: ui-gtk/UgtkMenubar-ui.c:273 ui-gtk/UgtkMenubar-ui.c:1144
-#: ui-gtk/UgtkMenubar-ui.c:1187
+#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
+#: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "Subir una posición"
 
-#: ui-gtk/UgtkApp-ui.c:626 ui-gtk/UgtkMenubar-ui.c:233
-#: ui-gtk/UgtkMenubar-ui.c:274 ui-gtk/UgtkMenubar-ui.c:1145
-#: ui-gtk/UgtkMenubar-ui.c:1188
+#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
+#: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "Bajar una posición"
 
-#: ui-gtk/UgtkApp-ui.c:627
+#: ui-gtk/UgtkApp-ui.c:646
 msgid "Move Top"
 msgstr "Mover al principio de la lista"
 
-#: ui-gtk/UgtkApp-ui.c:628
+#: ui-gtk/UgtkApp-ui.c:647
 msgid "Move Bottom"
 msgstr "Mover al final de la lista"
 
-#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1307
+#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1322
 msgid "Failed to load category file."
 msgstr "Fallo al cargar archivo de categoría."
 
@@ -433,108 +437,131 @@ msgid "Failed to save settings and downloads in this folder:"
 msgstr ""
 "No se han podido guardar la configuración y las descargas en esta carpeta:"
 
-#: ui-gtk/UgtkApp.c:807
+#: ui-gtk/UgtkApp.c:822
 msgid "Copy - "
 msgstr "Copiar -"
 
-#: ui-gtk/UgtkApp.c:991
+#: ui-gtk/UgtkApp.c:1006
 msgid "Category Properties"
 msgstr "Propiedades de la categoría"
 
-#: ui-gtk/UgtkApp.c:1009
+#: ui-gtk/UgtkApp.c:1024
 msgid "Download Properties"
 msgstr "Propiedades de la descarga"
 
-#: ui-gtk/UgtkApp.c:1216
+#: ui-gtk/UgtkApp.c:1231
 msgid "Open Torrent file"
 msgstr "Abrir archivo Torrent"
 
-#: ui-gtk/UgtkApp.c:1222
+#: ui-gtk/UgtkApp.c:1237
 msgid "Torrent file (*.torrent)"
 msgstr "Archivo Torrent (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1242
+#: ui-gtk/UgtkApp.c:1257
 msgid "Open Metalink file"
 msgstr "Abrir archivo de metaenlace"
 
-#: ui-gtk/UgtkApp.c:1285
+#: ui-gtk/UgtkApp.c:1300
 msgid "Failed to save category file."
 msgstr "Fallo al guardar archivo de categoría."
 
-#: ui-gtk/UgtkApp.c:1318
+#: ui-gtk/UgtkApp.c:1333
 msgid "Save Category file"
 msgstr "Guardar archivo de Categoría"
 
-#: ui-gtk/UgtkApp.c:1337
+#: ui-gtk/UgtkApp.c:1352
 msgid "Open Category file"
 msgstr "Abrir archivo de Categoría"
 
-#: ui-gtk/UgtkApp.c:1343
+#: ui-gtk/UgtkApp.c:1358
 msgid "JSON file (*.json)"
 msgstr "Archivo JSON (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1409
+#: ui-gtk/UgtkApp.c:1424
 msgid "Link <A>"
 msgstr "Enlace <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1414
+#: ui-gtk/UgtkApp.c:1429
 msgid "Image <IMG>"
 msgstr "Imagen <IMG>"
 
-#: ui-gtk/UgtkApp.c:1464
+#: ui-gtk/UgtkApp.c:1479
 msgid "Text File"
 msgstr "Archivo de texto"
 
-#: ui-gtk/UgtkApp.c:1519
+#: ui-gtk/UgtkApp.c:1534
 msgid "Import URLs from HTML file"
 msgstr "Importar URLs de archivo HTML"
 
-#: ui-gtk/UgtkApp.c:1525
+#: ui-gtk/UgtkApp.c:1540
 msgid "HTML file (*.htm, *.html)"
 msgstr "Archivo HTML (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1545
+#: ui-gtk/UgtkApp.c:1560
 msgid "Import URLs from text file"
 msgstr "Importar URLs de archivo de texto"
 
-#: ui-gtk/UgtkApp.c:1551
+#: ui-gtk/UgtkApp.c:1566
 msgid "Plain text file"
 msgstr "Archivo de texto plano."
 
-#: ui-gtk/UgtkApp.c:1569
+#: ui-gtk/UgtkApp.c:1584
 msgid "Export URLs to text file"
 msgstr "Exportar URLs a un archivo de texto"
 
-#: ui-gtk/UgtkApp.c:1626
+#: ui-gtk/UgtkApp.c:1641
 msgid "No URLs found in clipboard."
 msgstr "No se encontraron URLs en el portapapeles."
 
-#: ui-gtk/UgtkApp.c:1635
+#: ui-gtk/UgtkApp.c:1650
 msgid "All URLs had existed."
 msgstr "Existían todas las URL."
 
-#: ui-gtk/UgtkApp.c:1718 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1733 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "Error"
 
-#: ui-gtk/UgtkApp.c:1720 ui-gtk/UgtkMenubar-ui.c:194 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1735 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "Mensaje"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1724 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:118 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:176
+#: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
+#: ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_Aceptar"
 
-#: ui-gtk/UgtkApp.c:1732 ui-gtk/UgtkMenubar-ui.c:171
+#: ui-gtk/UgtkApp.c:1751 ui-gtk/UgtkMenubar-ui.c:167
 msgid "Settings"
 msgstr "Configuración"
 
-#: ui-gtk/UgtkApp.c:1847
+#: ui-gtk/UgtkApp.c:1784
+msgid "This video needs yt-dlp"
+msgstr "Este vídeo necesita yt-dlp"
+
+#: ui-gtk/UgtkApp.c:1786
+msgid ""
+"uGet uses the free program yt-dlp to download videos from web pages. Open "
+"the settings to get it or to select where it is."
+msgstr "uGet utiliza el programa gratuito yt-dlp para descargar vídeos de páginas web. Abre la configuración para descargarlo o para seleccionar dónde se encuentra."
+
+#. cancel button
+#. OK & cancel buttons
+#: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
+#: ui-gtk/UgtkSettingDialog.c:175
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: ui-gtk/UgtkApp.c:1789
+msgid "Open _Settings"
+msgstr "_Abrir configuración"
+
+#: ui-gtk/UgtkApp.c:1878
 #, c-format
 msgid "Selected %d items"
 msgstr "%d elementos seleccionados"
@@ -548,14 +575,6 @@ msgstr "_Atrás"
 #: ui-gtk/UgtkBatchDialog.c:67
 msgid "_Forward"
 msgstr "_Adelante"
-
-#. cancel button
-#. OK & cancel buttons
-#: ui-gtk/UgtkBatchDialog.c:70 ui-gtk/UgtkConfirmDialog.c:132
-#: ui-gtk/UgtkFormatPicker.c:252 ui-gtk/UgtkNodeDialog.c:116
-#: ui-gtk/UgtkSelector.c:379 ui-gtk/UgtkSettingDialog.c:174
-msgid "_Cancel"
-msgstr "_Cancelar"
 
 #: ui-gtk/UgtkCategoryForm.c:59
 msgid "Category _name:"
@@ -673,7 +692,7 @@ msgstr "No volver a preguntar"
 msgid "_Link"
 msgstr "_Enlace"
 
-#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:719
+#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:718
 msgid "Fetch media stream formats from this URL"
 msgstr "Obtener formatos de flujo multimedia desde esta URL"
 
@@ -691,7 +710,7 @@ msgstr "Igual que en el servidor"
 msgid "_Folder:"
 msgstr "_Carpeta:"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1082
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
 msgid "Select Folder"
 msgstr "Seleccionar carpeta"
 
@@ -726,25 +745,25 @@ msgstr "Usuario:"
 msgid "Password:"
 msgstr "Contraseña:"
 
-#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:236
-#: ui-gtk/UgtkSettingForm.c:392
+#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:237
+#: ui-gtk/UgtkSettingForm.c:393
 msgid "Max download speed"
 msgstr "Velocidad de descarga máxima"
 
 #: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkDownloadForm.c:196
-#: ui-gtk/UgtkSettingForm.c:237 ui-gtk/UgtkSettingForm.c:393
+#: ui-gtk/UgtkSettingForm.c:238 ui-gtk/UgtkSettingForm.c:394
 msgid "0 means no limit"
 msgstr "0 significa que no hay límite"
 
 #: ui-gtk/UgtkDownloadForm.c:191 ui-gtk/UgtkDownloadForm.c:194
-#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:237
-#: ui-gtk/UgtkSettingForm.c:239 ui-gtk/UgtkSettingForm.c:393
-#: ui-gtk/UgtkSettingForm.c:395
+#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:238
+#: ui-gtk/UgtkSettingForm.c:240 ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkSettingForm.c:396
 msgid "KiB/s"
 msgstr "KiB/s"
 
-#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:238
-#: ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:239
+#: ui-gtk/UgtkSettingForm.c:395
 msgid "Max upload speed"
 msgstr "Velocidad de subida máxima"
 
@@ -786,7 +805,7 @@ msgstr "Agente de Usuario:"
 msgid "Cookie file:"
 msgstr "Archivo Cookie:"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1129
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
 msgid "Select Cookie File"
 msgstr "Seleccionar archivo cookie"
 
@@ -795,13 +814,13 @@ msgstr "Seleccionar archivo cookie"
 msgid "Post file:"
 msgstr "Archivo posteado:"
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1176
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
 msgid "Select Post File"
 msgstr "Selecccionar archivo posteado"
 
 #. ----------------------------------------------------
 #. Others
-#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:165
+#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:166
 msgid "Others"
 msgstr "Otros"
 
@@ -823,14 +842,14 @@ msgid ""
 "Warning: other people may be able to read or change the downloaded file and "
 "see your password."
 msgstr ""
-"Advertencia: es posible que otras personas puedan leer o modificar el archivo"
-" descargado y ver tu contraseña."
+"Advertencia: es posible que otras personas puedan leer o modificar el "
+"archivo descargado y ver tu contraseña."
 
-#: ui-gtk/UgtkDownloadForm.c:715
+#: ui-gtk/UgtkDownloadForm.c:714
 msgid "Media format selected. Click to choose a different one."
 msgstr "Formato multimedia seleccionado. Haz clic para elegir otro."
 
-#: ui-gtk/UgtkDownloadForm.c:940
+#: ui-gtk/UgtkDownloadForm.c:939
 msgid "Could not fetch media formats"
 msgstr "No se han podido obtener los formatos multimedia"
 
@@ -838,319 +857,327 @@ msgstr "No se han podido obtener los formatos multimedia"
 msgid "Select media format"
 msgstr "Selecciona el formato multimedia"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:146
+#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
 msgid "_Download"
 msgstr "_Descarga"
 
-#: ui-gtk/UgtkMenubar-ui.c:87
+#: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
 msgstr "Archivo de importación de texto (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:88
+#: ui-gtk/UgtkMenubar-ui.c:84
 msgid "HTML file import (.html)"
 msgstr "Archivo de importación HTML (.html)"
 
-#: ui-gtk/UgtkMenubar-ui.c:89
+#: ui-gtk/UgtkMenubar-ui.c:85
 msgid "Export to Text File (.txt)"
 msgstr "Exportar a archivo de texto(.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:90
+#: ui-gtk/UgtkMenubar-ui.c:86
 msgid "Batch Downloads"
 msgstr "Lote de descargas"
 
-#: ui-gtk/UgtkMenubar-ui.c:97
+#: ui-gtk/UgtkMenubar-ui.c:93
 msgid "Open category"
 msgstr "Abrir categoría"
 
-#: ui-gtk/UgtkMenubar-ui.c:98
+#: ui-gtk/UgtkMenubar-ui.c:94
 msgid "Save category as"
 msgstr "Guardar categoría como"
 
-#: ui-gtk/UgtkMenubar-ui.c:99
+#: ui-gtk/UgtkMenubar-ui.c:95
 msgid "Save all settings"
 msgstr "Guardar todos los ajustes"
 
-#: ui-gtk/UgtkMenubar-ui.c:105 ui-gtk/UgtkTrayIcon.c:510
+#: ui-gtk/UgtkMenubar-ui.c:101 ui-gtk/UgtkTrayIcon-win32.c:199
+#: ui-gtk/UgtkTrayIcon.c:510
 msgid "Offline Mode"
 msgstr "Modo sin conexión"
 
-#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkTrayIcon.c:513
+#: ui-gtk/UgtkMenubar-ui.c:107 ui-gtk/UgtkTrayIcon-win32.c:200
+#: ui-gtk/UgtkTrayIcon.c:513
 msgid "Quit"
 msgstr "Salir"
 
-#: ui-gtk/UgtkMenubar-ui.c:115 ui-gtk/UgtkSummary.c:107
+#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkSummary.c:107
 msgid "File"
 msgstr "Archivo"
 
 #. Clipboard options, skip/apply
-#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:101
-#: ui-gtk/UgtkTrayIcon.c:477
+#. Section 3: Setting toggles
+#: ui-gtk/UgtkMenubar-ui.c:120 ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkTrayIcon-win32.c:185 ui-gtk/UgtkTrayIcon.c:477
 msgid "Clipboard Monitor"
 msgstr "Monitoreo del portapapeles"
 
-#: ui-gtk/UgtkMenubar-ui.c:125 ui-gtk/UgtkTrayIcon.c:481
+#: ui-gtk/UgtkMenubar-ui.c:121 ui-gtk/UgtkTrayIcon-win32.c:186
+#: ui-gtk/UgtkTrayIcon.c:481
 msgid "Clipboard works quietly"
 msgstr "Portapapeles trabaja silenciosamente"
 
-#: ui-gtk/UgtkMenubar-ui.c:126 ui-gtk/UgtkTrayIcon.c:485
+#: ui-gtk/UgtkMenubar-ui.c:122 ui-gtk/UgtkTrayIcon-win32.c:187
+#: ui-gtk/UgtkTrayIcon.c:485
 msgid "Command-line works quietly"
 msgstr "Línea de comandos trabaja silenciosamente"
 
-#: ui-gtk/UgtkMenubar-ui.c:127 ui-gtk/UgtkTrayIcon.c:489
+#: ui-gtk/UgtkMenubar-ui.c:123 ui-gtk/UgtkTrayIcon-win32.c:188
+#: ui-gtk/UgtkTrayIcon.c:489
 msgid "Skip existing URI"
 msgstr "Saltar URI existente"
 
-#: ui-gtk/UgtkMenubar-ui.c:128 ui-gtk/UgtkSettingForm.c:183
-#: ui-gtk/UgtkTrayIcon.c:493
+#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkTrayIcon-win32.c:189 ui-gtk/UgtkTrayIcon.c:493
 msgid "Apply recent download settings"
 msgstr "Aplicar configuración de descargas recientes"
 
-#: ui-gtk/UgtkMenubar-ui.c:135
+#: ui-gtk/UgtkMenubar-ui.c:131
 msgid "Disable"
 msgstr "Deshabilitar"
 
-#: ui-gtk/UgtkMenubar-ui.c:139
+#: ui-gtk/UgtkMenubar-ui.c:135
 msgid "Hibernate"
 msgstr "Hibernar"
 
-#: ui-gtk/UgtkMenubar-ui.c:143
+#: ui-gtk/UgtkMenubar-ui.c:139
 msgid "Suspend"
 msgstr "Suspender"
 
-#: ui-gtk/UgtkMenubar-ui.c:147
+#: ui-gtk/UgtkMenubar-ui.c:143
 msgid "Shutdown"
 msgstr "Apagar"
 
-#: ui-gtk/UgtkMenubar-ui.c:151
+#: ui-gtk/UgtkMenubar-ui.c:147
 msgid "Reboot"
 msgstr "Reiniciar"
 
-#: ui-gtk/UgtkMenubar-ui.c:155
+#: ui-gtk/UgtkMenubar-ui.c:151
 msgid "Custom"
 msgstr "Personalizado"
 
-#: ui-gtk/UgtkMenubar-ui.c:160
+#: ui-gtk/UgtkMenubar-ui.c:156
 msgid "Remember"
 msgstr "Recordar esta elección"
 
-#: ui-gtk/UgtkMenubar-ui.c:161 ui-gtk/UgtkMenubar-ui.c:321
+#: ui-gtk/UgtkMenubar-ui.c:157 ui-gtk/UgtkMenubar-ui.c:317
 msgid "Help"
 msgstr "Ayuda"
 
-#: ui-gtk/UgtkMenubar-ui.c:164 ui-gtk/UgtkSettingForm.c:262
+#: ui-gtk/UgtkMenubar-ui.c:160 ui-gtk/UgtkSettingForm.c:263
 msgid "Completion Auto-Actions"
 msgstr "Al finalizar Acciones-Automáticas"
 
-#: ui-gtk/UgtkMenubar-ui.c:175
+#: ui-gtk/UgtkMenubar-ui.c:171
 msgid "Edit"
 msgstr "Editar"
 
-#: ui-gtk/UgtkMenubar-ui.c:182
+#: ui-gtk/UgtkMenubar-ui.c:178
 msgid "Toolbar"
 msgstr "Barra de herramientas"
 
-#: ui-gtk/UgtkMenubar-ui.c:183
+#: ui-gtk/UgtkMenubar-ui.c:179
 msgid "Statusbar"
 msgstr "Barra de estado"
 
-#: ui-gtk/UgtkMenubar-ui.c:185
+#: ui-gtk/UgtkMenubar-ui.c:181
 msgid "Summary"
 msgstr "Resumen"
 
-#: ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkNodeView.c:689
+#: ui-gtk/UgtkMenubar-ui.c:186 ui-gtk/UgtkNodeView.c:689
 #: ui-gtk/UgtkSummary.c:103
 msgid "Name"
 msgstr "Nombre"
 
-#: ui-gtk/UgtkMenubar-ui.c:191 ui-gtk/UgtkSummary.c:116
+#: ui-gtk/UgtkMenubar-ui.c:187 ui-gtk/UgtkSummary.c:116
 msgid "Folder"
 msgstr "Carpeta"
 
-#: ui-gtk/UgtkMenubar-ui.c:193 ui-gtk/UgtkMenubar-ui.c:214
-#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:387
+#: ui-gtk/UgtkMenubar-ui.c:189 ui-gtk/UgtkMenubar-ui.c:210
+#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:388
 #: ui-gtk/UgtkSummary.c:134
 msgid "URI"
 msgstr "URI"
 
-#: ui-gtk/UgtkMenubar-ui.c:195
+#: ui-gtk/UgtkMenubar-ui.c:191
 msgid "Summary Items"
 msgstr "Sumario de Ítems"
 
-#: ui-gtk/UgtkMenubar-ui.c:203 ui-gtk/UgtkNodeView.c:693
+#: ui-gtk/UgtkMenubar-ui.c:199 ui-gtk/UgtkNodeView.c:693
 msgid "Complete"
 msgstr "Completado"
 
-#: ui-gtk/UgtkMenubar-ui.c:204
+#: ui-gtk/UgtkMenubar-ui.c:200
 msgid "Total"
 msgstr "Total"
 
-#: ui-gtk/UgtkMenubar-ui.c:205
+#: ui-gtk/UgtkMenubar-ui.c:201
 msgid "Percent"
 msgstr "Porcentaje"
 
-#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:705
+#: ui-gtk/UgtkMenubar-ui.c:202 ui-gtk/UgtkNodeView.c:705
 msgid "Elapsed"
 msgstr "Transcurrido"
 
-#: ui-gtk/UgtkMenubar-ui.c:207
+#: ui-gtk/UgtkMenubar-ui.c:203
 msgid "Remaining"
 msgstr "Restante"
 
-#: ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkMenubar-ui.c:204 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkTrayIcon-win32.c:431
 msgid "Speed"
 msgstr "Velocidad"
 
-#: ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:205
 msgid "Upload Speed"
 msgstr "Velocidad de subida"
 
-#: ui-gtk/UgtkMenubar-ui.c:210 ui-gtk/UgtkNodeView.c:721
+#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:721
 msgid "Uploaded"
 msgstr "Subido"
 
-#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:725
+#: ui-gtk/UgtkMenubar-ui.c:207 ui-gtk/UgtkNodeView.c:725
 msgid "Ratio"
 msgstr "Tasa"
 
-#: ui-gtk/UgtkMenubar-ui.c:215 ui-gtk/UgtkNodeView.c:741
+#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:741
 msgid "Added On"
 msgstr "Añadido en"
 
-#: ui-gtk/UgtkMenubar-ui.c:216 ui-gtk/UgtkNodeView.c:745
+#: ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:745
 msgid "Completed On"
 msgstr "Completado en"
 
-#: ui-gtk/UgtkMenubar-ui.c:217
+#: ui-gtk/UgtkMenubar-ui.c:213
 msgid "Download Columns"
 msgstr "Columnas de descarga"
 
-#: ui-gtk/UgtkMenubar-ui.c:222
+#: ui-gtk/UgtkMenubar-ui.c:218
 msgid "View"
 msgstr "Ver"
 
-#: ui-gtk/UgtkMenubar-ui.c:230 ui-gtk/UgtkMenubar-ui.c:1141
+#: ui-gtk/UgtkMenubar-ui.c:226 ui-gtk/UgtkMenubar-ui.c:1137
 msgid "Delete Category"
 msgstr "Eliminar categoría"
 
-#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
+#: ui-gtk/UgtkMenubar-ui.c:244 ui-gtk/UgtkMenubar-ui.c:1158
 msgid "Delete Entry"
 msgstr "Eliminar Entrada"
 
-#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
+#: ui-gtk/UgtkMenubar-ui.c:245 ui-gtk/UgtkMenubar-ui.c:1159
 msgid "Delete Entry and File"
 msgstr "Eliminar Entrada y Archivo"
 
-#: ui-gtk/UgtkMenubar-ui.c:252 ui-gtk/UgtkMenubar-ui.c:1166
+#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
 msgid "Open"
 msgstr "Abrir"
 
-#: ui-gtk/UgtkMenubar-ui.c:253 ui-gtk/UgtkMenubar-ui.c:1167
+#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
 msgid "Open Containing Folder"
 msgstr "Abrir carpeta Contenedora"
 
-#: ui-gtk/UgtkMenubar-ui.c:258 ui-gtk/UgtkMenubar-ui.c:1172
+#: ui-gtk/UgtkMenubar-ui.c:254 ui-gtk/UgtkMenubar-ui.c:1168
 msgid "Force Start"
 msgstr "Forzar inicio"
 
-#: ui-gtk/UgtkMenubar-ui.c:259 ui-gtk/UgtkMenubar-ui.c:1173
+#: ui-gtk/UgtkMenubar-ui.c:255 ui-gtk/UgtkMenubar-ui.c:1169
 msgid "Runnable"
 msgstr "Ejecutar"
 
-#: ui-gtk/UgtkMenubar-ui.c:268 ui-gtk/UgtkMenubar-ui.c:1182
+#: ui-gtk/UgtkMenubar-ui.c:264 ui-gtk/UgtkMenubar-ui.c:1178
 msgid "Move To"
 msgstr "Mover a"
 
-#: ui-gtk/UgtkMenubar-ui.c:275 ui-gtk/UgtkMenubar-ui.c:1189
+#: ui-gtk/UgtkMenubar-ui.c:271 ui-gtk/UgtkMenubar-ui.c:1185
 msgid "Move to Top"
 msgstr "Mover al principio"
 
-#: ui-gtk/UgtkMenubar-ui.c:276 ui-gtk/UgtkMenubar-ui.c:1190
+#: ui-gtk/UgtkMenubar-ui.c:272 ui-gtk/UgtkMenubar-ui.c:1186
 msgid "Move to Bottom"
 msgstr "Mover al final"
 
-#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
+#: ui-gtk/UgtkMenubar-ui.c:279 ui-gtk/UgtkMenubar-ui.c:1193
 msgid "High"
 msgstr "Alta"
 
 #. colors
-#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
+#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
 #: ui-gtk/UgtkScheduleForm.c:124
 msgid "Normal"
 msgstr "Normal"
 
-#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
+#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
 msgid "Low"
 msgstr "Baja"
 
-#: ui-gtk/UgtkMenubar-ui.c:295 ui-gtk/UgtkMenubar-ui.c:1209
+#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
 msgid "Priority"
 msgstr "Prioridad"
 
-#: ui-gtk/UgtkMenubar-ui.c:305
+#: ui-gtk/UgtkMenubar-ui.c:301
 msgid "Download"
 msgstr "Descarga"
 
-#: ui-gtk/UgtkMenubar-ui.c:312
+#: ui-gtk/UgtkMenubar-ui.c:308
 msgid "Documentation"
 msgstr "Documentación"
 
-#: ui-gtk/UgtkMenubar-ui.c:313
+#: ui-gtk/UgtkMenubar-ui.c:309
 msgid "Report an Issue"
 msgstr "Informar de un problema"
 
-#: ui-gtk/UgtkMenubar-ui.c:314
+#: ui-gtk/UgtkMenubar-ui.c:310
 msgid "Check for Updates"
 msgstr "Comprobar actualizaciones"
 
-#: ui-gtk/UgtkMenubar-ui.c:317 ui-gtk/UgtkTrayIcon.c:502
+#: ui-gtk/UgtkMenubar-ui.c:313 ui-gtk/UgtkTrayIcon-win32.c:194
+#: ui-gtk/UgtkTrayIcon.c:502
 msgid "About"
 msgstr "Acerca de"
 
-#: ui-gtk/UgtkMenubar-ui.c:1226
+#: ui-gtk/UgtkMenubar-ui.c:1222
 msgid "Copy"
 msgstr "Copiar"
 
-#: ui-gtk/UgtkMenubar-ui.c:1227
+#: ui-gtk/UgtkMenubar-ui.c:1223
 msgid "Copy All"
 msgstr "Copiar todo"
 
-#: ui-gtk/UgtkMenubar-ui.c:1248 ui-gtk/UgtkMenubar.c:89
+#: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "sin nombre"
 
-#: ui-gtk/UgtkNodeDialog.c:204
+#: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"
 msgstr "URI ya existía"
 
-#: ui-gtk/UgtkNodeDialog.c:206
+#: ui-gtk/UgtkNodeDialog.c:207
 msgid "This URI had existed, are you sure to continue?"
 msgstr "Está URI ya existía, ¿esta seguro que desea continuar?"
 
-#: ui-gtk/UgtkNodeDialog.c:208
+#: ui-gtk/UgtkNodeDialog.c:209
 msgid "_No"
 msgstr "_No"
 
-#: ui-gtk/UgtkNodeDialog.c:208
+#: ui-gtk/UgtkNodeDialog.c:209
 msgid "_Yes"
 msgstr "_Sí"
 
-#: ui-gtk/UgtkNodeDialog.c:382
+#: ui-gtk/UgtkNodeDialog.c:383
 msgid "New downloads"
 msgstr "Nuevas descargas"
 
-#: ui-gtk/UgtkNodeDialog.c:382
+#: ui-gtk/UgtkNodeDialog.c:383
 msgid "General"
 msgstr "General"
 
-#: ui-gtk/UgtkNodeDialog.c:384
+#: ui-gtk/UgtkNodeDialog.c:385
 msgid "Login and proxy"
 msgstr "Inicio de sesión y proxy"
 
-#: ui-gtk/UgtkNodeDialog.c:386
+#: ui-gtk/UgtkNodeDialog.c:387
 msgid "Advanced"
 msgstr "Avanzado"
 
-#: ui-gtk/UgtkNodeDialog.c:420 ui-gtk/UgtkNodeView.c:169
+#: ui-gtk/UgtkNodeDialog.c:421 ui-gtk/UgtkNodeView.c:169
 #: ui-gtk/UgtkNodeView.c:543 ui-gtk/UgtkSummary.c:110
 msgid "unnamed"
 msgstr "sin nombre"
@@ -1196,7 +1223,7 @@ msgstr "Progreso"
 msgid "Left"
 msgstr "Restante"
 
-#: ui-gtk/UgtkNodeView.c:717
+#: ui-gtk/UgtkNodeView.c:717 ui-gtk/UgtkTrayIcon-win32.c:432
 msgid "Up Speed"
 msgstr "Aumentar velocidad"
 
@@ -1269,7 +1296,7 @@ msgid "Sun"
 msgstr "Domingo"
 
 #. Enable Scheduler
-#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:159
+#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:160
 msgid "Scheduler"
 msgstr "Planificador"
 
@@ -1381,62 +1408,58 @@ msgstr "Falta el carácter comodín (*) en el campo URI."
 msgid "No character in 'From' or 'To' entry."
 msgstr "No hay caracteres en la entrada 'Desde' o 'Hasta'."
 
-#: ui-gtk/UgtkSettingDialog.c:153
+#: ui-gtk/UgtkSettingDialog.c:154
 msgid "User Interface"
 msgstr "Interfaz de usuario"
 
-#: ui-gtk/UgtkSettingDialog.c:157
+#: ui-gtk/UgtkSettingDialog.c:158
 msgid "Bandwidth"
 msgstr "Ancho de banda"
 
-#: ui-gtk/UgtkSettingDialog.c:161 ui-gtk/UgtkSettingForm.c:376
+#: ui-gtk/UgtkSettingDialog.c:162 ui-gtk/UgtkSettingForm.c:377
 msgid "Plug-in"
 msgstr "Complemento"
 
-#: ui-gtk/UgtkSettingDialog.c:163 ui-gtk/UgtkSettingForm.c:537
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:573
 msgid "Media"
 msgstr "Multimedia"
 
-#: ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkSettingForm.c:103
 msgid "_Watch the clipboard for links"
 msgstr "_Activar monitor de portapapeles"
 
-#: ui-gtk/UgtkSettingForm.c:103
+#: ui-gtk/UgtkSettingForm.c:104
 msgid "Copied links open the download window"
 msgstr "Los enlaces copiados abren la ventana de descarga"
 
-#: ui-gtk/UgtkSettingForm.c:104
+#: ui-gtk/UgtkSettingForm.c:105
 msgid "_Add links without asking"
 msgstr "Incorporación _automática de enlaces copiados"
 
-#: ui-gtk/UgtkSettingForm.c:105
+#: ui-gtk/UgtkSettingForm.c:106
 msgid "_Include links of video pages"
 msgstr "_Incluir enlaces de páginas de vídeo"
 
-#: ui-gtk/UgtkSettingForm.c:106
-msgid "Requires yt-dlp"
-msgstr "Requiere yt-dlp"
-
 #. Nth category
 #. --category-index
-#: ui-gtk/UgtkSettingForm.c:108 ui-gtk/UgtkSettingForm.c:338
+#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
 msgid "Default category index"
 msgstr "Índice de categoría por defecto"
 
-#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
+#: ui-gtk/UgtkSettingForm.c:110 ui-gtk/UgtkSettingForm.c:340
 msgid "Adding to Nth category if no matched category."
 msgstr "Añadir a la categoría Nth si ninguna categoría coincide."
 
 #. file type pattern
-#: ui-gtk/UgtkSettingForm.c:113
+#: ui-gtk/UgtkSettingForm.c:114
 msgid "File types"
 msgstr "Tipos de archivo"
 
-#: ui-gtk/UgtkSettingForm.c:114
+#: ui-gtk/UgtkSettingForm.c:115
 msgid "Monitor clipboard for specified file types:"
 msgstr "Monitorear portapapeles para determinados tipos de archivos:"
 
-#: ui-gtk/UgtkSettingForm.c:115
+#: ui-gtk/UgtkSettingForm.c:116
 msgid ""
 "Separate the types with character '|'. You can use regular expressions here."
 msgstr ""
@@ -1444,198 +1467,206 @@ msgstr ""
 "regulares."
 
 #. Confirmation
-#: ui-gtk/UgtkSettingForm.c:158
+#: ui-gtk/UgtkSettingForm.c:159
 msgid "Confirmation"
 msgstr "Confirmación"
 
-#: ui-gtk/UgtkSettingForm.c:160
+#: ui-gtk/UgtkSettingForm.c:161
 msgid "Ask before quitting"
 msgstr "Mostrar diálogo de confirmación al salir"
 
-#: ui-gtk/UgtkSettingForm.c:162
+#: ui-gtk/UgtkSettingForm.c:163
 msgid "Ask before deleting files"
 msgstr "Confirmar eliminación de archivos"
 
 #. System Tray
-#: ui-gtk/UgtkSettingForm.c:164
+#: ui-gtk/UgtkSettingForm.c:165
 msgid "System Tray"
 msgstr "Bandeja del sistema"
 
-#: ui-gtk/UgtkSettingForm.c:166
+#: ui-gtk/UgtkSettingForm.c:167
 msgid "Always show tray icon"
 msgstr "Siempre mostrar icono en bandeja"
 
-#: ui-gtk/UgtkSettingForm.c:168
+#: ui-gtk/UgtkSettingForm.c:169
 msgid "Start in the tray"
 msgstr "Minimizar a la bandeja al inicio"
 
-#: ui-gtk/UgtkSettingForm.c:170
+#: ui-gtk/UgtkSettingForm.c:171
 msgid "Keep running when the window is closed"
 msgstr "Ocultar a la bandeja al cerrar la ventana"
 
-#: ui-gtk/UgtkSettingForm.c:171
+#: ui-gtk/UgtkSettingForm.c:172
 msgid "uGet stays in the tray"
 msgstr "uGet permanece en la bandeja del sistema"
 
 #. Notifications
-#: ui-gtk/UgtkSettingForm.c:173
+#: ui-gtk/UgtkSettingForm.c:174
 msgid "Notifications"
 msgstr "Notificaciones"
 
-#: ui-gtk/UgtkSettingForm.c:175
+#: ui-gtk/UgtkSettingForm.c:176
 msgid "Notify when a download starts"
 msgstr "Notificar inicio de descarga"
 
-#: ui-gtk/UgtkSettingForm.c:177
+#: ui-gtk/UgtkSettingForm.c:178
 msgid "Play a sound when a download is finished"
 msgstr "Sonido al finalizar la descarga"
 
 #. Others
-#: ui-gtk/UgtkSettingForm.c:179
+#: ui-gtk/UgtkSettingForm.c:180
 msgid "Downloads"
 msgstr "Descargas"
 
-#: ui-gtk/UgtkSettingForm.c:181
+#: ui-gtk/UgtkSettingForm.c:182
 msgid "Start in offline mode"
 msgstr "Habilitar modo fuera de línea al inicio"
 
-#: ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkSettingForm.c:185
 msgid "New downloads use the settings of the last one"
 msgstr "Las nuevas descargas utilizan la configuración de la última."
 
-#: ui-gtk/UgtkSettingForm.c:234
+#: ui-gtk/UgtkSettingForm.c:235
 msgid "Global speed limit"
 msgstr "Límite de velocidad global"
 
-#: ui-gtk/UgtkSettingForm.c:235
+#: ui-gtk/UgtkSettingForm.c:236
 msgid "These will affect all plug-ins."
 msgstr "Esto afectará a todos los complementos."
 
-#: ui-gtk/UgtkSettingForm.c:263
+#: ui-gtk/UgtkSettingForm.c:264
 msgid "Commands for the action \"Custom\" in the Edit menu."
 msgstr "Comandos para la acción «Personalizado» del menú «Editar»."
 
-#: ui-gtk/UgtkSettingForm.c:264
+#: ui-gtk/UgtkSettingForm.c:265
 msgid "Command"
 msgstr "Comando personalizado"
 
-#: ui-gtk/UgtkSettingForm.c:265
+#: ui-gtk/UgtkSettingForm.c:266
 msgid "Command after an error"
 msgstr "Comando personalizado en caso de error"
 
-#: ui-gtk/UgtkSettingForm.c:303
+#: ui-gtk/UgtkSettingForm.c:304
 msgid "Autosave"
 msgstr "Autoguardar"
 
-#: ui-gtk/UgtkSettingForm.c:305
+#: ui-gtk/UgtkSettingForm.c:306
 msgid "_Save downloads and settings regularly"
 msgstr "_Guardado periódico de las descargas y la configuración"
 
-#: ui-gtk/UgtkSettingForm.c:306
+#: ui-gtk/UgtkSettingForm.c:307
 msgid "_Interval:"
 msgstr "_Intervalo:"
 
-#: ui-gtk/UgtkSettingForm.c:307
+#: ui-gtk/UgtkSettingForm.c:308
 msgid "minutes"
 msgstr "minutos"
 
 #. --quiet
-#: ui-gtk/UgtkSettingForm.c:335
+#: ui-gtk/UgtkSettingForm.c:336
 msgid "Add downloads without asking"
 msgstr "Incorporación automática de descargas"
 
-#: ui-gtk/UgtkSettingForm.c:336
+#: ui-gtk/UgtkSettingForm.c:337
 msgid "Same as '--quiet'"
 msgstr "Igual que «--quiet»"
 
-#: ui-gtk/UgtkSettingForm.c:378
+#: ui-gtk/UgtkSettingForm.c:379
 msgid "Plug-in matching order:"
 msgstr "Complemento en orden correspondiente:"
 
-#: ui-gtk/UgtkSettingForm.c:379
+#: ui-gtk/UgtkSettingForm.c:380
 msgid "aria2 is needed for BitTorrent and Metalink"
 msgstr "Se necesita aria2 para BitTorrent y Metalink"
 
-#: ui-gtk/UgtkSettingForm.c:386
+#: ui-gtk/UgtkSettingForm.c:387
 msgid "Aria2 plug-in options"
 msgstr "Aria2 opciones del complemento"
 
-#: ui-gtk/UgtkSettingForm.c:388
+#: ui-gtk/UgtkSettingForm.c:389
 msgid "Secret token"
 msgstr "Token secreto"
 
 #. Speed Limits
-#: ui-gtk/UgtkSettingForm.c:391
+#: ui-gtk/UgtkSettingForm.c:392
 msgid "Global speed limit for aria2 only"
 msgstr "Límite de velocidad global solo para aria2"
 
 #. aria2 works on local device
-#: ui-gtk/UgtkSettingForm.c:398
+#: ui-gtk/UgtkSettingForm.c:399
 msgid "Launch aria2 on local device"
 msgstr "Ejecutar aria2 en dispositivo local"
 
-#: ui-gtk/UgtkSettingForm.c:399
+#: ui-gtk/UgtkSettingForm.c:400
 msgid "_Launch aria2 on startup"
 msgstr "_Ejecutar aria2 al inicio"
 
-#: ui-gtk/UgtkSettingForm.c:400
+#: ui-gtk/UgtkSettingForm.c:401
 msgid "_Shutdown aria2 on exit"
 msgstr "_Cerrar aria2 al salir"
 
-#: ui-gtk/UgtkSettingForm.c:403 ui-gtk/UgtkSettingForm.c:555
+#: ui-gtk/UgtkSettingForm.c:404 ui-gtk/UgtkSettingForm.c:591
 msgid "Path"
 msgstr "Ruta"
 
-#: ui-gtk/UgtkSettingForm.c:404
+#: ui-gtk/UgtkSettingForm.c:405
 msgid "Arguments"
 msgstr "Argumentos"
 
-#: ui-gtk/UgtkSettingForm.c:405
+#: ui-gtk/UgtkSettingForm.c:406
 msgid "You must restart uGet after modifying it."
 msgstr "Debe reiniciar uGet después de modificarlo."
 
-#: ui-gtk/UgtkSettingForm.c:513
+#: ui-gtk/UgtkSettingForm.c:518
 msgid "yt-dlp is ready to use."
 msgstr "yt-dlp está listo para usar."
 
-#: ui-gtk/UgtkSettingForm.c:516
+#: ui-gtk/UgtkSettingForm.c:519
 msgid "yt-dlp was not found. Install it or set its path above."
 msgstr "No se ha encontrado yt-dlp. Instálalo o configura su ruta más arriba."
 
-#: ui-gtk/UgtkSettingForm.c:527 ui-gtk/UgtkSettingForm.c:529
+#: ui-gtk/UgtkSettingForm.c:550 ui-gtk/UgtkSettingForm.c:596
+msgid "Select yt-dlp"
+msgstr "Selecciona yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:563 ui-gtk/UgtkSettingForm.c:565
 msgid "Best"
 msgstr "La mejor disponible"
 
-#: ui-gtk/UgtkSettingForm.c:539
+#: ui-gtk/UgtkSettingForm.c:575
 msgid "_Find videos in web pages"
 msgstr "Búsqueda de _vídeos en páginas web"
 
-#: ui-gtk/UgtkSettingForm.c:540
+#: ui-gtk/UgtkSettingForm.c:576
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
 msgstr ""
 "La lupa situada en el campo de enlace de una nueva descarga muestra los "
 "formatos disponibles"
 
-#: ui-gtk/UgtkSettingForm.c:544
+#: ui-gtk/UgtkSettingForm.c:580
 msgid "Format"
 msgstr "Formato"
 
-#: ui-gtk/UgtkSettingForm.c:546
+#: ui-gtk/UgtkSettingForm.c:582
 msgid "_Choose the best format automatically"
 msgstr "Selección _automática del mejor formato"
 
-#: ui-gtk/UgtkSettingForm.c:547
+#: ui-gtk/UgtkSettingForm.c:583
 msgid "Applies to pasted links"
 msgstr "Se aplica a los enlaces pegados"
 
-#: ui-gtk/UgtkSettingForm.c:549
+#: ui-gtk/UgtkSettingForm.c:585
 msgid "Max resolution:"
 msgstr "Resolución máxima:"
 
-#: ui-gtk/UgtkSettingForm.c:551
+#: ui-gtk/UgtkSettingForm.c:587
 msgid "Preferred container:"
 msgstr "Contenedor preferido:"
+
+#: ui-gtk/UgtkSettingForm.c:611
+msgid "Get yt-dlp"
+msgstr "Descargar yt-dlp"
 
 #: ui-gtk/UgtkSummary.c:59
 msgid "Select a download to see its details"
@@ -1649,27 +1680,30 @@ msgstr "No hay descargas"
 msgid "Copy a link, or choose New to add one."
 msgstr "Copie un enlace o elija «Nuevo» para añadir una descarga."
 
-#: ui-gtk/UgtkTrayIcon.c:461
+#. Section 1: Create downloads
+#: ui-gtk/UgtkTrayIcon-win32.c:175 ui-gtk/UgtkTrayIcon.c:461
 msgid "New Download..."
 msgstr "Nueva descarga..."
 
-#: ui-gtk/UgtkTrayIcon.c:463
+#: ui-gtk/UgtkTrayIcon-win32.c:176 ui-gtk/UgtkTrayIcon.c:463
 msgid "New Clipboard batch..."
 msgstr "Descargas nuevas en masa desde el portapapeles..."
 
 #. Section 2: Torrent/Metalink
-#: ui-gtk/UgtkTrayIcon.c:468
+#: ui-gtk/UgtkTrayIcon-win32.c:180 ui-gtk/UgtkTrayIcon.c:468
 msgid "New Torrent..."
 msgstr "Nuevo Torrent..."
 
-#: ui-gtk/UgtkTrayIcon.c:470
+#: ui-gtk/UgtkTrayIcon-win32.c:181 ui-gtk/UgtkTrayIcon.c:470
 msgid "New Metalink..."
 msgstr "Nuevo metaenlace..."
 
-#: ui-gtk/UgtkTrayIcon.c:500
+#. Section 4: Settings and About
+#: ui-gtk/UgtkTrayIcon-win32.c:193 ui-gtk/UgtkTrayIcon.c:500
 msgid "Settings..."
 msgstr "Configuración..."
 
-#: ui-gtk/UgtkTrayIcon.c:508
+#. Section 5: Window, Offline, Quit
+#: ui-gtk/UgtkTrayIcon-win32.c:198 ui-gtk/UgtkTrayIcon.c:508
 msgid "Show window"
 msgstr "Mostrar ventana"

@@ -6,6 +6,8 @@
 - Updated all translations and rewrote the Turkish one
 - Fixed downloads that failed or never ended when they were resumed after
   all data had been saved
+- YouTube links from 2.2.3, the command line and batches are downloaded with
+  yt-dlp. uGet helps to set it up if it is not installed
 - Restored the Windows build. It uses MSYS2, see `BUILDING.md`
 - Added an installer and a portable zip for Windows, created by
   `packaging/windows/make-dist.sh`

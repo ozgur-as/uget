@@ -564,6 +564,9 @@ void  ugtk_app_set_plugin_setting (UgtkApp* app, UgtkSetting* setting)
 
 	// External URL resolver path
 	uget_resolver_set_path (setting->resolver.path);
+	uget_resolver_set_enabled (setting->resolver.enable);
+	uget_resolver_set_preferred (setting->resolver.max_height,
+	                             setting->resolver.preferred_ext);
 
 //	app->aria2.remote_updated = FALSE;
 	ugtk_tray_icon_set_plugin_sensitive (&app->trayicon, sensitive);
@@ -1739,12 +1742,58 @@ void  ugtk_app_show_message (UgtkApp* app, gboolean is_error,
 	g_free (title);
 }
 
-void ugtk_app_open_settings(UgtkApp *app) {
-    if (app->dialogs.setting == NULL) {
-        app->dialogs.setting = (GtkWidget*) ugtk_setting_dialog_new(_("Settings"), (GtkWindow*)app->window.self);
-    }
-    ugtk_setting_dialog_set((UgtkSettingDialog*)app->dialogs.setting, &app->setting);
-    ugtk_setting_dialog_run((UgtkSettingDialog*)app->dialogs.setting, app);
+void  ugtk_app_open_settings_page (UgtkApp* app, GtkWindow* parent, int page)
+{
+	UgtkSettingDialog*  sdialog;
+
+	sdialog = (UgtkSettingDialog*) app->dialogs.setting;
+	if (sdialog == NULL) {
+		sdialog = ugtk_setting_dialog_new (_("Settings"), parent);
+		app->dialogs.setting = (GtkWidget*) sdialog;
+	}
+	ugtk_setting_dialog_set (sdialog, &app->setting);
+	ugtk_setting_dialog_set_page (sdialog, page);
+	ugtk_setting_dialog_run (sdialog, app);
+	if (page == UGTK_SETTING_PAGE_MEDIA)
+		gtk_widget_grab_focus (GTK_WIDGET (sdialog->resolver.path));
+}
+
+void  ugtk_app_open_settings (UgtkApp* app)
+{
+	ugtk_app_open_settings_page (app, app->window.self, UGTK_SETTING_PAGE_UI);
+}
+
+static void  on_need_resolver_response (GObject* source, GAsyncResult* result, gpointer app)
+{
+	GtkWindow*  parent;
+
+	parent = g_object_get_data (source, "parent");
+	if (gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG (source), result, NULL) == 1)
+		ugtk_app_open_settings_page (app, parent, UGTK_SETTING_PAGE_MEDIA);
+}
+
+gboolean  ugtk_app_need_resolver (UgtkApp* app, GtkWindow* parent)
+{
+	GtkAlertDialog*  alert;
+
+	// user may have installed it
+	uget_resolver_invalidate ();
+	if (uget_resolver_available ())
+		return FALSE;
+
+	alert = gtk_alert_dialog_new ("%s", _("This video needs yt-dlp"));
+	gtk_alert_dialog_set_detail (alert,
+			_("uGet uses the free program yt-dlp to download videos from web pages. "
+			  "Open the settings to get it or to select where it is."));
+	gtk_alert_dialog_set_buttons (alert,
+			(const char*[]){ _("_Cancel"), _("Open _Settings"), NULL });
+	gtk_alert_dialog_set_cancel_button (alert, 0);
+	gtk_alert_dialog_set_default_button (alert, 1);
+	g_object_set_data_full (G_OBJECT (alert), "parent",
+			g_object_ref (parent), g_object_unref);
+	gtk_alert_dialog_choose (alert, parent, NULL, on_need_resolver_response, app);
+	g_object_unref (alert);
+	return TRUE;
 }
 
 // -------------------------------------------------------
@@ -1777,36 +1826,6 @@ void  ugtk_clipboard_set_text (struct UgtkClipboard* clipboard, gchar* text)
 		gdk_clipboard_set_text (clipboard->self, text);
 }
 
-// Page of a video. Its media must be found by the resolver.
-static gboolean  uri_is_video_page (const char* uri)
-{
-	UgUri        uuri;
-	const char*  host;
-	const char*  path;
-	int          length;
-
-	if (uget_resolver_should_handle (uri) == 0)
-		return FALSE;
-	ug_uri_init (&uuri, uri);
-	length = ug_uri_host (&uuri, &host);
-	if (uuri.path < 0)
-		return FALSE;
-	path = uri + uuri.path;
-	if (path[0] == '/')
-		path++;
-
-	if (length == 8 && g_ascii_strncasecmp (host, "youtu.be", 8) == 0)
-		return path[0] != 0;
-	if ((length == 11 || (length > 11 && host[length - 12] == '.')) &&
-	    g_ascii_strncasecmp (host + length - 11, "youtube.com", 11) == 0)
-	{
-		return g_str_has_prefix (path, "watch?") ||
-		       g_str_has_prefix (path, "shorts/") ||
-		       g_str_has_prefix (path, "live/");
-	}
-	return FALSE;
-}
-
 GList* ugtk_clipboard_get_matched (struct UgtkClipboard* clipboard,
                                    const gchar* text, gboolean* is_page)
 {
@@ -1826,7 +1845,7 @@ GList* ugtk_clipboard_get_matched (struct UgtkClipboard* clipboard,
 	list = ugtk_uri_list_remove_scheme (list, "file");
 	// a single page can be opened in the download dialog
 	if (list && list->next == NULL && clipboard->website &&
-	    uri_is_video_page (list->data) && uget_resolver_available ())
+	    uget_resolver_is_video_page (list->data) && uget_resolver_available ())
 	{
 		*is_page = TRUE;
 		return list;

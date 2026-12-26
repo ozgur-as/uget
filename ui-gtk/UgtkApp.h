@@ -262,6 +262,10 @@ void  ugtk_app_show_message (UgtkApp* app, gboolean is_error,
                              const gchar* message);
 
 void  ugtk_app_open_settings (UgtkApp* app);
+// page: UgtkSettingDialogPage
+void  ugtk_app_open_settings_page (UgtkApp* app, GtkWindow* parent, int page);
+// If the external resolver is not found, ask the user to set it and return TRUE.
+gboolean  ugtk_app_need_resolver (UgtkApp* app, GtkWindow* parent);
 
 // --------------------------------------------------------
 // UgClipboard

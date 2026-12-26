@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: https://github.com/ozgur-as/uget/issues\n"
-"POT-Creation-Date: 2026-12-26 03:23+0300\n"
+"POT-Creation-Date: 2026-12-26 06:01+0300\n"
 "PO-Revision-Date: 2017-09-22 23:51+0000\n"
 "Last-Translator: ToMáš Marný\n"
 "Language-Team: Czech (http://www.transifex.com/uget/uget/language/cs/)\n"
@@ -23,11 +23,15 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 "X-Generator: tools/po-deepl-fill.py (DeepL) for entries added after 2.2\n"
 
-#: uget/UgetApp.c:135
+#: uget/UgetApp.c:136
 msgid "All Category"
 msgstr "Všechny kategorie"
 
-#: uget/UgetApp.c:1009
+#: uget/UgetApp.c:1004 ui-gtk/UgtkSettingForm.c:107
+msgid "Requires yt-dlp"
+msgstr "Vyžaduje yt-dlp"
+
+#: uget/UgetApp.c:1024
 msgid "MEGA links are not supported."
 msgstr "Odkazy MEGA nejsou podporovány."
 
@@ -42,7 +46,7 @@ msgid "Transmitting..."
 msgstr "Přenášení..."
 
 #. UGET_EVENT_NORMAL_TRANSMIT,
-#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:729
+#: uget/UgetEvent.c:60 ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:729
 msgid "Retry"
 msgstr "Opakovat"
 
@@ -161,8 +165,8 @@ msgid ""
 "aria2 saw the specified number of 'resource not found' error. See --max-file-"
 "not-found option"
 msgstr ""
-"Program aria2 zaznamenal zadaný počet chyb „zdroj nenalezen“. Viz volba "
-"--max-file-not-found"
+"Program aria2 zaznamenal zadaný počet chyb „zdroj nenalezen“. Viz volba --"
+"max-file-not-found"
 
 #: uget/UgetPluginAria2.c:283
 msgid "aria2: speed was too slow."
@@ -276,19 +280,19 @@ msgstr "Žádná odezva. Je aria2 vypnuta?"
 msgid "aria2: gid was removed."
 msgstr "aria2: gid byl odstraněn."
 
-#: uget/UgetPluginMega.c:173
+#: uget/UgetPluginMega.c:174
 msgid "Can't handle this MEGA URL."
 msgstr "Tuto URL adresu MEGA nelze zpracovat."
 
-#: uget/UgetPluginMega.c:217
+#: uget/UgetPluginMega.c:218
 msgid "Can't get download URL."
 msgstr "Nelze získat URL souboru ke stažení."
 
-#: uget/UgetPluginMega.c:677
+#: uget/UgetPluginMega.c:679
 msgid "decrypting file..."
 msgstr "dešifrování souboru..."
 
-#: uget/UgetPluginMega.c:766
+#: uget/UgetPluginMega.c:768
 msgid "decryption completed"
 msgstr "dešifrování dokončeno"
 
@@ -300,130 +304,130 @@ msgstr "Správce stahování"
 msgid "translator-credits"
 msgstr "Tomáš Marný, Alois Nešpor"
 
-#: ui-gtk/UgtkApp-timeout.c:248
+#: ui-gtk/UgtkApp-timeout.c:251
 msgid "tasks"
 msgstr "úkoly"
 
-#: ui-gtk/UgtkApp-timeout.c:373
+#: ui-gtk/UgtkApp-timeout.c:376
 msgid "New from Clipboard"
 msgstr "Nové ze schránky"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:375 ui-gtk/UgtkApp.c:867 ui-gtk/UgtkMenubar-ui.c:79
+#: ui-gtk/UgtkApp-timeout.c:378 ui-gtk/UgtkApp.c:882 ui-gtk/UgtkMenubar-ui.c:75
 msgid "New Download"
 msgstr "Nové stahování"
 
-#: ui-gtk/UgtkApp-timeout.c:399 ui-gtk/UgtkApp.c:1647
-#: ui-gtk/UgtkSettingDialog.c:155
+#: ui-gtk/UgtkApp-timeout.c:402 ui-gtk/UgtkApp.c:1662
+#: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "Schránka"
 
-#: ui-gtk/UgtkApp-timeout.c:401 ui-gtk/UgtkSettingForm.c:333
+#: ui-gtk/UgtkApp-timeout.c:404 ui-gtk/UgtkSettingForm.c:334
 msgid "Command line"
 msgstr "Příkazová řádka"
 
-#: ui-gtk/UgtkApp-timeout.c:786
+#: ui-gtk/UgtkApp-timeout.c:760
 msgid "Error Occurred"
 msgstr "Vyskytla se chyba"
 
-#: ui-gtk/UgtkApp-timeout.c:787
+#: ui-gtk/UgtkApp-timeout.c:761
 msgid "Error Occurred during downloading."
 msgstr "Vyskytla se chyba během stahování."
 
-#: ui-gtk/UgtkApp-timeout.c:788
+#: ui-gtk/UgtkApp-timeout.c:762
 msgid "Download Starting"
 msgstr "Stahování začalo"
 
-#: ui-gtk/UgtkApp-timeout.c:789
+#: ui-gtk/UgtkApp-timeout.c:763
 msgid "Starting download queue."
 msgstr "Začíná se stahovat fronta."
 
-#: ui-gtk/UgtkApp-timeout.c:790
+#: ui-gtk/UgtkApp-timeout.c:764
 msgid "Download Completed"
 msgstr "Stahování dokončeno"
 
-#: ui-gtk/UgtkApp-timeout.c:791
+#: ui-gtk/UgtkApp-timeout.c:765
 msgid "All queuing downloads have been completed."
 msgstr "Všechna stahovaní fronty byla dokončena."
 
-#: ui-gtk/UgtkApp-ui.c:485
+#: ui-gtk/UgtkApp-ui.c:504
 msgid "Status"
 msgstr "Stav"
 
-#: ui-gtk/UgtkApp-ui.c:487 ui-gtk/UgtkMenubar-ui.c:184
-#: ui-gtk/UgtkMenubar-ui.c:192 ui-gtk/UgtkMenubar-ui.c:213
-#: ui-gtk/UgtkMenubar-ui.c:240 ui-gtk/UgtkNodeDialog.c:379
-#: ui-gtk/UgtkNodeDialog.c:439 ui-gtk/UgtkNodeDialog.c:441
+#: ui-gtk/UgtkApp-ui.c:506 ui-gtk/UgtkMenubar-ui.c:180
+#: ui-gtk/UgtkMenubar-ui.c:188 ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:236 ui-gtk/UgtkNodeDialog.c:380
+#: ui-gtk/UgtkNodeDialog.c:440 ui-gtk/UgtkNodeDialog.c:442
 #: ui-gtk/UgtkNodeView.c:733 ui-gtk/UgtkSummary.c:122
 msgid "Category"
 msgstr "Kategorie"
 
-#: ui-gtk/UgtkApp-ui.c:589 ui-gtk/UgtkApp.c:1695 ui-gtk/UgtkMenubar-ui.c:247
-#: ui-gtk/UgtkMenubar-ui.c:1161
+#: ui-gtk/UgtkApp-ui.c:608 ui-gtk/UgtkApp.c:1710 ui-gtk/UgtkMenubar-ui.c:243
+#: ui-gtk/UgtkMenubar-ui.c:1157
 msgid "New"
 msgstr "Nový"
 
-#: ui-gtk/UgtkApp-ui.c:593
+#: ui-gtk/UgtkApp-ui.c:612
 msgid "Create new download"
 msgstr "Vytvořit nové stahování"
 
-#: ui-gtk/UgtkApp-ui.c:599 ui-gtk/UgtkApp.c:790 ui-gtk/UgtkMenubar-ui.c:80
-#: ui-gtk/UgtkMenubar-ui.c:229 ui-gtk/UgtkMenubar-ui.c:1140
+#: ui-gtk/UgtkApp-ui.c:618 ui-gtk/UgtkApp.c:805 ui-gtk/UgtkMenubar-ui.c:76
+#: ui-gtk/UgtkMenubar-ui.c:225 ui-gtk/UgtkMenubar-ui.c:1136
 msgid "New Category"
 msgstr "Nová kategorie"
 
-#: ui-gtk/UgtkApp-ui.c:600 ui-gtk/UgtkApp.c:1640 ui-gtk/UgtkMenubar-ui.c:85
+#: ui-gtk/UgtkApp-ui.c:619 ui-gtk/UgtkApp.c:1655 ui-gtk/UgtkMenubar-ui.c:81
 msgid "Clipboard batch"
 msgstr "Schránka hromadně"
 
-#: ui-gtk/UgtkApp-ui.c:601 ui-gtk/UgtkApp.c:1588 ui-gtk/UgtkMenubar-ui.c:86
+#: ui-gtk/UgtkApp-ui.c:620 ui-gtk/UgtkApp.c:1603 ui-gtk/UgtkMenubar-ui.c:82
 msgid "URL Sequence batch"
 msgstr "URL sekvence hromadně"
 
-#: ui-gtk/UgtkApp-ui.c:605 ui-gtk/UgtkApp.c:1188
+#: ui-gtk/UgtkApp-ui.c:624 ui-gtk/UgtkApp.c:1203
 msgid "New Torrent"
 msgstr "Nový torrent"
 
-#: ui-gtk/UgtkApp-ui.c:606 ui-gtk/UgtkApp.c:1204
+#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkApp.c:1219
 msgid "New Metalink"
 msgstr "Nový metalink"
 
-#: ui-gtk/UgtkApp-ui.c:620
+#: ui-gtk/UgtkApp-ui.c:639
 msgid "Start"
 msgstr "Spustit"
 
-#: ui-gtk/UgtkApp-ui.c:621 ui-gtk/UgtkMenubar-ui.c:260
-#: ui-gtk/UgtkMenubar-ui.c:1174
+#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkMenubar-ui.c:256
+#: ui-gtk/UgtkMenubar-ui.c:1170
 msgid "Pause"
 msgstr "Pozastaveno"
 
-#: ui-gtk/UgtkApp-ui.c:622 ui-gtk/UgtkMenubar-ui.c:237
-#: ui-gtk/UgtkMenubar-ui.c:301 ui-gtk/UgtkMenubar-ui.c:1150
-#: ui-gtk/UgtkMenubar-ui.c:1215
+#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkMenubar-ui.c:233
+#: ui-gtk/UgtkMenubar-ui.c:297 ui-gtk/UgtkMenubar-ui.c:1146
+#: ui-gtk/UgtkMenubar-ui.c:1211
 msgid "Properties"
 msgstr "Vlastnosti"
 
-#: ui-gtk/UgtkApp-ui.c:625 ui-gtk/UgtkMenubar-ui.c:232
-#: ui-gtk/UgtkMenubar-ui.c:273 ui-gtk/UgtkMenubar-ui.c:1144
-#: ui-gtk/UgtkMenubar-ui.c:1187
+#: ui-gtk/UgtkApp-ui.c:644 ui-gtk/UgtkMenubar-ui.c:228
+#: ui-gtk/UgtkMenubar-ui.c:269 ui-gtk/UgtkMenubar-ui.c:1140
+#: ui-gtk/UgtkMenubar-ui.c:1183
 msgid "Move Up"
 msgstr "Posunout o jednu pozici nahoru"
 
-#: ui-gtk/UgtkApp-ui.c:626 ui-gtk/UgtkMenubar-ui.c:233
-#: ui-gtk/UgtkMenubar-ui.c:274 ui-gtk/UgtkMenubar-ui.c:1145
-#: ui-gtk/UgtkMenubar-ui.c:1188
+#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkMenubar-ui.c:229
+#: ui-gtk/UgtkMenubar-ui.c:270 ui-gtk/UgtkMenubar-ui.c:1141
+#: ui-gtk/UgtkMenubar-ui.c:1184
 msgid "Move Down"
 msgstr "Posunout o jednu pozici dolů"
 
-#: ui-gtk/UgtkApp-ui.c:627
+#: ui-gtk/UgtkApp-ui.c:646
 msgid "Move Top"
 msgstr "Přesunout na samý začátek seznamu"
 
-#: ui-gtk/UgtkApp-ui.c:628
+#: ui-gtk/UgtkApp-ui.c:647
 msgid "Move Bottom"
 msgstr "Přesunout na samý konec seznamu"
 
-#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1307
+#: ui-gtk/UgtkApp.c:113 ui-gtk/UgtkApp.c:1322
 msgid "Failed to load category file."
 msgstr "Nepodařilo se otevřít soubor kategorií."
 
@@ -431,108 +435,131 @@ msgstr "Nepodařilo se otevřít soubor kategorií."
 msgid "Failed to save settings and downloads in this folder:"
 msgstr "Nastavení a stahování se nepodařilo uložit do této složky:"
 
-#: ui-gtk/UgtkApp.c:807
+#: ui-gtk/UgtkApp.c:822
 msgid "Copy - "
 msgstr "Kopírovat - "
 
-#: ui-gtk/UgtkApp.c:991
+#: ui-gtk/UgtkApp.c:1006
 msgid "Category Properties"
 msgstr "Vlastnosti kategorie"
 
-#: ui-gtk/UgtkApp.c:1009
+#: ui-gtk/UgtkApp.c:1024
 msgid "Download Properties"
 msgstr "Vlastnosti stahování"
 
-#: ui-gtk/UgtkApp.c:1216
+#: ui-gtk/UgtkApp.c:1231
 msgid "Open Torrent file"
 msgstr "Otevřít torrent soubor"
 
-#: ui-gtk/UgtkApp.c:1222
+#: ui-gtk/UgtkApp.c:1237
 msgid "Torrent file (*.torrent)"
 msgstr "Torrent soubor (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1242
+#: ui-gtk/UgtkApp.c:1257
 msgid "Open Metalink file"
 msgstr "Otevřít soubor metalinku"
 
-#: ui-gtk/UgtkApp.c:1285
+#: ui-gtk/UgtkApp.c:1300
 msgid "Failed to save category file."
 msgstr "Nepodařilo se uložit soubor kategorií."
 
-#: ui-gtk/UgtkApp.c:1318
+#: ui-gtk/UgtkApp.c:1333
 msgid "Save Category file"
 msgstr "Uložit soubor kategorií"
 
-#: ui-gtk/UgtkApp.c:1337
+#: ui-gtk/UgtkApp.c:1352
 msgid "Open Category file"
 msgstr "Otevřít soubor kategorií"
 
-#: ui-gtk/UgtkApp.c:1343
+#: ui-gtk/UgtkApp.c:1358
 msgid "JSON file (*.json)"
 msgstr "JSON soubor (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1409
+#: ui-gtk/UgtkApp.c:1424
 msgid "Link <A>"
 msgstr "Odkaz <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1414
+#: ui-gtk/UgtkApp.c:1429
 msgid "Image <IMG>"
 msgstr "Obrázek <IMG>"
 
-#: ui-gtk/UgtkApp.c:1464
+#: ui-gtk/UgtkApp.c:1479
 msgid "Text File"
 msgstr "Textový soubor"
 
-#: ui-gtk/UgtkApp.c:1519
+#: ui-gtk/UgtkApp.c:1534
 msgid "Import URLs from HTML file"
 msgstr "Importovat URL z HTML souboru"
 
-#: ui-gtk/UgtkApp.c:1525
+#: ui-gtk/UgtkApp.c:1540
 msgid "HTML file (*.htm, *.html)"
 msgstr "HTML soubor (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1545
+#: ui-gtk/UgtkApp.c:1560
 msgid "Import URLs from text file"
 msgstr "Importovat URL z textového souboru"
 
-#: ui-gtk/UgtkApp.c:1551
+#: ui-gtk/UgtkApp.c:1566
 msgid "Plain text file"
 msgstr "Prostý text"
 
-#: ui-gtk/UgtkApp.c:1569
+#: ui-gtk/UgtkApp.c:1584
 msgid "Export URLs to text file"
 msgstr "Exportovat URL do textového souboru"
 
-#: ui-gtk/UgtkApp.c:1626
+#: ui-gtk/UgtkApp.c:1641
 msgid "No URLs found in clipboard."
 msgstr "Ve schránce nebyla nalezena žádná URL adresa."
 
-#: ui-gtk/UgtkApp.c:1635
+#: ui-gtk/UgtkApp.c:1650
 msgid "All URLs had existed."
 msgstr "Všechny URL existují."
 
-#: ui-gtk/UgtkApp.c:1718 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1733 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "Chyba"
 
-#: ui-gtk/UgtkApp.c:1720 ui-gtk/UgtkMenubar-ui.c:194 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1735 ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "Zpráva"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1724 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkNodeDialog.c:118 ui-gtk/UgtkSelector.c:381
-#: ui-gtk/UgtkSettingDialog.c:176
+#: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkNodeDialog.c:119 ui-gtk/UgtkSelector.c:381
+#: ui-gtk/UgtkSettingDialog.c:177
 msgid "_OK"
 msgstr "_OK"
 
-#: ui-gtk/UgtkApp.c:1732 ui-gtk/UgtkMenubar-ui.c:171
+#: ui-gtk/UgtkApp.c:1751 ui-gtk/UgtkMenubar-ui.c:167
 msgid "Settings"
 msgstr "Nastavení"
 
-#: ui-gtk/UgtkApp.c:1847
+#: ui-gtk/UgtkApp.c:1784
+msgid "This video needs yt-dlp"
+msgstr "Toto video vyžaduje program yt-dlp"
+
+#: ui-gtk/UgtkApp.c:1786
+msgid ""
+"uGet uses the free program yt-dlp to download videos from web pages. Open "
+"the settings to get it or to select where it is."
+msgstr "uGet používá bezplatný program yt-dlp ke stahování videí z webových stránek. Otevřete nastavení, abyste jej získali nebo vybrali, kde se nachází."
+
+#. cancel button
+#. OK & cancel buttons
+#: ui-gtk/UgtkApp.c:1789 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:252
+#: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
+#: ui-gtk/UgtkSettingDialog.c:175
+msgid "_Cancel"
+msgstr "_Zrušit"
+
+#: ui-gtk/UgtkApp.c:1789
+msgid "Open _Settings"
+msgstr "_Otevřít nastavení"
+
+#: ui-gtk/UgtkApp.c:1878
 #, c-format
 msgid "Selected %d items"
 msgstr "Vybráno %d položek"
@@ -546,14 +573,6 @@ msgstr "_Zpět"
 #: ui-gtk/UgtkBatchDialog.c:67
 msgid "_Forward"
 msgstr "_Vpřed"
-
-#. cancel button
-#. OK & cancel buttons
-#: ui-gtk/UgtkBatchDialog.c:70 ui-gtk/UgtkConfirmDialog.c:132
-#: ui-gtk/UgtkFormatPicker.c:252 ui-gtk/UgtkNodeDialog.c:116
-#: ui-gtk/UgtkSelector.c:379 ui-gtk/UgtkSettingDialog.c:174
-msgid "_Cancel"
-msgstr "_Zrušit"
 
 #: ui-gtk/UgtkCategoryForm.c:59
 msgid "Category _name:"
@@ -671,7 +690,7 @@ msgstr "Neptat se znovu"
 msgid "_Link"
 msgstr "_Odkaz"
 
-#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:719
+#: ui-gtk/UgtkDownloadForm.c:120 ui-gtk/UgtkDownloadForm.c:718
 msgid "Fetch media stream formats from this URL"
 msgstr "Načíst formáty mediálních streamů z této URL adresy"
 
@@ -689,7 +708,7 @@ msgstr "Stejné jako na serveru"
 msgid "_Folder:"
 msgstr "_Složka:"
 
-#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1082
+#: ui-gtk/UgtkDownloadForm.c:136 ui-gtk/UgtkDownloadForm.c:1084
 msgid "Select Folder"
 msgstr "Vybrat složku"
 
@@ -724,25 +743,25 @@ msgstr "Uživatel:"
 msgid "Password:"
 msgstr "Heslo:"
 
-#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:236
-#: ui-gtk/UgtkSettingForm.c:392
+#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:237
+#: ui-gtk/UgtkSettingForm.c:393
 msgid "Max download speed"
 msgstr "Max. rychlost stahování"
 
 #: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkDownloadForm.c:196
-#: ui-gtk/UgtkSettingForm.c:237 ui-gtk/UgtkSettingForm.c:393
+#: ui-gtk/UgtkSettingForm.c:238 ui-gtk/UgtkSettingForm.c:394
 msgid "0 means no limit"
 msgstr "0 znamená bez omezení"
 
 #: ui-gtk/UgtkDownloadForm.c:191 ui-gtk/UgtkDownloadForm.c:194
-#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:237
-#: ui-gtk/UgtkSettingForm.c:239 ui-gtk/UgtkSettingForm.c:393
-#: ui-gtk/UgtkSettingForm.c:395
+#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:238
+#: ui-gtk/UgtkSettingForm.c:240 ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkSettingForm.c:396
 msgid "KiB/s"
 msgstr "KiB/s"
 
-#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:238
-#: ui-gtk/UgtkSettingForm.c:394
+#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:239
+#: ui-gtk/UgtkSettingForm.c:395
 msgid "Max upload speed"
 msgstr "Max. rychlost odesílání"
 
@@ -784,7 +803,7 @@ msgstr "Uživatelský klient:"
 msgid "Cookie file:"
 msgstr "Soubor cookie:"
 
-#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1129
+#: ui-gtk/UgtkDownloadForm.c:226 ui-gtk/UgtkDownloadForm.c:1131
 msgid "Select Cookie File"
 msgstr "Vyberte soubor cookie"
 
@@ -793,13 +812,13 @@ msgstr "Vyberte soubor cookie"
 msgid "Post file:"
 msgstr "Publikovat soubor:"
 
-#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1176
+#: ui-gtk/UgtkDownloadForm.c:234 ui-gtk/UgtkDownloadForm.c:1178
 msgid "Select Post File"
 msgstr "Vyberte publikovaný soubor"
 
 #. ----------------------------------------------------
 #. Others
-#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:165
+#: ui-gtk/UgtkDownloadForm.c:243 ui-gtk/UgtkSettingDialog.c:166
 msgid "Others"
 msgstr "Ostatní"
 
@@ -824,11 +843,11 @@ msgstr ""
 "Upozornění: ostatní osoby mohou být schopny přečíst nebo změnit stažený "
 "soubor a zjistit vaše heslo."
 
-#: ui-gtk/UgtkDownloadForm.c:715
+#: ui-gtk/UgtkDownloadForm.c:714
 msgid "Media format selected. Click to choose a different one."
 msgstr "Vybraný formát média. Kliknutím vyberte jiný."
 
-#: ui-gtk/UgtkDownloadForm.c:940
+#: ui-gtk/UgtkDownloadForm.c:939
 msgid "Could not fetch media formats"
 msgstr "Nelze načíst formáty médií"
 
@@ -836,319 +855,327 @@ msgstr "Nelze načíst formáty médií"
 msgid "Select media format"
 msgstr "Vyberte formát média"
 
-#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:146
+#: ui-gtk/UgtkFormatPicker.c:257 ui-gtk/UgtkNodeDialog.c:147
 msgid "_Download"
 msgstr "_Stahování"
 
-#: ui-gtk/UgtkMenubar-ui.c:87
+#: ui-gtk/UgtkMenubar-ui.c:83
 msgid "Text file import (.txt)"
 msgstr "Importovat textový soubor (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:88
+#: ui-gtk/UgtkMenubar-ui.c:84
 msgid "HTML file import (.html)"
 msgstr "Importovat HTML soubor (.html)"
 
-#: ui-gtk/UgtkMenubar-ui.c:89
+#: ui-gtk/UgtkMenubar-ui.c:85
 msgid "Export to Text File (.txt)"
 msgstr "Exportovat textový soubor (.txt)"
 
-#: ui-gtk/UgtkMenubar-ui.c:90
+#: ui-gtk/UgtkMenubar-ui.c:86
 msgid "Batch Downloads"
 msgstr "Dávková stahování"
 
-#: ui-gtk/UgtkMenubar-ui.c:97
+#: ui-gtk/UgtkMenubar-ui.c:93
 msgid "Open category"
 msgstr "Otevřít kategorii"
 
-#: ui-gtk/UgtkMenubar-ui.c:98
+#: ui-gtk/UgtkMenubar-ui.c:94
 msgid "Save category as"
 msgstr "Uložit kategorii jako"
 
-#: ui-gtk/UgtkMenubar-ui.c:99
+#: ui-gtk/UgtkMenubar-ui.c:95
 msgid "Save all settings"
 msgstr "Uložit veškeré nastavení"
 
-#: ui-gtk/UgtkMenubar-ui.c:105 ui-gtk/UgtkTrayIcon.c:510
+#: ui-gtk/UgtkMenubar-ui.c:101 ui-gtk/UgtkTrayIcon-win32.c:199
+#: ui-gtk/UgtkTrayIcon.c:510
 msgid "Offline Mode"
 msgstr "Offline režim"
 
-#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkTrayIcon.c:513
+#: ui-gtk/UgtkMenubar-ui.c:107 ui-gtk/UgtkTrayIcon-win32.c:200
+#: ui-gtk/UgtkTrayIcon.c:513
 msgid "Quit"
 msgstr "Ukončit"
 
-#: ui-gtk/UgtkMenubar-ui.c:115 ui-gtk/UgtkSummary.c:107
+#: ui-gtk/UgtkMenubar-ui.c:111 ui-gtk/UgtkSummary.c:107
 msgid "File"
 msgstr "Soubor"
 
 #. Clipboard options, skip/apply
-#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:101
-#: ui-gtk/UgtkTrayIcon.c:477
+#. Section 3: Setting toggles
+#: ui-gtk/UgtkMenubar-ui.c:120 ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkTrayIcon-win32.c:185 ui-gtk/UgtkTrayIcon.c:477
 msgid "Clipboard Monitor"
 msgstr "Monitor schránky"
 
-#: ui-gtk/UgtkMenubar-ui.c:125 ui-gtk/UgtkTrayIcon.c:481
+#: ui-gtk/UgtkMenubar-ui.c:121 ui-gtk/UgtkTrayIcon-win32.c:186
+#: ui-gtk/UgtkTrayIcon.c:481
 msgid "Clipboard works quietly"
 msgstr "Schránka pracuje tiše"
 
-#: ui-gtk/UgtkMenubar-ui.c:126 ui-gtk/UgtkTrayIcon.c:485
+#: ui-gtk/UgtkMenubar-ui.c:122 ui-gtk/UgtkTrayIcon-win32.c:187
+#: ui-gtk/UgtkTrayIcon.c:485
 msgid "Command-line works quietly"
 msgstr "Příkazový řádek pracuje tiše"
 
-#: ui-gtk/UgtkMenubar-ui.c:127 ui-gtk/UgtkTrayIcon.c:489
+#: ui-gtk/UgtkMenubar-ui.c:123 ui-gtk/UgtkTrayIcon-win32.c:188
+#: ui-gtk/UgtkTrayIcon.c:489
 msgid "Skip existing URI"
 msgstr "Přeskočit existující URI"
 
-#: ui-gtk/UgtkMenubar-ui.c:128 ui-gtk/UgtkSettingForm.c:183
-#: ui-gtk/UgtkTrayIcon.c:493
+#: ui-gtk/UgtkMenubar-ui.c:124 ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkTrayIcon-win32.c:189 ui-gtk/UgtkTrayIcon.c:493
 msgid "Apply recent download settings"
 msgstr "Použít nastavení posledního stahování"
 
-#: ui-gtk/UgtkMenubar-ui.c:135
+#: ui-gtk/UgtkMenubar-ui.c:131
 msgid "Disable"
 msgstr "Zakázat"
 
-#: ui-gtk/UgtkMenubar-ui.c:139
+#: ui-gtk/UgtkMenubar-ui.c:135
 msgid "Hibernate"
 msgstr "Hibernovat"
 
-#: ui-gtk/UgtkMenubar-ui.c:143
+#: ui-gtk/UgtkMenubar-ui.c:139
 msgid "Suspend"
 msgstr "Uspat"
 
-#: ui-gtk/UgtkMenubar-ui.c:147
+#: ui-gtk/UgtkMenubar-ui.c:143
 msgid "Shutdown"
 msgstr "Vypnutí"
 
-#: ui-gtk/UgtkMenubar-ui.c:151
+#: ui-gtk/UgtkMenubar-ui.c:147
 msgid "Reboot"
 msgstr "Restartovat"
 
-#: ui-gtk/UgtkMenubar-ui.c:155
+#: ui-gtk/UgtkMenubar-ui.c:151
 msgid "Custom"
 msgstr "Vlastní"
 
-#: ui-gtk/UgtkMenubar-ui.c:160
+#: ui-gtk/UgtkMenubar-ui.c:156
 msgid "Remember"
 msgstr "Zapamatovat tuto volbu"
 
-#: ui-gtk/UgtkMenubar-ui.c:161 ui-gtk/UgtkMenubar-ui.c:321
+#: ui-gtk/UgtkMenubar-ui.c:157 ui-gtk/UgtkMenubar-ui.c:317
 msgid "Help"
 msgstr "Nápověda"
 
-#: ui-gtk/UgtkMenubar-ui.c:164 ui-gtk/UgtkSettingForm.c:262
+#: ui-gtk/UgtkMenubar-ui.c:160 ui-gtk/UgtkSettingForm.c:263
 msgid "Completion Auto-Actions"
 msgstr "Dokončení automatických akcí"
 
-#: ui-gtk/UgtkMenubar-ui.c:175
+#: ui-gtk/UgtkMenubar-ui.c:171
 msgid "Edit"
 msgstr "Upravit"
 
-#: ui-gtk/UgtkMenubar-ui.c:182
+#: ui-gtk/UgtkMenubar-ui.c:178
 msgid "Toolbar"
 msgstr "Panel nástrojů"
 
-#: ui-gtk/UgtkMenubar-ui.c:183
+#: ui-gtk/UgtkMenubar-ui.c:179
 msgid "Statusbar"
 msgstr "Stavový řádek"
 
-#: ui-gtk/UgtkMenubar-ui.c:185
+#: ui-gtk/UgtkMenubar-ui.c:181
 msgid "Summary"
 msgstr "Shrnutí"
 
-#: ui-gtk/UgtkMenubar-ui.c:190 ui-gtk/UgtkNodeView.c:689
+#: ui-gtk/UgtkMenubar-ui.c:186 ui-gtk/UgtkNodeView.c:689
 #: ui-gtk/UgtkSummary.c:103
 msgid "Name"
 msgstr "Název"
 
-#: ui-gtk/UgtkMenubar-ui.c:191 ui-gtk/UgtkSummary.c:116
+#: ui-gtk/UgtkMenubar-ui.c:187 ui-gtk/UgtkSummary.c:116
 msgid "Folder"
 msgstr "Složka"
 
-#: ui-gtk/UgtkMenubar-ui.c:193 ui-gtk/UgtkMenubar-ui.c:214
-#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:387
+#: ui-gtk/UgtkMenubar-ui.c:189 ui-gtk/UgtkMenubar-ui.c:210
+#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:388
 #: ui-gtk/UgtkSummary.c:134
 msgid "URI"
 msgstr "URI"
 
-#: ui-gtk/UgtkMenubar-ui.c:195
+#: ui-gtk/UgtkMenubar-ui.c:191
 msgid "Summary Items"
 msgstr "Shrnutí položek"
 
-#: ui-gtk/UgtkMenubar-ui.c:203 ui-gtk/UgtkNodeView.c:693
+#: ui-gtk/UgtkMenubar-ui.c:199 ui-gtk/UgtkNodeView.c:693
 msgid "Complete"
 msgstr "Kompletní"
 
-#: ui-gtk/UgtkMenubar-ui.c:204
+#: ui-gtk/UgtkMenubar-ui.c:200
 msgid "Total"
 msgstr "Celkem"
 
-#: ui-gtk/UgtkMenubar-ui.c:205
+#: ui-gtk/UgtkMenubar-ui.c:201
 msgid "Percent"
 msgstr "Procenta"
 
-#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:705
+#: ui-gtk/UgtkMenubar-ui.c:202 ui-gtk/UgtkNodeView.c:705
 msgid "Elapsed"
 msgstr "Čas běhu"
 
-#: ui-gtk/UgtkMenubar-ui.c:207
+#: ui-gtk/UgtkMenubar-ui.c:203
 msgid "Remaining"
 msgstr "Zbývající"
 
-#: ui-gtk/UgtkMenubar-ui.c:208 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkMenubar-ui.c:204 ui-gtk/UgtkNodeView.c:713
+#: ui-gtk/UgtkTrayIcon-win32.c:431
 msgid "Speed"
 msgstr "Rychlost"
 
-#: ui-gtk/UgtkMenubar-ui.c:209
+#: ui-gtk/UgtkMenubar-ui.c:205
 msgid "Upload Speed"
 msgstr "Rychlost nahrávání"
 
-#: ui-gtk/UgtkMenubar-ui.c:210 ui-gtk/UgtkNodeView.c:721
+#: ui-gtk/UgtkMenubar-ui.c:206 ui-gtk/UgtkNodeView.c:721
 msgid "Uploaded"
 msgstr "Odesláno"
 
-#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:725
+#: ui-gtk/UgtkMenubar-ui.c:207 ui-gtk/UgtkNodeView.c:725
 msgid "Ratio"
 msgstr "Poměr"
 
-#: ui-gtk/UgtkMenubar-ui.c:215 ui-gtk/UgtkNodeView.c:741
+#: ui-gtk/UgtkMenubar-ui.c:211 ui-gtk/UgtkNodeView.c:741
 msgid "Added On"
 msgstr "Přidáno"
 
-#: ui-gtk/UgtkMenubar-ui.c:216 ui-gtk/UgtkNodeView.c:745
+#: ui-gtk/UgtkMenubar-ui.c:212 ui-gtk/UgtkNodeView.c:745
 msgid "Completed On"
 msgstr "Dokončeno"
 
-#: ui-gtk/UgtkMenubar-ui.c:217
+#: ui-gtk/UgtkMenubar-ui.c:213
 msgid "Download Columns"
 msgstr "Sloupec stahování"
 
-#: ui-gtk/UgtkMenubar-ui.c:222
+#: ui-gtk/UgtkMenubar-ui.c:218
 msgid "View"
 msgstr "Zobrazit"
 
-#: ui-gtk/UgtkMenubar-ui.c:230 ui-gtk/UgtkMenubar-ui.c:1141
+#: ui-gtk/UgtkMenubar-ui.c:226 ui-gtk/UgtkMenubar-ui.c:1137
 msgid "Delete Category"
 msgstr "Smazat kategorii"
 
-#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
+#: ui-gtk/UgtkMenubar-ui.c:244 ui-gtk/UgtkMenubar-ui.c:1158
 msgid "Delete Entry"
 msgstr "Smazat položku"
 
-#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
+#: ui-gtk/UgtkMenubar-ui.c:245 ui-gtk/UgtkMenubar-ui.c:1159
 msgid "Delete Entry and File"
 msgstr "Smazat položku a soubor"
 
-#: ui-gtk/UgtkMenubar-ui.c:252 ui-gtk/UgtkMenubar-ui.c:1166
+#: ui-gtk/UgtkMenubar-ui.c:248 ui-gtk/UgtkMenubar-ui.c:1162
 msgid "Open"
 msgstr "Otevřít"
 
-#: ui-gtk/UgtkMenubar-ui.c:253 ui-gtk/UgtkMenubar-ui.c:1167
+#: ui-gtk/UgtkMenubar-ui.c:249 ui-gtk/UgtkMenubar-ui.c:1163
 msgid "Open Containing Folder"
 msgstr "Otevřít cílovou složku"
 
-#: ui-gtk/UgtkMenubar-ui.c:258 ui-gtk/UgtkMenubar-ui.c:1172
+#: ui-gtk/UgtkMenubar-ui.c:254 ui-gtk/UgtkMenubar-ui.c:1168
 msgid "Force Start"
 msgstr "Vynutit start"
 
-#: ui-gtk/UgtkMenubar-ui.c:259 ui-gtk/UgtkMenubar-ui.c:1173
+#: ui-gtk/UgtkMenubar-ui.c:255 ui-gtk/UgtkMenubar-ui.c:1169
 msgid "Runnable"
 msgstr "Běžící"
 
-#: ui-gtk/UgtkMenubar-ui.c:268 ui-gtk/UgtkMenubar-ui.c:1182
+#: ui-gtk/UgtkMenubar-ui.c:264 ui-gtk/UgtkMenubar-ui.c:1178
 msgid "Move To"
 msgstr "Přesunout do"
 
-#: ui-gtk/UgtkMenubar-ui.c:275 ui-gtk/UgtkMenubar-ui.c:1189
+#: ui-gtk/UgtkMenubar-ui.c:271 ui-gtk/UgtkMenubar-ui.c:1185
 msgid "Move to Top"
 msgstr "Přesunout na začátek"
 
-#: ui-gtk/UgtkMenubar-ui.c:276 ui-gtk/UgtkMenubar-ui.c:1190
+#: ui-gtk/UgtkMenubar-ui.c:272 ui-gtk/UgtkMenubar-ui.c:1186
 msgid "Move to Bottom"
 msgstr "Přesunout na konec"
 
-#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
+#: ui-gtk/UgtkMenubar-ui.c:279 ui-gtk/UgtkMenubar-ui.c:1193
 msgid "High"
 msgstr "Vysoká"
 
 #. colors
-#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
+#: ui-gtk/UgtkMenubar-ui.c:283 ui-gtk/UgtkMenubar-ui.c:1197
 #: ui-gtk/UgtkScheduleForm.c:124
 msgid "Normal"
 msgstr "Normální"
 
-#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
+#: ui-gtk/UgtkMenubar-ui.c:287 ui-gtk/UgtkMenubar-ui.c:1201
 msgid "Low"
 msgstr "Nízká"
 
-#: ui-gtk/UgtkMenubar-ui.c:295 ui-gtk/UgtkMenubar-ui.c:1209
+#: ui-gtk/UgtkMenubar-ui.c:291 ui-gtk/UgtkMenubar-ui.c:1205
 msgid "Priority"
 msgstr "Priorita"
 
-#: ui-gtk/UgtkMenubar-ui.c:305
+#: ui-gtk/UgtkMenubar-ui.c:301
 msgid "Download"
 msgstr "Stahování"
 
-#: ui-gtk/UgtkMenubar-ui.c:312
+#: ui-gtk/UgtkMenubar-ui.c:308
 msgid "Documentation"
 msgstr "Dokumentace"
 
-#: ui-gtk/UgtkMenubar-ui.c:313
+#: ui-gtk/UgtkMenubar-ui.c:309
 msgid "Report an Issue"
 msgstr "Nahlásit problém"
 
-#: ui-gtk/UgtkMenubar-ui.c:314
+#: ui-gtk/UgtkMenubar-ui.c:310
 msgid "Check for Updates"
 msgstr "Zkontrolovat aktualizace"
 
-#: ui-gtk/UgtkMenubar-ui.c:317 ui-gtk/UgtkTrayIcon.c:502
+#: ui-gtk/UgtkMenubar-ui.c:313 ui-gtk/UgtkTrayIcon-win32.c:194
+#: ui-gtk/UgtkTrayIcon.c:502
 msgid "About"
 msgstr "O aplikaci"
 
-#: ui-gtk/UgtkMenubar-ui.c:1226
+#: ui-gtk/UgtkMenubar-ui.c:1222
 msgid "Copy"
 msgstr "Kopírovat"
 
-#: ui-gtk/UgtkMenubar-ui.c:1227
+#: ui-gtk/UgtkMenubar-ui.c:1223
 msgid "Copy All"
 msgstr "Kopírovat vše"
 
-#: ui-gtk/UgtkMenubar-ui.c:1248 ui-gtk/UgtkMenubar.c:89
+#: ui-gtk/UgtkMenubar-ui.c:1244 ui-gtk/UgtkMenubar.c:92
 msgid "Unnamed"
 msgstr "bezejmenný"
 
-#: ui-gtk/UgtkNodeDialog.c:204
+#: ui-gtk/UgtkNodeDialog.c:205
 msgid "URI had existed"
 msgstr "URI existuje"
 
-#: ui-gtk/UgtkNodeDialog.c:206
+#: ui-gtk/UgtkNodeDialog.c:207
 msgid "This URI had existed, are you sure to continue?"
 msgstr "Toto URI existuje, chcete opravdu pokračovat?"
 
-#: ui-gtk/UgtkNodeDialog.c:208
+#: ui-gtk/UgtkNodeDialog.c:209
 msgid "_No"
 msgstr "_Ne"
 
-#: ui-gtk/UgtkNodeDialog.c:208
+#: ui-gtk/UgtkNodeDialog.c:209
 msgid "_Yes"
 msgstr "_Ano"
 
-#: ui-gtk/UgtkNodeDialog.c:382
+#: ui-gtk/UgtkNodeDialog.c:383
 msgid "New downloads"
 msgstr "Nová stahování"
 
-#: ui-gtk/UgtkNodeDialog.c:382
+#: ui-gtk/UgtkNodeDialog.c:383
 msgid "General"
 msgstr "Hlavní"
 
-#: ui-gtk/UgtkNodeDialog.c:384
+#: ui-gtk/UgtkNodeDialog.c:385
 msgid "Login and proxy"
 msgstr "Přihlášení a proxy"
 
-#: ui-gtk/UgtkNodeDialog.c:386
+#: ui-gtk/UgtkNodeDialog.c:387
 msgid "Advanced"
 msgstr "Pokročilé"
 
-#: ui-gtk/UgtkNodeDialog.c:420 ui-gtk/UgtkNodeView.c:169
+#: ui-gtk/UgtkNodeDialog.c:421 ui-gtk/UgtkNodeView.c:169
 #: ui-gtk/UgtkNodeView.c:543 ui-gtk/UgtkSummary.c:110
 msgid "unnamed"
 msgstr "bezejmenný"
@@ -1194,7 +1221,7 @@ msgstr "Průběh"
 msgid "Left"
 msgstr "Zbývá"
 
-#: ui-gtk/UgtkNodeView.c:717
+#: ui-gtk/UgtkNodeView.c:717 ui-gtk/UgtkTrayIcon-win32.c:432
 msgid "Up Speed"
 msgstr "Rychl. odes."
 
@@ -1267,7 +1294,7 @@ msgid "Sun"
 msgstr "Ne"
 
 #. Enable Scheduler
-#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:159
+#: ui-gtk/UgtkScheduleForm.c:101 ui-gtk/UgtkSettingDialog.c:160
 msgid "Scheduler"
 msgstr "Plánovač"
 
@@ -1379,258 +1406,262 @@ msgstr "V poli URI chybí zástupný znak (*)."
 msgid "No character in 'From' or 'To' entry."
 msgstr "Žádné znaky v položkách 'Od' nebo 'Do'."
 
-#: ui-gtk/UgtkSettingDialog.c:153
+#: ui-gtk/UgtkSettingDialog.c:154
 msgid "User Interface"
 msgstr "Uživatelské rozhraní"
 
-#: ui-gtk/UgtkSettingDialog.c:157
+#: ui-gtk/UgtkSettingDialog.c:158
 msgid "Bandwidth"
 msgstr "Šířka pásma"
 
-#: ui-gtk/UgtkSettingDialog.c:161 ui-gtk/UgtkSettingForm.c:376
+#: ui-gtk/UgtkSettingDialog.c:162 ui-gtk/UgtkSettingForm.c:377
 msgid "Plug-in"
 msgstr "Zásuvný modul"
 
-#: ui-gtk/UgtkSettingDialog.c:163 ui-gtk/UgtkSettingForm.c:537
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:573
 msgid "Media"
 msgstr "Média"
 
-#: ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkSettingForm.c:103
 msgid "_Watch the clipboard for links"
 msgstr "_Zapnout monitor schránky"
 
-#: ui-gtk/UgtkSettingForm.c:103
+#: ui-gtk/UgtkSettingForm.c:104
 msgid "Copied links open the download window"
 msgstr "Zkopírované odkazy otevřou okno pro stahování"
 
-#: ui-gtk/UgtkSettingForm.c:104
+#: ui-gtk/UgtkSettingForm.c:105
 msgid "_Add links without asking"
 msgstr "_Automatické přidávání zkopírovaných odkazů"
 
-#: ui-gtk/UgtkSettingForm.c:105
+#: ui-gtk/UgtkSettingForm.c:106
 msgid "_Include links of video pages"
 msgstr "_Zahrnout odkazy na stránky s videi"
 
-#: ui-gtk/UgtkSettingForm.c:106
-msgid "Requires yt-dlp"
-msgstr "Vyžaduje yt-dlp"
-
 #. Nth category
 #. --category-index
-#: ui-gtk/UgtkSettingForm.c:108 ui-gtk/UgtkSettingForm.c:338
+#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
 msgid "Default category index"
 msgstr "Výchozí index kategorií"
 
-#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:339
+#: ui-gtk/UgtkSettingForm.c:110 ui-gtk/UgtkSettingForm.c:340
 msgid "Adding to Nth category if no matched category."
 msgstr "Přidat do Nth kategorie, pokud není žádná odpovídající kategorie."
 
 #. file type pattern
-#: ui-gtk/UgtkSettingForm.c:113
+#: ui-gtk/UgtkSettingForm.c:114
 msgid "File types"
 msgstr "Typy souborů"
 
-#: ui-gtk/UgtkSettingForm.c:114
+#: ui-gtk/UgtkSettingForm.c:115
 msgid "Monitor clipboard for specified file types:"
 msgstr "Monitorovat schránku pro stanovené typy souboru:"
 
-#: ui-gtk/UgtkSettingForm.c:115
+#: ui-gtk/UgtkSettingForm.c:116
 msgid ""
 "Separate the types with character '|'. You can use regular expressions here."
 msgstr "Rozdělte typy znakem '|'. Můžete použít regulární výrazy."
 
 #. Confirmation
-#: ui-gtk/UgtkSettingForm.c:158
+#: ui-gtk/UgtkSettingForm.c:159
 msgid "Confirmation"
 msgstr "Potvrzení"
 
-#: ui-gtk/UgtkSettingForm.c:160
+#: ui-gtk/UgtkSettingForm.c:161
 msgid "Ask before quitting"
 msgstr "Zobrazit potvrzovací dialog při ukončení"
 
-#: ui-gtk/UgtkSettingForm.c:162
+#: ui-gtk/UgtkSettingForm.c:163
 msgid "Ask before deleting files"
 msgstr "Potvrdit při mazání souborů"
 
 #. System Tray
-#: ui-gtk/UgtkSettingForm.c:164
+#: ui-gtk/UgtkSettingForm.c:165
 msgid "System Tray"
 msgstr "Systémová lišta"
 
-#: ui-gtk/UgtkSettingForm.c:166
+#: ui-gtk/UgtkSettingForm.c:167
 msgid "Always show tray icon"
 msgstr "Vždy zobrazit ikonu v oznamovací oblasti"
 
-#: ui-gtk/UgtkSettingForm.c:168
+#: ui-gtk/UgtkSettingForm.c:169
 msgid "Start in the tray"
 msgstr "Při startu minimalizovat do oznamovací oblasti"
 
-#: ui-gtk/UgtkSettingForm.c:170
+#: ui-gtk/UgtkSettingForm.c:171
 msgid "Keep running when the window is closed"
 msgstr "Při zavření okna minimalizovat do lišty"
 
-#: ui-gtk/UgtkSettingForm.c:171
+#: ui-gtk/UgtkSettingForm.c:172
 msgid "uGet stays in the tray"
 msgstr "uGet zůstává v systémové liště"
 
 #. Notifications
-#: ui-gtk/UgtkSettingForm.c:173
+#: ui-gtk/UgtkSettingForm.c:174
 msgid "Notifications"
 msgstr "Oznámení"
 
-#: ui-gtk/UgtkSettingForm.c:175
+#: ui-gtk/UgtkSettingForm.c:176
 msgid "Notify when a download starts"
 msgstr "Signalizace startu stahování"
 
-#: ui-gtk/UgtkSettingForm.c:177
+#: ui-gtk/UgtkSettingForm.c:178
 msgid "Play a sound when a download is finished"
 msgstr "Zvuk po dokončení stahování"
 
 #. Others
-#: ui-gtk/UgtkSettingForm.c:179
+#: ui-gtk/UgtkSettingForm.c:180
 msgid "Downloads"
 msgstr "Stahování"
 
-#: ui-gtk/UgtkSettingForm.c:181
+#: ui-gtk/UgtkSettingForm.c:182
 msgid "Start in offline mode"
 msgstr "Při startu aktivovat offline režim"
 
-#: ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkSettingForm.c:185
 msgid "New downloads use the settings of the last one"
 msgstr "Nové stahování používá nastavení posledního stahování"
 
-#: ui-gtk/UgtkSettingForm.c:234
+#: ui-gtk/UgtkSettingForm.c:235
 msgid "Global speed limit"
 msgstr "Globální limit rychlosti"
 
-#: ui-gtk/UgtkSettingForm.c:235
+#: ui-gtk/UgtkSettingForm.c:236
 msgid "These will affect all plug-ins."
 msgstr "To bude mít vliv na všechny zásuvné moduly."
 
-#: ui-gtk/UgtkSettingForm.c:263
+#: ui-gtk/UgtkSettingForm.c:264
 msgid "Commands for the action \"Custom\" in the Edit menu."
 msgstr "Příkazy pro akci „Vlastní“ v nabídce „Upravit“."
 
-#: ui-gtk/UgtkSettingForm.c:264
+#: ui-gtk/UgtkSettingForm.c:265
 msgid "Command"
 msgstr "Vlastní příkaz"
 
-#: ui-gtk/UgtkSettingForm.c:265
+#: ui-gtk/UgtkSettingForm.c:266
 msgid "Command after an error"
 msgstr "Vlastní příkaz v případě chyby"
 
-#: ui-gtk/UgtkSettingForm.c:303
+#: ui-gtk/UgtkSettingForm.c:304
 msgid "Autosave"
 msgstr "Automatické uložení"
 
-#: ui-gtk/UgtkSettingForm.c:305
+#: ui-gtk/UgtkSettingForm.c:306
 msgid "_Save downloads and settings regularly"
 msgstr "_Pravidelné ukládání stahování a nastavení"
 
-#: ui-gtk/UgtkSettingForm.c:306
+#: ui-gtk/UgtkSettingForm.c:307
 msgid "_Interval:"
 msgstr "_Interval:"
 
-#: ui-gtk/UgtkSettingForm.c:307
+#: ui-gtk/UgtkSettingForm.c:308
 msgid "minutes"
 msgstr "minut"
 
 #. --quiet
-#: ui-gtk/UgtkSettingForm.c:335
+#: ui-gtk/UgtkSettingForm.c:336
 msgid "Add downloads without asking"
 msgstr "Automatické přidávání stahování"
 
-#: ui-gtk/UgtkSettingForm.c:336
+#: ui-gtk/UgtkSettingForm.c:337
 msgid "Same as '--quiet'"
 msgstr "Stejné jako „--quiet“"
 
-#: ui-gtk/UgtkSettingForm.c:378
+#: ui-gtk/UgtkSettingForm.c:379
 msgid "Plug-in matching order:"
 msgstr "Zásuvný modul odpovídající zadání:"
 
-#: ui-gtk/UgtkSettingForm.c:379
+#: ui-gtk/UgtkSettingForm.c:380
 msgid "aria2 is needed for BitTorrent and Metalink"
 msgstr "Pro BitTorrent a Metalink je potřeba aria2"
 
-#: ui-gtk/UgtkSettingForm.c:386
+#: ui-gtk/UgtkSettingForm.c:387
 msgid "Aria2 plug-in options"
 msgstr "Volby zásuvného modulu Aria2"
 
-#: ui-gtk/UgtkSettingForm.c:388
+#: ui-gtk/UgtkSettingForm.c:389
 msgid "Secret token"
 msgstr "Tajný token"
 
 #. Speed Limits
-#: ui-gtk/UgtkSettingForm.c:391
+#: ui-gtk/UgtkSettingForm.c:392
 msgid "Global speed limit for aria2 only"
 msgstr "Globální limit rychlosti pouze pro Aria2"
 
 #. aria2 works on local device
-#: ui-gtk/UgtkSettingForm.c:398
+#: ui-gtk/UgtkSettingForm.c:399
 msgid "Launch aria2 on local device"
 msgstr "Spustit aria2 na lokálním zařízení"
 
-#: ui-gtk/UgtkSettingForm.c:399
+#: ui-gtk/UgtkSettingForm.c:400
 msgid "_Launch aria2 on startup"
 msgstr "_Spustit aria2 při startu"
 
-#: ui-gtk/UgtkSettingForm.c:400
+#: ui-gtk/UgtkSettingForm.c:401
 msgid "_Shutdown aria2 on exit"
 msgstr "_Vypnout aria2 po ukončení"
 
-#: ui-gtk/UgtkSettingForm.c:403 ui-gtk/UgtkSettingForm.c:555
+#: ui-gtk/UgtkSettingForm.c:404 ui-gtk/UgtkSettingForm.c:591
 msgid "Path"
 msgstr "Cesta"
 
-#: ui-gtk/UgtkSettingForm.c:404
+#: ui-gtk/UgtkSettingForm.c:405
 msgid "Arguments"
 msgstr "Argumenty"
 
-#: ui-gtk/UgtkSettingForm.c:405
+#: ui-gtk/UgtkSettingForm.c:406
 msgid "You must restart uGet after modifying it."
 msgstr "Po úpravě musíte uGet restartovat."
 
-#: ui-gtk/UgtkSettingForm.c:513
+#: ui-gtk/UgtkSettingForm.c:518
 msgid "yt-dlp is ready to use."
 msgstr "yt-dlp je připraven k použití."
 
-#: ui-gtk/UgtkSettingForm.c:516
+#: ui-gtk/UgtkSettingForm.c:519
 msgid "yt-dlp was not found. Install it or set its path above."
 msgstr "yt-dlp nebyl nalezen. Nainstalujte jej nebo nastavte jeho cestu výše."
 
-#: ui-gtk/UgtkSettingForm.c:527 ui-gtk/UgtkSettingForm.c:529
+#: ui-gtk/UgtkSettingForm.c:550 ui-gtk/UgtkSettingForm.c:596
+msgid "Select yt-dlp"
+msgstr "Vyberte yt-dlp"
+
+#: ui-gtk/UgtkSettingForm.c:563 ui-gtk/UgtkSettingForm.c:565
 msgid "Best"
 msgstr "Nejlepší dostupná kvalita"
 
-#: ui-gtk/UgtkSettingForm.c:539
+#: ui-gtk/UgtkSettingForm.c:575
 msgid "_Find videos in web pages"
 msgstr "_Vyhledávání videí na webových stránkách"
 
-#: ui-gtk/UgtkSettingForm.c:540
+#: ui-gtk/UgtkSettingForm.c:576
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
 msgstr ""
 "Lupa v poli pro odkaz nového stahování zobrazuje seznam dostupných formátů"
 
-#: ui-gtk/UgtkSettingForm.c:544
+#: ui-gtk/UgtkSettingForm.c:580
 msgid "Format"
 msgstr "Formát"
 
-#: ui-gtk/UgtkSettingForm.c:546
+#: ui-gtk/UgtkSettingForm.c:582
 msgid "_Choose the best format automatically"
 msgstr "_Automatický výběr nejvhodnějšího formátu"
 
-#: ui-gtk/UgtkSettingForm.c:547
+#: ui-gtk/UgtkSettingForm.c:583
 msgid "Applies to pasted links"
 msgstr "Platí pro vložené odkazy"
 
-#: ui-gtk/UgtkSettingForm.c:549
+#: ui-gtk/UgtkSettingForm.c:585
 msgid "Max resolution:"
 msgstr "Maximální rozlišení:"
 
-#: ui-gtk/UgtkSettingForm.c:551
+#: ui-gtk/UgtkSettingForm.c:587
 msgid "Preferred container:"
 msgstr "Preferovaný kontejner:"
+
+#: ui-gtk/UgtkSettingForm.c:611
+msgid "Get yt-dlp"
+msgstr "Stáhnout yt-dlp"
 
 #: ui-gtk/UgtkSummary.c:59
 msgid "Select a download to see its details"
@@ -1644,27 +1675,30 @@ msgstr "Žádná stahování"
 msgid "Copy a link, or choose New to add one."
 msgstr "Zkopírujte odkaz nebo zvolte „Nový“ a přidejte stahování."
 
-#: ui-gtk/UgtkTrayIcon.c:461
+#. Section 1: Create downloads
+#: ui-gtk/UgtkTrayIcon-win32.c:175 ui-gtk/UgtkTrayIcon.c:461
 msgid "New Download..."
 msgstr "Nové stahování..."
 
-#: ui-gtk/UgtkTrayIcon.c:463
+#: ui-gtk/UgtkTrayIcon-win32.c:176 ui-gtk/UgtkTrayIcon.c:463
 msgid "New Clipboard batch..."
 msgstr "Nové hromadné ze schránky..."
 
 #. Section 2: Torrent/Metalink
-#: ui-gtk/UgtkTrayIcon.c:468
+#: ui-gtk/UgtkTrayIcon-win32.c:180 ui-gtk/UgtkTrayIcon.c:468
 msgid "New Torrent..."
 msgstr "Nový torrent..."
 
-#: ui-gtk/UgtkTrayIcon.c:470
+#: ui-gtk/UgtkTrayIcon-win32.c:181 ui-gtk/UgtkTrayIcon.c:470
 msgid "New Metalink..."
 msgstr "Nový metalink..."
 
-#: ui-gtk/UgtkTrayIcon.c:500
+#. Section 4: Settings and About
+#: ui-gtk/UgtkTrayIcon-win32.c:193 ui-gtk/UgtkTrayIcon.c:500
 msgid "Settings..."
 msgstr "Nastavení..."
 
-#: ui-gtk/UgtkTrayIcon.c:508
+#. Section 5: Window, Offline, Quit
+#: ui-gtk/UgtkTrayIcon-win32.c:198 ui-gtk/UgtkTrayIcon.c:508
 msgid "Show window"
 msgstr "Zobrazit okno"

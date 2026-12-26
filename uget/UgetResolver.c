@@ -162,6 +162,76 @@ int  uget_resolver_should_handle (const char* url)
 	return 1;
 }
 
+int  uget_resolver_is_video_page (const char* url)
+{
+	UgUri        uuri;
+	const char*  host;
+	const char*  path;
+	int          length;
+
+	if (uget_resolver_should_handle (url) == 0)
+		return FALSE;
+	ug_uri_init (&uuri, url);
+	length = ug_uri_host (&uuri, &host);
+	if (uuri.path < 0)
+		return FALSE;
+	path = url + uuri.path;
+	if (path[0] == '/')
+		path++;
+
+	if (length == 8 && g_ascii_strncasecmp (host, "youtu.be", 8) == 0)
+		return path[0] != 0;
+	if ((length == 11 || (length > 11 && host[length - 12] == '.')) &&
+	    g_ascii_strncasecmp (host + length - 11, "youtube.com", 11) == 0)
+	{
+		return g_str_has_prefix (path, "watch?") ||
+		       g_str_has_prefix (path, "shorts/") ||
+		       g_str_has_prefix (path, "live/");
+	}
+	return FALSE;
+}
+
+// ----------------------------------------------------------------------------
+// Settings
+
+static int    resolver_enabled = TRUE;
+static int    preferred_height = 0;
+static char*  preferred_ext = NULL;
+
+void  uget_resolver_set_enabled (int enabled)
+{
+	resolver_enabled = enabled;
+}
+
+int  uget_resolver_get_enabled (void)
+{
+	return resolver_enabled;
+}
+
+void  uget_resolver_set_preferred (int max_height, const char* ext)
+{
+	preferred_height = max_height;
+	g_free (preferred_ext);
+	preferred_ext = (ext && ext[0]) ? g_strdup (ext) : NULL;
+}
+
+char*  uget_resolver_get_sort_order (void)
+{
+	GString*  order;
+
+	if (preferred_height <= 0 && preferred_ext == NULL)
+		return NULL;
+	order = g_string_new (NULL);
+	if (preferred_height > 0)
+		g_string_append_printf (order, "res:%d", preferred_height);
+	if (preferred_ext) {
+		if (order->len)
+			g_string_append_c (order, ',');
+		g_string_append_printf (order, "ext:%s", preferred_ext);
+	}
+	return g_string_free (order, FALSE);
+}
+
 // ----------------------------------------------------------------------------
 // Format / result lifetime
 

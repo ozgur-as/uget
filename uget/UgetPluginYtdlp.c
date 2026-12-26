@@ -161,9 +161,6 @@ static int  plugin_accept(UgetPluginYtdlp* plugin, UgInfo* node_info)
 	common = ug_info_get(node_info, UgetCommonInfo);
 	if (common == NULL || common->uri == NULL || common->uri[0] == 0)
 		return FALSE;
-	if (common->format_id == NULL || common->format_id[0] == 0)
-		return FALSE;
-
 	plugin->common = (UgetCommon*) ug_data_copy((UgData*) common);
 	return TRUE;
 }
@@ -346,6 +343,7 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 	GInputStream* stdout_stream;
 	GDataInputStream* reader;
 	GString*      out_template;
+	char*         sort_order;
 	char*         line;
 	gsize         line_len;
 
@@ -355,6 +353,7 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 
 	// Build argv.
 	out_template = g_string_new(NULL);
+	sort_order = uget_resolver_get_sort_order();
 	argv = g_ptr_array_new();
 	if (uget_resolver_get_launcher())
 		g_ptr_array_add(argv, (gpointer) uget_resolver_get_launcher());
@@ -374,8 +373,15 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 	g_ptr_array_add(argv, (gpointer) "after_move:[uget-filepath]%(filepath)s");
 	if (plugin->common->insecure)
 		g_ptr_array_add(argv, (gpointer) "--no-check-certificates");
-	g_ptr_array_add(argv, (gpointer) "-f");
-	g_ptr_array_add(argv, (gpointer) plugin->common->format_id);
+	if (plugin->common->format_id && plugin->common->format_id[0]) {
+		g_ptr_array_add(argv, (gpointer) "-f");
+		g_ptr_array_add(argv, (gpointer) plugin->common->format_id);
+	}
+	else if (sort_order) {
+		// let the extractor select the best format
+		g_ptr_array_add(argv, (gpointer) "-S");
+		g_ptr_array_add(argv, (gpointer) sort_order);
+	}
 	// Output template: prefer common->file (seeded from the resolver's
 	// title when the format was picked) so the on-disk name matches the
 	// UI. If common->file is empty, fall back to yt-dlp's own title
@@ -409,6 +415,7 @@ static UgThreadResult plugin_thread(UgetPluginYtdlp* plugin)
 			&error);
 	g_ptr_array_free(argv, TRUE);
 	g_string_free(out_template, TRUE);
+	g_free(sort_order);
 
 	if (proc == NULL) {
 		uget_plugin_lock(plugin);
@@ -482,6 +489,7 @@ static int plugin_start(UgetPluginYtdlp* plugin)
 	plugin->stop_requested = FALSE;
 	plugin->completed = FALSE;
 	plugin->failed = FALSE;
+	plugin->start_time = time(NULL);
 
 	uget_plugin_ref((UgetPlugin*) plugin);
 	if (ug_thread_create(&thread, (UgThreadFunc) plugin_thread, plugin) != 0) {
@@ -571,7 +579,7 @@ static int plugin_sync(UgetPluginYtdlp* plugin, UgInfo* node_info)
 	// needs to mux / remux / fixup — which can take several seconds on
 	// large files. If we let the bar hit 100% during download the user
 	// would see it freeze there until completion; instead we hold at 99.
-	if (!completed && percent >= 100)
+	if (running && percent >= 100)
 		percent = 99;
 
 	progress->complete       = downloaded;
@@ -580,6 +588,8 @@ static int plugin_sync(UgetPluginYtdlp* plugin, UgInfo* node_info)
 	progress->upload_speed   = 0;
 	progress->percent        = percent;
 	progress->left           = eta;
+	if (running || completed)
+		progress->elapsed    = time(NULL) - plugin->start_time;
 
 	// Copy resolved filename when download finishes.
 	if (final_path) {

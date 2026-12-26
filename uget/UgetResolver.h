@@ -86,6 +86,22 @@ const char*  uget_resolver_get_launcher (void);
 // URLs that should go straight to the HTTP downloader.
 int          uget_resolver_should_handle (const char* url);
 
+// Returns 1 if the URL is the page of a video, it can't be downloaded without
+// the resolver.
+int          uget_resolver_is_video_page (const char* url);
+
+// If it is disabled, pages of videos are downloaded like other files.
+void         uget_resolver_set_enabled (int enabled);
+int          uget_resolver_get_enabled (void);
+
+// Used if the user did not select a format.
+// max_height: 0 = no limit. ext: preferred file type, it can be NULL.
+void         uget_resolver_set_preferred (int max_height, const char* ext);
+
+// Value for option "-S" of the extractor. It is NULL if nothing is preferred.
+// Free it by g_free().
+char*        uget_resolver_get_sort_order (void);
+
 // Spawn the extractor on the given URL and call back with the result.
 // The callback always runs on the same GLib main context as the caller.
 // Caller retains ownership of `url` (it is copied internally).
