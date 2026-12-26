@@ -56,6 +56,7 @@
 #include <UgetApp.h>
 #include <UgetOption.h>
 #include <UgetUpdate.h>
+#include <UgetProgram.h>
 #include <UgStdio.h>
 #include <UgFileUtil.h>
 
@@ -1038,8 +1039,45 @@ static void test_update (void)
 	assert (uget_update_compare ("2.2.3", "2.3.0") < 0);
 }
 
+static void test_torrent_uri (void)
+{
+	assert (uget_app_is_torrent_uri ("magnet:?xt=urn:btih:abc"));
+	assert (uget_app_is_torrent_uri ("Magnet:?xt=urn:btih:abc"));
+	assert (uget_app_is_torrent_uri ("/home/user/a b.torrent"));
+	assert (uget_app_is_torrent_uri ("C:\\files\\a.TORRENT"));
+	assert (uget_app_is_torrent_uri ("file:///home/user/a.meta4"));
+	assert (uget_app_is_torrent_uri ("a.metalink"));
+	// the file is downloaded like other files
+	assert (uget_app_is_torrent_uri ("https://example.com/a.torrent") == FALSE);
+	assert (uget_app_is_torrent_uri ("https://example.com/a.zip") == FALSE);
+	assert (uget_app_is_torrent_uri ("/home/user/a.zip") == FALSE);
+	assert (uget_app_is_torrent_uri ("") == FALSE);
+	assert (uget_app_is_torrent_uri (NULL) == FALSE);
+}
+
+static void test_find_program (void)
+{
+	char*  program;
+	char*  folder;
+
+	assert (uget_find_program (NULL, "uget-no-such-program") == NULL);
+	assert (uget_find_program ("/uget/no/such/folder/aria2c", "aria2c") == NULL);
+	program = uget_find_program ("", "ninja");
+	if (program) {
+		assert (g_path_is_absolute (program));
+		folder = g_path_get_dirname (program);
+		g_free (program);
+		program = uget_find_program (folder, "ninja");
+		assert (program && g_path_is_absolute (program));
+		g_free (folder);
+	}
+	g_free (program);
+}
+
 int main (void)
 {
+	test_torrent_uri ();
+	test_find_program ();
 	test_update ();
 	test_convert_args ();
 

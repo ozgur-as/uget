@@ -71,6 +71,9 @@ typedef enum
 	UGTK_PLUGIN_N_ORDER,
 } UgtkPluginOrder;
 
+// default file name
+#define UGTK_ARIA2_PATH    "aria2c"
+
 struct UgtkSetting
 {
 	// "WindowSetting"

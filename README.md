@@ -5,7 +5,7 @@ Download manager for Linux and Windows
 [![Build](https://github.com/ozgur-as/uget/actions/workflows/build.yml/badge.svg)](https://github.com/ozgur-as/uget/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/license-LGPL--2.1--or--later-blue.svg)](COPYING)
 
-[Features](#features) · [Install](#install) · [Videos](#videos-from-web-pages) · [Command line](#command-line) · [Changes](CHANGELOG.md)
+[Features](#features) · [Install](#install) · [Videos](#videos-from-web-pages) · [Optional programs](#optional-programs) · [Command line](#command-line) · [Changes](CHANGELOG.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="doc/main-dark.png">
@@ -22,7 +22,7 @@ Download manager for Linux and Windows
   sequence of links
 - Clipboard monitor that adds the links you copy
 - [Videos from web pages](#videos-from-web-pages) with yt-dlp
-- BitTorrent and Metalink with [aria2](https://aria2.github.io/)
+- Torrents, magnet links and Metalink files with [aria2](#optional-programs)
 - HTTP, HTTPS and FTP, with login, proxy and cookies
 - Tray icon, notifications and sounds
 - Can run a command, suspend or shut down when all downloads are finished
@@ -66,22 +66,23 @@ Paste the link of a video in the *New Download* window and click the magnifier
 to select the quality, or only the sound. This works with YouTube and
 [many other sites](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
 
-Two other programs are needed:
+It needs [yt-dlp and ffmpeg](#optional-programs).
 
-| Program | Used for |
-|:--------|:---------|
-| [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation) | Finding and downloading the video |
-| [ffmpeg](https://ffmpeg.org/download.html) | Joining video and sound. Most sites need it for high quality |
+## Optional programs
 
-On Windows this command installs both:
+uGet downloads normal files by itself. For some downloads it uses other free
+programs. It asks if one of them is missing and helps to set it up.
 
-```
-winget install yt-dlp.yt-dlp
-```
+| Program | Used for | Windows |
+|:--------|:---------|:--------|
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation) | Videos from web pages | `winget install yt-dlp.yt-dlp` |
+| [ffmpeg](https://ffmpeg.org/download.html) | Joining video and sound. Most sites need it for high quality | Installed with yt-dlp |
+| [aria2](https://aria2.github.io/) | Torrents, magnet links and Metalink files | `winget install aria2.aria2` |
 
 On Linux they are in the repositories of most distributions. Sites change often,
-so get a newer yt-dlp from its website if a video fails. The paths can be set in
-*Settings > Media*.
+so get a newer yt-dlp from its website if a video fails.
+
+The paths can be set in *Settings > Media* and *Settings > Plug-in*.
 
 ## Command line
 

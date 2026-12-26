@@ -26,7 +26,7 @@ distributions work if they provide the versions below. Ubuntu 24.04 LTS
 **Runtime only (not needed to build):**
 - yt-dlp — videos from web pages
 - ffmpeg — joins video and sound for yt-dlp
-- aria2 — BitTorrent, Metalink and an alternative download backend
+- aria2 — torrents, Metalink and an alternative download backend. uGet starts it when it is needed
 
 #### Debian / Ubuntu
 

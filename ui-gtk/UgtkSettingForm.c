@@ -36,12 +36,24 @@
 
 #include <string.h>
 #include <UgString.h>
+#include <UgetProgram.h>
 #include <UgetResolver.h>
 #include <UgtkSettingForm.h>
 #include <UgtkUtil.h>
 #include <UgtkCard.h>
 
 #include <glib/gi18n.h>
+
+// websites of programs that are not part of uGet
+#define UGTK_RESOLVER_URI    "https://github.com/yt-dlp/yt-dlp#installation"
+#define UGTK_ARIA2_WEBSITE   "https://aria2.github.io/"
+#ifdef _WIN32
+#define UGTK_FFMPEG_URI      "https://github.com/yt-dlp/FFmpeg-Builds#readme"
+#define UGTK_YTDLP_COMMAND   "winget install yt-dlp.yt-dlp"
+#define UGTK_ARIA2_COMMAND   "winget install aria2.aria2"
+#else
+#define UGTK_FFMPEG_URI      "https://ffmpeg.org/download.html"
+#endif
 
 static GtkWidget*  form_new (void)
 {
@@ -378,6 +390,97 @@ void  ugtk_commandline_form_get (struct UgtkCommandlineForm* clform, UgtkSetting
 }
 
 // ----------------------------------------------------------------------------
+// UgtkProgramForm
+//
+#ifdef _WIN32
+// It is visible if the program was not found.
+static GtkWidget* add_command (GtkListBox* card, const char* title, const char* command)
+{
+	GtkWidget*  label;
+
+	label = gtk_label_new (command);
+	gtk_label_set_selectable (GTK_LABEL (label), TRUE);
+	ugtk_card_add (card, title, _("Run this command in a terminal"), label);
+	return label;
+}
+#endif
+
+static void on_program_selected (GObject* source, GAsyncResult* result, gpointer entry)
+{
+	GFile*  file;
+	char*   path;
+
+	file = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, NULL);
+	if (file) {
+		path = g_file_get_path (file);
+		if (path && gtk_widget_get_root (entry))
+			gtk_editable_set_text (GTK_EDITABLE (entry), path);
+		g_free (path);
+		g_object_unref (file);
+	}
+	g_object_unref (entry);
+}
+
+static void on_select_program (GtkEntry* entry, GtkEntryIconPosition icon_pos, gpointer title)
+{
+	GtkFileDialog*  dialog;
+
+	dialog = gtk_file_dialog_new ();
+	gtk_file_dialog_set_title (dialog, title);
+	gtk_file_dialog_open (dialog, GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (entry))),
+			NULL, on_program_selected, g_object_ref (entry));
+	g_object_unref (dialog);
+}
+
+static gboolean on_program_link (GtkLinkButton* button, gpointer data)
+{
+	return ugtk_launch_uri (gtk_link_button_get_uri (button));
+}
+
+static void program_form_init (struct UgtkProgramForm* pform, GtkListBox* card,
+                               const char* name, const char* select_title,
+                               const char* missing, const char* link_title,
+                               const char* uri,
+                               GCallback on_path_changed, gpointer data)
+{
+	GtkWidget*  box;
+	GtkWidget*  widget;
+
+	// Path
+	pform->path = ugtk_card_add_entry (card, name);
+	gtk_entry_set_icon_from_icon_name (pform->path,
+			GTK_ENTRY_ICON_SECONDARY, "uget-open-symbolic");
+	gtk_entry_set_icon_tooltip_text (pform->path,
+			GTK_ENTRY_ICON_SECONDARY, select_title);
+	g_signal_connect (pform->path, "icon-press",
+			G_CALLBACK (on_select_program), (gpointer) select_title);
+	g_signal_connect (pform->path, "changed", on_path_changed, data);
+
+	// visible if the program was not found
+	box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+	widget = gtk_label_new (missing);
+	gtk_label_set_xalign (GTK_LABEL (widget), 0.0);
+	gtk_label_set_wrap (GTK_LABEL (widget), TRUE);
+	gtk_widget_set_hexpand (widget, TRUE);
+	gtk_widget_add_css_class (widget, "uget-subtitle");
+	pform->status = widget;
+	gtk_box_append (GTK_BOX (box), widget);
+	widget = gtk_link_button_new_with_label (uri, link_title);
+	gtk_widget_set_valign (widget, GTK_ALIGN_CENTER);
+	g_signal_connect (widget, "activate-link", G_CALLBACK (on_program_link), NULL);
+	gtk_box_append (GTK_BOX (box), widget);
+	ugtk_card_add_wide (card, box);
+}
+
+// program: path of the program or NULL if it was not found
+static void program_form_show (struct UgtkProgramForm* pform, const char* program)
+{
+	// show what is used if the user did not set a path
+	gtk_entry_set_placeholder_text (pform->path, program);
+	ugtk_card_set_row_visible (pform->status, program == NULL);
+}
+
+// ----------------------------------------------------------------------------
 // UgtkPluginForm
 //
 static void on_plugin_launch_changed (GObject* object, GParamSpec* pspec, struct UgtkPluginForm* psform)
@@ -385,10 +488,16 @@ static void on_plugin_launch_changed (GObject* object, GParamSpec* pspec, struct
 	gtk_widget_set_visible (psform->local, gtk_switch_get_active (psform->launch));
 }
 
-static void on_order_changed (GObject* object, GParamSpec* pspec, struct UgtkPluginForm* psform)
+static void on_aria2_path_changed (GtkEditable* editable, struct UgtkPluginForm* psform)
 {
-	gtk_widget_set_visible (psform->aria2_opts,
-			gtk_drop_down_get_selected (psform->order) >= UGTK_PLUGIN_ORDER_ARIA2);
+	char*  program;
+
+	program = uget_find_program (gtk_editable_get_text (editable), UGTK_ARIA2_PATH);
+	program_form_show (&psform->program, program);
+#ifdef _WIN32
+	ugtk_card_set_row_visible (psform->program.command, program == NULL);
+#endif
+	g_free (program);
 }
 
 void  ugtk_plugin_form_init (struct UgtkPluginForm* psform)
@@ -401,12 +510,19 @@ void  ugtk_plugin_form_init (struct UgtkPluginForm* psform)
 	card = ugtk_card_new (GTK_BOX (psform->self), _("Plug-in"), NULL);
 	psform->order = GTK_DROP_DOWN (gtk_drop_down_new_from_strings (orders));
 	ugtk_card_add (card, _("Plug-in matching order:"),
-			_("aria2 is needed for BitTorrent and Metalink"),
+			_("Torrents and Metalink files always use aria2"),
 			(GtkWidget*) psform->order);
 
-	psform->aria2_opts = form_new ();
-	gtk_box_append (GTK_BOX (psform->self), psform->aria2_opts);
-	box = GTK_BOX (psform->aria2_opts);
+	box = GTK_BOX (psform->self);
+	card = ugtk_card_new (box, _("Programs"), NULL);
+#ifdef _WIN32
+	psform->program.command = add_command (card, _("Install aria2"),
+			UGTK_ARIA2_COMMAND);
+#endif
+	program_form_init (&psform->program, card, "aria2", _("Select aria2"),
+			_("aria2 was not found. Torrents and Metalink files need it."),
+			_("Get aria2"), UGTK_ARIA2_WEBSITE,
+			G_CALLBACK (on_aria2_path_changed), psform);
 
 	card = ugtk_card_new (box, _("Aria2 plug-in options"), NULL);
 	psform->uri = ugtk_card_add_entry (card, _("URI"));
@@ -421,20 +537,16 @@ void  ugtk_plugin_form_init (struct UgtkPluginForm* psform)
 
 	// aria2 works on local device
 	card = ugtk_card_new (box, _("Launch aria2 on local device"), NULL);
-	psform->launch = ugtk_card_add_switch (card, _("_Launch aria2 on startup"), NULL);
+	psform->launch = ugtk_card_add_switch (card, _("_Start aria2 automatically"), NULL);
 	psform->shutdown = ugtk_card_add_switch (card, _("_Shutdown aria2 on exit"), NULL);
 	card = ugtk_card_new (box, NULL, NULL);
 	psform->local = (GtkWidget*) card;
-	psform->path = ugtk_card_add_entry (card, _("Path"));
 	add_text_row (card, _("Arguments"),
 			_("You must restart uGet after modifying it."),
 			text_view_new (&psform->args_buffer, GTK_WRAP_WORD_CHAR));
 
-	g_signal_connect (psform->order, "notify::selected",
-			G_CALLBACK (on_order_changed), psform);
 	g_signal_connect (psform->launch, "notify::active",
 			G_CALLBACK (on_plugin_launch_changed), psform);
-	on_order_changed (NULL, NULL, psform);
 	on_plugin_launch_changed (NULL, NULL, psform);
 }
 
@@ -449,8 +561,9 @@ void  ugtk_plugin_form_set (struct UgtkPluginForm* psform, UgtkSetting* setting)
 		gtk_editable_set_text (GTK_EDITABLE (psform->uri),  setting->aria2.uri);
 	if (setting->aria2.token)
 		gtk_editable_set_text (GTK_EDITABLE (psform->token),  setting->aria2.token);
-	if (setting->aria2.path)
-		gtk_editable_set_text (GTK_EDITABLE (psform->path), setting->aria2.path);
+	if (setting->aria2.path && strcmp (setting->aria2.path, UGTK_ARIA2_PATH) != 0)
+		gtk_editable_set_text (GTK_EDITABLE (psform->program.path), setting->aria2.path);
+	on_aria2_path_changed (GTK_EDITABLE (psform->program.path), psform);
 //	if (setting->aria2.args)
 //		gtk_entry_set_text (psform->args, setting->aria2.args);
 	if (setting->aria2.args)
@@ -465,6 +578,7 @@ void  ugtk_plugin_form_get (struct UgtkPluginForm* psform, UgtkSetting* setting)
 	GtkTextIter  iter1;
 	GtkTextIter  iter2;
 	const char*  token;
+	const char*  path;
 
 	setting->plugin_order = gtk_drop_down_get_selected (psform->order);
 
@@ -481,7 +595,8 @@ void  ugtk_plugin_form_get (struct UgtkPluginForm* psform, UgtkSetting* setting)
 		setting->aria2.token = NULL;
 	else
 		setting->aria2.token = (gchar*) ug_strdup (token);
-	setting->aria2.path = (gchar*) ug_strdup (gtk_editable_get_text (GTK_EDITABLE (psform->path)));
+	path = gtk_editable_get_text (GTK_EDITABLE (psform->program.path));
+	setting->aria2.path = (gchar*) ug_strdup (path[0] ? path : UGTK_ARIA2_PATH);
 //	setting->aria2.args = ug_strdup (gtk_entry_get_text (psform->args));
 	gtk_text_buffer_get_start_iter (psform->args_buffer, &iter1);
 	gtk_text_buffer_get_end_iter (psform->args_buffer, &iter2);
@@ -509,14 +624,6 @@ static int height_to_index (int height)
 	return 0;  // Best
 }
 
-#define UGTK_RESOLVER_URI    "https://github.com/yt-dlp/yt-dlp#installation"
-#ifdef _WIN32
-#define UGTK_FFMPEG_URI      "https://github.com/yt-dlp/FFmpeg-Builds#readme"
-#define UGTK_WINGET_COMMAND  "winget install yt-dlp.yt-dlp"
-#else
-#define UGTK_FFMPEG_URI      "https://ffmpeg.org/download.html"
-#endif
-
 static int ext_to_index (const char* ext)
 {
 	int i;
@@ -541,21 +648,12 @@ static void on_resolver_enable_changed (GObject* object, GParamSpec* pspec, stru
 
 static void resolver_refresh_status (struct UgtkResolverForm* rform)
 {
-	gboolean  has_ytdlp;
-	gboolean  has_ffmpeg;
-
 	uget_resolver_invalidate ();
-	has_ytdlp = uget_resolver_available ();
-	has_ffmpeg = uget_resolver_get_ffmpeg () != NULL;
-	// show what is used if the user did not set a path
-	gtk_entry_set_placeholder_text (rform->ytdlp.path,
-			uget_resolver_get_program ());
-	gtk_entry_set_placeholder_text (rform->ffmpeg.path,
-			uget_resolver_get_ffmpeg ());
-	ugtk_card_set_row_visible (rform->ytdlp.status, !has_ytdlp);
-	ugtk_card_set_row_visible (rform->ffmpeg.status, !has_ffmpeg);
+	program_form_show (&rform->ytdlp, uget_resolver_get_program ());
+	program_form_show (&rform->ffmpeg, uget_resolver_get_ffmpeg ());
 #ifdef _WIN32
-	ugtk_card_set_row_visible (rform->command, !has_ytdlp || !has_ffmpeg);
+	ugtk_card_set_row_visible (rform->ytdlp.command,
+			uget_resolver_get_program () == NULL || uget_resolver_get_ffmpeg () == NULL);
 #endif
 }
 
@@ -568,74 +666,6 @@ static void on_resolver_path_changed (GtkEditable* editable, struct UgtkResolver
 	else
 		uget_resolver_set_path (path);
 	resolver_refresh_status (rform);
-}
-
-static void on_resolver_selected (GObject* source, GAsyncResult* result, gpointer entry)
-{
-	GFile*  file;
-	char*   path;
-
-	file = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, NULL);
-	if (file) {
-		path = g_file_get_path (file);
-		if (path && gtk_widget_get_root (entry))
-			gtk_editable_set_text (GTK_EDITABLE (entry), path);
-		g_free (path);
-		g_object_unref (file);
-	}
-	g_object_unref (entry);
-}
-
-static void on_select_resolver (GtkEntry* entry, GtkEntryIconPosition icon_pos, gpointer title)
-{
-	GtkFileDialog*  dialog;
-
-	dialog = gtk_file_dialog_new ();
-	gtk_file_dialog_set_title (dialog, title);
-	gtk_file_dialog_open (dialog, GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (entry))),
-			NULL, on_resolver_selected, g_object_ref (entry));
-	g_object_unref (dialog);
-}
-
-static gboolean on_resolver_link (GtkLinkButton* button, gpointer data)
-{
-	return ugtk_launch_uri (gtk_link_button_get_uri (button));
-}
-
-static void program_form_init (struct UgtkProgramForm* pform, GtkListBox* card,
-                               const char* name, const char* select_title,
-                               const char* missing, const char* link_title,
-                               const char* uri,
-                               struct UgtkResolverForm* rform)
-{
-	GtkWidget*  box;
-	GtkWidget*  widget;
-
-	// Path
-	pform->path = ugtk_card_add_entry (card, name);
-	gtk_entry_set_icon_from_icon_name (pform->path,
-			GTK_ENTRY_ICON_SECONDARY, "uget-open-symbolic");
-	gtk_entry_set_icon_tooltip_text (pform->path,
-			GTK_ENTRY_ICON_SECONDARY, select_title);
-	g_signal_connect (pform->path, "icon-press",
-			G_CALLBACK (on_select_resolver), (gpointer) select_title);
-	g_signal_connect (pform->path, "changed",
-			G_CALLBACK (on_resolver_path_changed), rform);
-
-	// visible if the program was not found
-	box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
-	widget = gtk_label_new (missing);
-	gtk_label_set_xalign (GTK_LABEL (widget), 0.0);
-	gtk_label_set_wrap (GTK_LABEL (widget), TRUE);
-	gtk_widget_set_hexpand (widget, TRUE);
-	gtk_widget_add_css_class (widget, "uget-subtitle");
-	pform->status = widget;
-	gtk_box_append (GTK_BOX (box), widget);
-	widget = gtk_link_button_new_with_label (uri, link_title);
-	gtk_widget_set_valign (widget, GTK_ALIGN_CENTER);
-	g_signal_connect (widget, "activate-link", G_CALLBACK (on_resolver_link), NULL);
-	gtk_box_append (GTK_BOX (box), widget);
-	ugtk_card_add_wide (card, box);
 }
 
 void  ugtk_resolver_form_init (struct UgtkResolverForm* rform)
@@ -668,17 +698,17 @@ void  ugtk_resolver_form_init (struct UgtkResolverForm* rform)
 	// Programs
 	card = ugtk_card_new (box, _("Programs"), NULL);
 #ifdef _WIN32
-	rform->command = gtk_label_new (UGTK_WINGET_COMMAND);
-	gtk_label_set_selectable (GTK_LABEL (rform->command), TRUE);
-	ugtk_card_add (card, _("Install both programs"),
-			_("Run this command in a terminal"), rform->command);
+	rform->ytdlp.command = add_command (card, _("Install both programs"),
+			UGTK_YTDLP_COMMAND);
 #endif
 	program_form_init (&rform->ytdlp, card, "yt-dlp", _("Select yt-dlp"),
 			_("yt-dlp was not found. Install it or set its path above."),
-			_("Get yt-dlp"), UGTK_RESOLVER_URI, rform);
+			_("Get yt-dlp"), UGTK_RESOLVER_URI,
+			G_CALLBACK (on_resolver_path_changed), rform);
 	program_form_init (&rform->ffmpeg, card, "ffmpeg", _("Select ffmpeg"),
 			_("ffmpeg was not found. Videos in high quality need it."),
-			_("Get ffmpeg"), UGTK_FFMPEG_URI, rform);
+			_("Get ffmpeg"), UGTK_FFMPEG_URI,
+			G_CALLBACK (on_resolver_path_changed), rform);
 }
 
 void  ugtk_resolver_form_set (struct UgtkResolverForm* rform, UgtkSetting* setting)

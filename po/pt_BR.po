@@ -9,11 +9,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: uGet\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:04+0300\n"
+"POT-Creation-Date: 2026-12-26 09:31+0300\n"
 "PO-Revision-Date: 2016-11-09 16:16+0000\n"
 "Last-Translator: carlo giusepe tadei valente sasaki\n"
-"Language-Team: Portuguese (Brazil) (http://www.transifex.com/uget/uget/"
-"language/pt_BR/)\n"
+"Language-Team: Portuguese (Brazil) (http://www.transifex.com/uget/uget/language/pt_BR/)\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -25,15 +24,15 @@ msgstr ""
 msgid "All Category"
 msgstr "Todas as categorias"
 
-#: uget/UgetApp.c:1001 ui-gtk/UgtkSettingForm.c:107
+#: uget/UgetApp.c:1002 ui-gtk/UgtkSettingForm.c:119
 msgid "Requires yt-dlp"
 msgstr "Requer o yt-dlp"
 
-#: uget/UgetApp.c:1004 uget/UgetPluginYtdlp.c:330 uget/UgetPluginYtdlp.c:474
+#: uget/UgetApp.c:1005 uget/UgetPluginYtdlp.c:330 uget/UgetPluginYtdlp.c:474
 msgid "Requires ffmpeg"
 msgstr "Requer o ffmpeg"
 
-#: uget/UgetApp.c:1031
+#: uget/UgetApp.c:1034
 msgid "MEGA links are not supported."
 msgstr "Links do MEGA não são suportados."
 
@@ -69,12 +68,12 @@ msgid "Resumable"
 msgstr "Resumível"
 
 #. UGET_EVENT_NORMAL_RESUMABLE,
-#: uget/UgetEvent.c:65 uget/UgetPluginAria2.c:286
+#: uget/UgetEvent.c:65 uget/UgetPluginAria2.c:292
 msgid "Not Resumable"
 msgstr "Não resumível"
 
 #. UGET_EVENT_WARNING_CUSTOM
-#: uget/UgetEvent.c:73 uget/UgetPluginAria2.c:293
+#: uget/UgetEvent.c:73 uget/UgetPluginAria2.c:299
 msgid "Output file can't be renamed."
 msgstr "O arquivo de saída não pode ser renomeado."
 
@@ -84,7 +83,7 @@ msgid "couldn't connect to host."
 msgstr "não foi possível conectar ao host."
 
 #. UGET_EVENT_ERROR_CONNECT_FAILED
-#: uget/UgetEvent.c:82 uget/UgetPluginAria2.c:297
+#: uget/UgetEvent.c:82 uget/UgetPluginAria2.c:303
 msgid "Folder can't be created."
 msgstr "A pasta não pôde ser criada."
 
@@ -150,19 +149,19 @@ msgid "cookie file not found."
 msgstr "arquivo de cookie não encontrado."
 
 #. 1 - 10
-#: uget/UgetPluginAria2.c:279
+#: uget/UgetPluginAria2.c:285
 msgid "aria2: an unknown error occurred."
 msgstr "aria2: ocorreu um erro desconhecido."
 
-#: uget/UgetPluginAria2.c:280
+#: uget/UgetPluginAria2.c:286
 msgid "aria2: time out occurred."
 msgstr "aria2: tempo excedido."
 
-#: uget/UgetPluginAria2.c:281
+#: uget/UgetPluginAria2.c:287
 msgid "aria2: resource was not found."
 msgstr "aria2: recurso não encontrado."
 
-#: uget/UgetPluginAria2.c:282
+#: uget/UgetPluginAria2.c:288
 msgid ""
 "aria2 saw the specified number of 'resource not found' error. See --max-file-"
 "not-found option"
@@ -170,118 +169,122 @@ msgstr ""
 "O aria2 encontrou o número especificado de erros “recurso não encontrado”. "
 "Consulte a opção --max-file-not-found"
 
-#: uget/UgetPluginAria2.c:283
+#: uget/UgetPluginAria2.c:289
 msgid "aria2: speed was too slow."
 msgstr "aria2: velocidade muito baixa."
 
-#: uget/UgetPluginAria2.c:284
+#: uget/UgetPluginAria2.c:290
 msgid "aria2: network problem occurred."
 msgstr "aria2: ocorreu um problema na rede."
 
-#: uget/UgetPluginAria2.c:285
+#: uget/UgetPluginAria2.c:291
 msgid "aria2: unfinished downloads."
 msgstr "aria2: downloads não encerrados."
 
 #. _("Not Resumable"),
-#: uget/UgetPluginAria2.c:287
+#: uget/UgetPluginAria2.c:293
 msgid "Out of resource"
 msgstr "Sem recursos"
 
 #. _(),
-#: uget/UgetPluginAria2.c:288
+#: uget/UgetPluginAria2.c:294
 msgid "aria2: piece length was different from one in .aria2 control file."
 msgstr "aria2: comprimento da peça diferente do arquivo de controle .aria2."
 
 #. 11 - 20
-#: uget/UgetPluginAria2.c:290
+#: uget/UgetPluginAria2.c:296
 msgid "aria2 was downloading same file."
 msgstr "O aria2 estava baixando o mesmo arquivo."
 
-#: uget/UgetPluginAria2.c:291
+#: uget/UgetPluginAria2.c:297
 msgid "aria2 was downloading same info hash torrent."
 msgstr "O aria2 estava baixando o mesmo info hash de torrent."
 
-#: uget/UgetPluginAria2.c:292
+#: uget/UgetPluginAria2.c:298
 msgid "aria2: file already existed. See --allow-overwrite option."
 msgstr "aria2: o arquivo já existe. Veja a opção --allow-overwrite."
 
 #. _("Output file can't be renamed."),
-#: uget/UgetPluginAria2.c:294
+#: uget/UgetPluginAria2.c:300
 msgid "aria2: could not open existing file."
 msgstr "aria2: não foi possível abrir o arquivo existente."
 
-#: uget/UgetPluginAria2.c:295
+#: uget/UgetPluginAria2.c:301
 msgid "aria2: could not create new file or truncate existing file."
 msgstr ""
 "aria2: não foi possível criar um novo arquivo ou mesclar o arquivo existente."
 
-#: uget/UgetPluginAria2.c:296
+#: uget/UgetPluginAria2.c:302
 msgid "aria2: file I/O error occurred."
 msgstr "aria2: erro de I/O de arquivo."
 
 #. UGET_EVENT_ERROR_FOLDER_CREATE_FAILED
-#: uget/UgetPluginAria2.c:298
+#: uget/UgetPluginAria2.c:304
 msgid "aria2: name resolution failed."
 msgstr "aria2: falha na resolução de nome."
 
-#: uget/UgetPluginAria2.c:299
+#: uget/UgetPluginAria2.c:305
 msgid "aria2: could not parse Metalink document."
 msgstr "aria2: não foi possível analisar o documento Metalink."
 
 #. 21 - 30
-#: uget/UgetPluginAria2.c:301
+#: uget/UgetPluginAria2.c:307
 msgid "aria2: FTP command failed."
 msgstr "aria2: falha no comando FTP."
 
-#: uget/UgetPluginAria2.c:302
+#: uget/UgetPluginAria2.c:308
 msgid "aria2: HTTP response header was bad or unexpected."
 msgstr "aria2: cabeçalho de resposta HTTP errado ou inesperado."
 
-#: uget/UgetPluginAria2.c:303
+#: uget/UgetPluginAria2.c:309
 msgid "Too many redirections."
 msgstr "Número excessivo de redirecionamentos."
 
-#: uget/UgetPluginAria2.c:304
+#: uget/UgetPluginAria2.c:310
 msgid "aria2: HTTP authorization failed."
 msgstr "aria2: falha na autorização de HTTP."
 
-#: uget/UgetPluginAria2.c:305
+#: uget/UgetPluginAria2.c:311
 msgid "aria2: could not parse bencoded file(usually .torrent file)."
 msgstr ""
-"aria2: não foi possível analisar o arquivo bencoded (geralmente "
-"arquivo .torrent)."
+"aria2: não foi possível analisar o arquivo bencoded (geralmente arquivo "
+".torrent)."
 
-#: uget/UgetPluginAria2.c:306
+#: uget/UgetPluginAria2.c:312
 msgid "aria2: torrent file was corrupted or missing information."
 msgstr "aria2: arquivo torrent corrompido ou com informação ausente."
 
-#: uget/UgetPluginAria2.c:307
+#: uget/UgetPluginAria2.c:313
 msgid "aria2: Magnet URI was bad."
 msgstr "aria2: URI Magnet errada."
 
-#: uget/UgetPluginAria2.c:308
+#: uget/UgetPluginAria2.c:314
 msgid ""
 "aria2: bad/unrecognized option was given or unexpected option argument was "
 "given."
 msgstr ""
 "aria2: foi dada uma opção errada/não reconhecida ou um argumento inesperado."
 
-#: uget/UgetPluginAria2.c:309
+#: uget/UgetPluginAria2.c:315
 msgid "aria2: remote server was unable to handle the request."
 msgstr "aria2: o servidor remoto foi incapaz de manipular a requisição."
 
-#: uget/UgetPluginAria2.c:310
+#: uget/UgetPluginAria2.c:316
 msgid "aria2: could not parse JSON-RPC request."
 msgstr "aria2: não foi possível analisar a requisição JSON-RPC."
 
-#: uget/UgetPluginAria2.c:313
+#: uget/UgetPluginAria2.c:319
 msgid "No response. Is aria2 shutdown?"
 msgstr "Sem resposta. O aria2 está desligado?"
 
 #. debug
-#: uget/UgetPluginAria2.c:614
+#: uget/UgetPluginAria2.c:620
 msgid "aria2: gid was removed."
 msgstr "aria2: o gid foi removido."
+
+#: uget/UgetPluginAria2.c:697
+msgid "Requires aria2"
+msgstr "Requer o aria2"
 
 #: uget/UgetPluginMega.c:174
 msgid "Can't handle this MEGA URL."
@@ -311,28 +314,28 @@ msgstr "Rafael Ferreira"
 msgid "Close"
 msgstr "Fechar"
 
-#: ui-gtk/UgtkUpdate.c:103
+#: ui-gtk/UgtkUpdate.c:106
 #, c-format
 msgid "uGet %s is available"
 msgstr "O uGet %s está disponível"
 
-#: ui-gtk/UgtkUpdate.c:105 ui-gtk/UgtkNodeDialog.c:147
+#: ui-gtk/UgtkUpdate.c:108 ui-gtk/UgtkNodeDialog.c:147
 msgid "_Download"
 msgstr "_Baixar"
 
-#: ui-gtk/UgtkUpdate.c:105
+#: ui-gtk/UgtkUpdate.c:108
 msgid "_Skip This Version"
 msgstr "_Ignorar esta versão"
 
-#: ui-gtk/UgtkUpdate.c:128
+#: ui-gtk/UgtkUpdate.c:131
 msgid "Could not check for updates"
 msgstr "Não foi possível verificar se há atualizações"
 
-#: ui-gtk/UgtkUpdate.c:129
+#: ui-gtk/UgtkUpdate.c:132
 msgid "Check your internet connection and try again."
 msgstr "Verifique sua conexão com a internet e tente novamente."
 
-#: ui-gtk/UgtkUpdate.c:132
+#: ui-gtk/UgtkUpdate.c:135
 msgid "uGet is up to date"
 msgstr "O uGet está atualizado"
 
@@ -345,16 +348,16 @@ msgid "New from Clipboard"
 msgstr "Novo da área de transferência"
 
 #. New Download / New Category
-#: ui-gtk/UgtkApp-timeout.c:374 ui-gtk/UgtkApp.c:865 ui-gtk/UgtkMenubar-ui.c:80
+#: ui-gtk/UgtkApp-timeout.c:374 ui-gtk/UgtkApp.c:888 ui-gtk/UgtkMenubar-ui.c:80
 msgid "New Download"
 msgstr "Novo download"
 
-#: ui-gtk/UgtkApp-timeout.c:398 ui-gtk/UgtkApp.c:1645
+#: ui-gtk/UgtkApp-timeout.c:398 ui-gtk/UgtkApp.c:1668
 #: ui-gtk/UgtkSettingDialog.c:156
 msgid "Clipboard"
 msgstr "Área de transferência"
 
-#: ui-gtk/UgtkApp-timeout.c:400 ui-gtk/UgtkSettingForm.c:358
+#: ui-gtk/UgtkApp-timeout.c:400 ui-gtk/UgtkSettingForm.c:370
 msgid "Command line"
 msgstr "Linha de comando"
 
@@ -394,7 +397,7 @@ msgstr "Status"
 msgid "Category"
 msgstr "Categoria"
 
-#: ui-gtk/UgtkApp-ui.c:629 ui-gtk/UgtkApp.c:1693 ui-gtk/UgtkMenubar-ui.c:248
+#: ui-gtk/UgtkApp-ui.c:629 ui-gtk/UgtkApp.c:1716 ui-gtk/UgtkMenubar-ui.c:248
 #: ui-gtk/UgtkMenubar-ui.c:1166
 msgid "New"
 msgstr "Novo"
@@ -403,24 +406,24 @@ msgstr "Novo"
 msgid "Create new download"
 msgstr "Cria novo download"
 
-#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:788 ui-gtk/UgtkMenubar-ui.c:81
+#: ui-gtk/UgtkApp-ui.c:639 ui-gtk/UgtkApp.c:811 ui-gtk/UgtkMenubar-ui.c:81
 #: ui-gtk/UgtkMenubar-ui.c:230 ui-gtk/UgtkMenubar-ui.c:1145
 msgid "New Category"
 msgstr "Nova categoria"
 
-#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkApp.c:1638 ui-gtk/UgtkMenubar-ui.c:86
+#: ui-gtk/UgtkApp-ui.c:640 ui-gtk/UgtkApp.c:1661 ui-gtk/UgtkMenubar-ui.c:86
 msgid "Clipboard batch"
 msgstr "Lote da área de transferência"
 
-#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkApp.c:1586 ui-gtk/UgtkMenubar-ui.c:87
+#: ui-gtk/UgtkApp-ui.c:641 ui-gtk/UgtkApp.c:1609 ui-gtk/UgtkMenubar-ui.c:87
 msgid "URL Sequence batch"
 msgstr "Lote de sequência de URLs"
 
-#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkApp.c:1186
+#: ui-gtk/UgtkApp-ui.c:645 ui-gtk/UgtkApp.c:1209
 msgid "New Torrent"
 msgstr "Novo torrent"
 
-#: ui-gtk/UgtkApp-ui.c:646 ui-gtk/UgtkApp.c:1202
+#: ui-gtk/UgtkApp-ui.c:646 ui-gtk/UgtkApp.c:1225
 msgid "New Metalink"
 msgstr "Novo metalink"
 
@@ -459,159 +462,169 @@ msgstr "Mover para o topo da lista"
 msgid "Move Bottom"
 msgstr "Mover para o final da lista"
 
-#: ui-gtk/UgtkApp.c:111 ui-gtk/UgtkApp.c:1305
+#: ui-gtk/UgtkApp.c:112 ui-gtk/UgtkApp.c:1328
 msgid "Failed to load category file."
 msgstr "Falha ao carregar a categoria de arquivo."
 
-#: ui-gtk/UgtkApp.c:162
+#: ui-gtk/UgtkApp.c:163
 msgid "Failed to save settings and downloads in this folder:"
 msgstr "As configurações e os downloads não puderam ser salvos nesta pasta:"
 
-#: ui-gtk/UgtkApp.c:805
+#: ui-gtk/UgtkApp.c:828
 msgid "Copy - "
 msgstr "Cópia -"
 
-#: ui-gtk/UgtkApp.c:989
+#: ui-gtk/UgtkApp.c:1012
 msgid "Category Properties"
 msgstr "Propriedades da categoria"
 
-#: ui-gtk/UgtkApp.c:1007
+#: ui-gtk/UgtkApp.c:1030
 msgid "Download Properties"
 msgstr "Propriedades de download"
 
-#: ui-gtk/UgtkApp.c:1214
+#: ui-gtk/UgtkApp.c:1237
 msgid "Open Torrent file"
 msgstr "Abrir arquivo torrent"
 
-#: ui-gtk/UgtkApp.c:1220
+#: ui-gtk/UgtkApp.c:1243
 msgid "Torrent file (*.torrent)"
 msgstr "Arquivo torrent (*.torrent)"
 
-#: ui-gtk/UgtkApp.c:1240
+#: ui-gtk/UgtkApp.c:1263
 msgid "Open Metalink file"
 msgstr "Abrir arquivo metalink"
 
-#: ui-gtk/UgtkApp.c:1283
+#: ui-gtk/UgtkApp.c:1306
 msgid "Failed to save category file."
 msgstr "Falha ao salvar a categoria de arquivo."
 
-#: ui-gtk/UgtkApp.c:1316
+#: ui-gtk/UgtkApp.c:1339
 msgid "Save Category file"
 msgstr "Salvar categoria de arquivo"
 
-#: ui-gtk/UgtkApp.c:1335
+#: ui-gtk/UgtkApp.c:1358
 msgid "Open Category file"
 msgstr "Abrir categoria de arquivo"
 
-#: ui-gtk/UgtkApp.c:1341
+#: ui-gtk/UgtkApp.c:1364
 msgid "JSON file (*.json)"
 msgstr "Arquivo JSON (*.json)"
 
 #. add link
-#: ui-gtk/UgtkApp.c:1407
+#: ui-gtk/UgtkApp.c:1430
 msgid "Link <A>"
 msgstr "Link <A>"
 
 #. add image
-#: ui-gtk/UgtkApp.c:1412
+#: ui-gtk/UgtkApp.c:1435
 msgid "Image <IMG>"
 msgstr "Imagem <IMG>"
 
-#: ui-gtk/UgtkApp.c:1462
+#: ui-gtk/UgtkApp.c:1485
 msgid "Text File"
 msgstr "Arquivo texto"
 
-#: ui-gtk/UgtkApp.c:1517
+#: ui-gtk/UgtkApp.c:1540
 msgid "Import URLs from HTML file"
 msgstr "Importar URLs de arquivo HTML"
 
-#: ui-gtk/UgtkApp.c:1523
+#: ui-gtk/UgtkApp.c:1546
 msgid "HTML file (*.htm, *.html)"
 msgstr "Arquivo HTML (*.htm, *.html)"
 
-#: ui-gtk/UgtkApp.c:1543
+#: ui-gtk/UgtkApp.c:1566
 msgid "Import URLs from text file"
 msgstr "Importar URLs de arquivo texto"
 
-#: ui-gtk/UgtkApp.c:1549
+#: ui-gtk/UgtkApp.c:1572
 msgid "Plain text file"
 msgstr "Arquivo de texto simples"
 
-#: ui-gtk/UgtkApp.c:1567
+#: ui-gtk/UgtkApp.c:1590
 msgid "Export URLs to text file"
 msgstr "Exportar URLs para arquivo de texto"
 
-#: ui-gtk/UgtkApp.c:1624
+#: ui-gtk/UgtkApp.c:1647
 msgid "No URLs found in clipboard."
 msgstr "Nenhuma URL encontrada na área de transferência."
 
-#: ui-gtk/UgtkApp.c:1633
+#: ui-gtk/UgtkApp.c:1656
 msgid "All URLs had existed."
 msgstr "Todas as URLs existiram."
 
-#: ui-gtk/UgtkApp.c:1716 ui-gtk/UgtkNodeView.c:479
+#: ui-gtk/UgtkApp.c:1739 ui-gtk/UgtkNodeView.c:479
 msgid "Error"
 msgstr "Erro"
 
-#: ui-gtk/UgtkApp.c:1718 ui-gtk/UgtkMenubar-ui.c:195 ui-gtk/UgtkSummary.c:161
+#: ui-gtk/UgtkApp.c:1741 ui-gtk/UgtkMenubar-ui.c:195 ui-gtk/UgtkSummary.c:161
 msgid "Message"
 msgstr "Mensagem"
 
 #. OK button
-#: ui-gtk/UgtkApp.c:1722 ui-gtk/UgtkBatchDialog.c:73
-#: ui-gtk/UgtkFormatPicker.c:515 ui-gtk/UgtkNodeDialog.c:119
+#: ui-gtk/UgtkApp.c:1745 ui-gtk/UgtkBatchDialog.c:73
+#: ui-gtk/UgtkFormatPicker.c:518 ui-gtk/UgtkNodeDialog.c:119
 #: ui-gtk/UgtkSelector.c:381 ui-gtk/UgtkSettingDialog.c:181
 msgid "_OK"
 msgstr "_OK"
 
-#: ui-gtk/UgtkApp.c:1734 ui-gtk/UgtkMenubar-ui.c:172
+#: ui-gtk/UgtkApp.c:1757 ui-gtk/UgtkMenubar-ui.c:172
 msgid "Settings"
 msgstr "Configurações"
 
 #. cancel button
 #. OK & cancel buttons
-#: ui-gtk/UgtkApp.c:1793 ui-gtk/UgtkBatchDialog.c:70
-#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:511
+#: ui-gtk/UgtkApp.c:1840 ui-gtk/UgtkBatchDialog.c:70
+#: ui-gtk/UgtkConfirmDialog.c:132 ui-gtk/UgtkFormatPicker.c:514
 #: ui-gtk/UgtkNodeDialog.c:117 ui-gtk/UgtkSelector.c:379
 #: ui-gtk/UgtkSettingDialog.c:179
 msgid "_Cancel"
 msgstr "_Cancelar"
 
-#: ui-gtk/UgtkApp.c:1793
+#: ui-gtk/UgtkApp.c:1840
 msgid "Open _Settings"
 msgstr "_Abrir configurações"
 
-#: ui-gtk/UgtkApp.c:1794
+#: ui-gtk/UgtkApp.c:1841
 msgid "Download _Anyway"
 msgstr "Baixar mesmo _assim"
 
-#: ui-gtk/UgtkApp.c:1805
+#: ui-gtk/UgtkApp.c:1852
 msgid "This video needs yt-dlp"
 msgstr "Este vídeo precisa do yt-dlp"
 
-#: ui-gtk/UgtkApp.c:1806
+#: ui-gtk/UgtkApp.c:1853
 msgid ""
-"uGet uses the free program yt-dlp to download videos from web pages. Open "
-"the settings to get it or to select where it is."
+"uGet uses the free program yt-dlp to download videos from web pages. Open the"
+" settings to get it or to select where it is."
 msgstr ""
 "O uGet usa o programa gratuito yt-dlp para baixar vídeos de páginas da web. "
 "Abra as configurações para baixá-lo ou para selecionar onde ele está."
 
-#: ui-gtk/UgtkApp.c:1816
+#: ui-gtk/UgtkApp.c:1863
 msgid "High quality needs ffmpeg"
 msgstr "A alta qualidade requer o ffmpeg"
 
-#: ui-gtk/UgtkApp.c:1817
+#: ui-gtk/UgtkApp.c:1864
 msgid ""
-"uGet uses the free program ffmpeg to join video and sound. Without it, "
-"videos are only available in low quality. Open the settings to get it or to "
-"select where it is."
+"uGet uses the free program ffmpeg to join video and sound. Without it, videos"
+" are only available in low quality. Open the settings to get it or to select "
+"where it is."
 msgstr ""
 "O uGet usa o programa gratuito ffmpeg para juntar vídeo e áudio. Sem ele, os "
 "vídeos só ficam disponíveis em baixa qualidade. Abra as configurações para "
 "baixá-lo ou para selecionar onde ele está."
 
-#: ui-gtk/UgtkApp.c:1902
+#: ui-gtk/UgtkApp.c:1882
+msgid "Torrents need aria2"
+msgstr "Os torrents precisam do aria2"
+
+#: ui-gtk/UgtkApp.c:1883
+msgid ""
+"uGet uses the free program aria2 to download torrents and Metalink files. "
+"Open the settings to get it or to select where it is."
+msgstr "O uGet usa o programa gratuito aria2 para baixar torrents e arquivos Metalink. Abra as configurações para baixá-lo ou para selecionar onde ele está."
+
+#: ui-gtk/UgtkApp.c:1967
 #, c-format
 msgid "Selected %d items"
 msgstr "Selecionados %d itens"
@@ -713,8 +726,8 @@ msgstr "Tem certeza que deseja excluir os arquivos?"
 msgid ""
 "Selected downloads and their files will be deleted. This cannot be undone."
 msgstr ""
-"Os downloads selecionados e seus arquivos serão excluídos. Essa ação não "
-"pode ser revertida."
+"Os downloads selecionados e seus arquivos serão excluídos. Essa ação não pode"
+" ser revertida."
 
 #: ui-gtk/UgtkConfirmDialog.c:79 ui-gtk/UgtkConfirmDialog.c:86
 msgid "_Delete"
@@ -795,25 +808,25 @@ msgstr "Usuário:"
 msgid "Password:"
 msgstr "Senha:"
 
-#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:237
-#: ui-gtk/UgtkSettingForm.c:417
+#: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkSettingForm.c:249
+#: ui-gtk/UgtkSettingForm.c:533
 msgid "Max download speed"
 msgstr "Velocidade máxima de download"
 
 #: ui-gtk/UgtkDownloadForm.c:190 ui-gtk/UgtkDownloadForm.c:196
-#: ui-gtk/UgtkSettingForm.c:238 ui-gtk/UgtkSettingForm.c:418
+#: ui-gtk/UgtkSettingForm.c:250 ui-gtk/UgtkSettingForm.c:534
 msgid "0 means no limit"
 msgstr "0 significa sem limite"
 
 #: ui-gtk/UgtkDownloadForm.c:191 ui-gtk/UgtkDownloadForm.c:194
-#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:238
-#: ui-gtk/UgtkSettingForm.c:240 ui-gtk/UgtkSettingForm.c:418
-#: ui-gtk/UgtkSettingForm.c:420
+#: ui-gtk/UgtkScheduleForm.c:127 ui-gtk/UgtkSettingForm.c:250
+#: ui-gtk/UgtkSettingForm.c:252 ui-gtk/UgtkSettingForm.c:534
+#: ui-gtk/UgtkSettingForm.c:536
 msgid "KiB/s"
 msgstr "KB/s"
 
-#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:239
-#: ui-gtk/UgtkSettingForm.c:419
+#: ui-gtk/UgtkDownloadForm.c:193 ui-gtk/UgtkSettingForm.c:251
+#: ui-gtk/UgtkSettingForm.c:535
 msgid "Max upload speed"
 msgstr "Velocidade máxima de upload"
 
@@ -903,31 +916,31 @@ msgstr "Formato de mídia selecionado. Clique para escolher outro."
 msgid "Could not fetch media formats"
 msgstr "Não foi possível obter os formatos de mídia"
 
-#: ui-gtk/UgtkFormatPicker.c:129
+#: ui-gtk/UgtkFormatPicker.c:130
 msgid "Best quality"
 msgstr "Melhor qualidade"
 
-#: ui-gtk/UgtkFormatPicker.c:341
+#: ui-gtk/UgtkFormatPicker.c:344
 msgid "Recommended"
 msgstr "Recomendado"
 
-#: ui-gtk/UgtkFormatPicker.c:371
+#: ui-gtk/UgtkFormatPicker.c:374
 msgid "Video"
 msgstr "Vídeo"
 
-#: ui-gtk/UgtkFormatPicker.c:373
+#: ui-gtk/UgtkFormatPicker.c:376
 msgid "Sound only"
 msgstr "Somente som"
 
-#: ui-gtk/UgtkFormatPicker.c:395
+#: ui-gtk/UgtkFormatPicker.c:396
 msgid "Fewer formats"
 msgstr "Menos formatos"
 
-#: ui-gtk/UgtkFormatPicker.c:395
+#: ui-gtk/UgtkFormatPicker.c:396
 msgid "All formats"
 msgstr "Todos os formatos"
 
-#: ui-gtk/UgtkFormatPicker.c:463
+#: ui-gtk/UgtkFormatPicker.c:466
 msgid "Select quality"
 msgstr "Selecionar qualidade"
 
@@ -975,7 +988,7 @@ msgstr "Arquivo"
 
 #. Clipboard options, skip/apply
 #. Section 3: Setting toggles
-#: ui-gtk/UgtkMenubar-ui.c:125 ui-gtk/UgtkSettingForm.c:102
+#: ui-gtk/UgtkMenubar-ui.c:125 ui-gtk/UgtkSettingForm.c:114
 #: ui-gtk/UgtkTrayIcon-win32.c:185 ui-gtk/UgtkTrayIcon.c:477
 msgid "Clipboard Monitor"
 msgstr "Monitor de área de transferência"
@@ -995,7 +1008,7 @@ msgstr "Linha de comando trabalha silenciosamente"
 msgid "Skip existing URI"
 msgstr "Pular URI existente"
 
-#: ui-gtk/UgtkMenubar-ui.c:129 ui-gtk/UgtkSettingForm.c:184
+#: ui-gtk/UgtkMenubar-ui.c:129 ui-gtk/UgtkSettingForm.c:196
 #: ui-gtk/UgtkTrayIcon-win32.c:189 ui-gtk/UgtkTrayIcon.c:493
 msgid "Apply recent download settings"
 msgstr "Aplica configurações de download recentes"
@@ -1032,7 +1045,7 @@ msgstr "Lembrar esta escolha"
 msgid "Help"
 msgstr "Ajuda"
 
-#: ui-gtk/UgtkMenubar-ui.c:165 ui-gtk/UgtkSettingForm.c:263
+#: ui-gtk/UgtkMenubar-ui.c:165 ui-gtk/UgtkSettingForm.c:275
 msgid "Completion Auto-Actions"
 msgstr "Ações automáticas de acabamento"
 
@@ -1062,7 +1075,7 @@ msgid "Folder"
 msgstr "Pasta"
 
 #: ui-gtk/UgtkMenubar-ui.c:194 ui-gtk/UgtkMenubar-ui.c:215
-#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:412
+#: ui-gtk/UgtkNodeView.c:737 ui-gtk/UgtkSettingForm.c:528
 #: ui-gtk/UgtkSummary.c:134
 msgid "URI"
 msgstr "URI"
@@ -1486,50 +1499,50 @@ msgstr "Interface de usuário"
 msgid "Bandwidth"
 msgstr "Largura de banda"
 
-#: ui-gtk/UgtkSettingDialog.c:162 ui-gtk/UgtkSettingForm.c:401
+#: ui-gtk/UgtkSettingDialog.c:162 ui-gtk/UgtkSettingForm.c:510
 msgid "Plug-in"
 msgstr "Plug-in"
 
-#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:652
+#: ui-gtk/UgtkSettingDialog.c:164 ui-gtk/UgtkSettingForm.c:682
 msgid "Media"
 msgstr "Mídia"
 
-#: ui-gtk/UgtkSettingForm.c:103
+#: ui-gtk/UgtkSettingForm.c:115
 msgid "_Watch the clipboard for links"
 msgstr "_Habilitar monitor da área de transferência"
 
-#: ui-gtk/UgtkSettingForm.c:104
+#: ui-gtk/UgtkSettingForm.c:116
 msgid "Copied links open the download window"
 msgstr "Links copiados abrem a janela de download"
 
-#: ui-gtk/UgtkSettingForm.c:105
+#: ui-gtk/UgtkSettingForm.c:117
 msgid "_Add links without asking"
 msgstr "_Adição automática de links copiados"
 
-#: ui-gtk/UgtkSettingForm.c:106
+#: ui-gtk/UgtkSettingForm.c:118
 msgid "_Include links of video pages"
 msgstr "_Incluir links de páginas de vídeo"
 
 #. Nth category
 #. --category-index
-#: ui-gtk/UgtkSettingForm.c:109 ui-gtk/UgtkSettingForm.c:363
+#: ui-gtk/UgtkSettingForm.c:121 ui-gtk/UgtkSettingForm.c:375
 msgid "Default category index"
 msgstr "Índice de categoria padrão"
 
-#: ui-gtk/UgtkSettingForm.c:110 ui-gtk/UgtkSettingForm.c:364
+#: ui-gtk/UgtkSettingForm.c:122 ui-gtk/UgtkSettingForm.c:376
 msgid "Adding to Nth category if no matched category."
 msgstr "Adicionar à N categoria se não houver categoria correspondente."
 
 #. file type pattern
-#: ui-gtk/UgtkSettingForm.c:114
+#: ui-gtk/UgtkSettingForm.c:126
 msgid "File types"
 msgstr "Tipos de arquivo"
 
-#: ui-gtk/UgtkSettingForm.c:115
+#: ui-gtk/UgtkSettingForm.c:127
 msgid "Monitor clipboard for specified file types:"
 msgstr "Monitorar a área de transferência para os seguintes tipos de arquivo:"
 
-#: ui-gtk/UgtkSettingForm.c:116
+#: ui-gtk/UgtkSettingForm.c:128
 msgid ""
 "Separate the types with character '|'. You can use regular expressions here."
 msgstr ""
@@ -1537,237 +1550,249 @@ msgstr ""
 "aqui."
 
 #. Confirmation
-#: ui-gtk/UgtkSettingForm.c:159
+#: ui-gtk/UgtkSettingForm.c:171
 msgid "Confirmation"
 msgstr "Confirmação"
 
-#: ui-gtk/UgtkSettingForm.c:161
+#: ui-gtk/UgtkSettingForm.c:173
 msgid "Ask before quitting"
 msgstr "Exibir diálogo de confirmação ao sair"
 
-#: ui-gtk/UgtkSettingForm.c:163
+#: ui-gtk/UgtkSettingForm.c:175
 msgid "Ask before deleting files"
 msgstr "Confirma ao excluir arquivos"
 
 #. System Tray
-#: ui-gtk/UgtkSettingForm.c:165
+#: ui-gtk/UgtkSettingForm.c:177
 msgid "System Tray"
 msgstr "Barra do sistema"
 
-#: ui-gtk/UgtkSettingForm.c:167
+#: ui-gtk/UgtkSettingForm.c:179
 msgid "Always show tray icon"
 msgstr "Sempre mostra o ícone na área de notificação"
 
-#: ui-gtk/UgtkSettingForm.c:169
+#: ui-gtk/UgtkSettingForm.c:181
 msgid "Start in the tray"
 msgstr "Minimiza para a área de notificação ao inicializar"
 
-#: ui-gtk/UgtkSettingForm.c:171
+#: ui-gtk/UgtkSettingForm.c:183
 msgid "Keep running when the window is closed"
 msgstr "Ir para a barra ao fechar a janela"
 
-#: ui-gtk/UgtkSettingForm.c:172
+#: ui-gtk/UgtkSettingForm.c:184
 msgid "uGet stays in the tray"
 msgstr "O uGet permanece na bandeja"
 
 #. Notifications
-#: ui-gtk/UgtkSettingForm.c:174
+#: ui-gtk/UgtkSettingForm.c:186
 msgid "Notifications"
 msgstr "Notificações"
 
-#: ui-gtk/UgtkSettingForm.c:176
+#: ui-gtk/UgtkSettingForm.c:188
 msgid "Notify when a download starts"
 msgstr "Notificação de início de download"
 
-#: ui-gtk/UgtkSettingForm.c:178
+#: ui-gtk/UgtkSettingForm.c:190
 msgid "Play a sound when a download is finished"
 msgstr "Produz som quando o download tiver finalizado"
 
 #. Others
-#: ui-gtk/UgtkSettingForm.c:180
+#: ui-gtk/UgtkSettingForm.c:192
 msgid "Downloads"
 msgstr "Downloads"
 
-#: ui-gtk/UgtkSettingForm.c:182
+#: ui-gtk/UgtkSettingForm.c:194
 msgid "Start in offline mode"
 msgstr "Habilita modo offline ao inicializar"
 
-#: ui-gtk/UgtkSettingForm.c:185
+#: ui-gtk/UgtkSettingForm.c:197
 msgid "New downloads use the settings of the last one"
 msgstr "Novos downloads utilizam as configurações do último"
 
-#: ui-gtk/UgtkSettingForm.c:235
+#: ui-gtk/UgtkSettingForm.c:247
 msgid "Global speed limit"
 msgstr "Limite de velocidade global"
 
-#: ui-gtk/UgtkSettingForm.c:236
+#: ui-gtk/UgtkSettingForm.c:248
 msgid "These will affect all plug-ins."
 msgstr "Isso afetará todos os plugins."
 
-#: ui-gtk/UgtkSettingForm.c:264
+#: ui-gtk/UgtkSettingForm.c:276
 msgid "Commands for the action \"Custom\" in the Edit menu."
 msgstr "Comandos para a ação “Personalizado” do menu “Editar”."
 
-#: ui-gtk/UgtkSettingForm.c:265
+#: ui-gtk/UgtkSettingForm.c:277
 msgid "Command"
 msgstr "Comando personalizado"
 
-#: ui-gtk/UgtkSettingForm.c:266
+#: ui-gtk/UgtkSettingForm.c:278
 msgid "Command after an error"
 msgstr "Comando personalizado caso ocorra um erro"
 
-#: ui-gtk/UgtkSettingForm.c:304
+#: ui-gtk/UgtkSettingForm.c:316
 msgid "Autosave"
 msgstr "Autosalvar"
 
-#: ui-gtk/UgtkSettingForm.c:306
+#: ui-gtk/UgtkSettingForm.c:318
 msgid "_Save downloads and settings regularly"
 msgstr "Salvamento _regular de downloads e configurações"
 
-#: ui-gtk/UgtkSettingForm.c:307
+#: ui-gtk/UgtkSettingForm.c:319
 msgid "_Interval:"
 msgstr "_Intervalo:"
 
-#: ui-gtk/UgtkSettingForm.c:308
+#: ui-gtk/UgtkSettingForm.c:320
 msgid "minutes"
 msgstr "minutos"
 
-#: ui-gtk/UgtkSettingForm.c:334
+#: ui-gtk/UgtkSettingForm.c:346
 msgid "Updates"
 msgstr "Atualizações"
 
-#: ui-gtk/UgtkSettingForm.c:336
+#: ui-gtk/UgtkSettingForm.c:348
 msgid "Check for new _versions"
 msgstr "_Verificar se há novas versões"
 
-#: ui-gtk/UgtkSettingForm.c:337
+#: ui-gtk/UgtkSettingForm.c:349
 msgid "Once a day. It sends no information about you or your computer"
 msgstr ""
 "Uma vez por dia. Não envia nenhuma informação sobre você ou seu computador"
 
 #. --quiet
-#: ui-gtk/UgtkSettingForm.c:360
+#: ui-gtk/UgtkSettingForm.c:372
 msgid "Add downloads without asking"
 msgstr "Adição automática de downloads"
 
-#: ui-gtk/UgtkSettingForm.c:361
+#: ui-gtk/UgtkSettingForm.c:373
 msgid "Same as '--quiet'"
 msgstr "O mesmo que “--quiet”"
 
 #: ui-gtk/UgtkSettingForm.c:403
+msgid "Run this command in a terminal"
+msgstr "Execute este comando em um terminal"
+
+#: ui-gtk/UgtkSettingForm.c:512
 msgid "Plug-in matching order:"
 msgstr "Ordem de correspondência de plugin:"
 
-#: ui-gtk/UgtkSettingForm.c:404
-msgid "aria2 is needed for BitTorrent and Metalink"
-msgstr "O aria2 é necessário para o BitTorrent e o Metalink"
+#: ui-gtk/UgtkSettingForm.c:513
+msgid "Torrents and Metalink files always use aria2"
+msgstr "Arquivos torrent e Metalink sempre utilizam o aria2"
 
-#: ui-gtk/UgtkSettingForm.c:411
+#. Programs
+#: ui-gtk/UgtkSettingForm.c:517 ui-gtk/UgtkSettingForm.c:699
+msgid "Programs"
+msgstr "Programas"
+
+#: ui-gtk/UgtkSettingForm.c:519
+msgid "Install aria2"
+msgstr "Instalar o aria2"
+
+#: ui-gtk/UgtkSettingForm.c:522
+msgid "Select aria2"
+msgstr "Selecione aria2"
+
+#: ui-gtk/UgtkSettingForm.c:523
+msgid "aria2 was not found. Torrents and Metalink files need it."
+msgstr "O aria2 não foi encontrado. Os arquivos torrent e Metalink precisam dele."
+
+#: ui-gtk/UgtkSettingForm.c:524
+msgid "Get aria2"
+msgstr "Baixe o aria2"
+
+#: ui-gtk/UgtkSettingForm.c:527
 msgid "Aria2 plug-in options"
 msgstr "Opções de plugins do Aria2"
 
-#: ui-gtk/UgtkSettingForm.c:413
+#: ui-gtk/UgtkSettingForm.c:529
 msgid "Secret token"
 msgstr "Token secreto"
 
 #. Speed Limits
-#: ui-gtk/UgtkSettingForm.c:416
+#: ui-gtk/UgtkSettingForm.c:532
 msgid "Global speed limit for aria2 only"
 msgstr "Limite de velocidade global apenas para o aria2"
 
 #. aria2 works on local device
-#: ui-gtk/UgtkSettingForm.c:423
+#: ui-gtk/UgtkSettingForm.c:539
 msgid "Launch aria2 on local device"
 msgstr "Executar o aria2 em dispositivo local"
 
-#: ui-gtk/UgtkSettingForm.c:424
-msgid "_Launch aria2 on startup"
-msgstr "_Executar aria2 ao inicializar"
+#: ui-gtk/UgtkSettingForm.c:540
+msgid "_Start aria2 automatically"
+msgstr "_Iniciar o aria2 automaticamente"
 
-#: ui-gtk/UgtkSettingForm.c:425
+#: ui-gtk/UgtkSettingForm.c:541
 msgid "_Shutdown aria2 on exit"
 msgstr "_Desligar aria2 ao sair"
 
-#: ui-gtk/UgtkSettingForm.c:428
-msgid "Path"
-msgstr "Caminho"
-
-#: ui-gtk/UgtkSettingForm.c:429
+#: ui-gtk/UgtkSettingForm.c:544
 msgid "Arguments"
 msgstr "Argumentos"
 
-#: ui-gtk/UgtkSettingForm.c:430
+#: ui-gtk/UgtkSettingForm.c:545
 msgid "You must restart uGet after modifying it."
 msgstr "Você deve reiniciar o uGet após modificá-lo."
 
-#: ui-gtk/UgtkSettingForm.c:643 ui-gtk/UgtkSettingForm.c:645
+#: ui-gtk/UgtkSettingForm.c:673 ui-gtk/UgtkSettingForm.c:675
 msgid "Best"
 msgstr "A melhor disponível"
 
-#: ui-gtk/UgtkSettingForm.c:654
+#: ui-gtk/UgtkSettingForm.c:684
 msgid "_Find videos in web pages"
 msgstr "Pesquisa de _vídeos em páginas da web"
 
-#: ui-gtk/UgtkSettingForm.c:655
+#: ui-gtk/UgtkSettingForm.c:685
 msgid ""
 "The magnifier in the link field of a new download lists the available formats"
 msgstr ""
 "A lupa no campo de link de um novo download lista os formatos disponíveis"
 
-#: ui-gtk/UgtkSettingForm.c:659
+#: ui-gtk/UgtkSettingForm.c:689
 msgid "Format"
 msgstr "Formato"
 
-#: ui-gtk/UgtkSettingForm.c:661
+#: ui-gtk/UgtkSettingForm.c:691
 msgid "_Choose the best format automatically"
 msgstr "Seleção _automática do melhor formato"
 
-#: ui-gtk/UgtkSettingForm.c:662
+#: ui-gtk/UgtkSettingForm.c:692
 msgid "Applies to pasted links"
 msgstr "Aplica-se a links colados"
 
-#: ui-gtk/UgtkSettingForm.c:664
+#: ui-gtk/UgtkSettingForm.c:694
 msgid "Max resolution:"
 msgstr "Resolução máxima:"
 
-#: ui-gtk/UgtkSettingForm.c:666
+#: ui-gtk/UgtkSettingForm.c:696
 msgid "Preferred container:"
 msgstr "Contêiner preferencial:"
 
-#. Programs
-#: ui-gtk/UgtkSettingForm.c:669
-msgid "Programs"
-msgstr "Programas"
-
-#: ui-gtk/UgtkSettingForm.c:673
+#: ui-gtk/UgtkSettingForm.c:701
 msgid "Install both programs"
 msgstr "Instale os dois programas"
 
-#: ui-gtk/UgtkSettingForm.c:674
-msgid "Run this command in a terminal"
-msgstr "Execute este comando em um terminal"
-
-#: ui-gtk/UgtkSettingForm.c:676
+#: ui-gtk/UgtkSettingForm.c:704
 msgid "Select yt-dlp"
 msgstr "Selecione yt-dlp"
 
-#: ui-gtk/UgtkSettingForm.c:677
+#: ui-gtk/UgtkSettingForm.c:705
 msgid "yt-dlp was not found. Install it or set its path above."
 msgstr "O yt-dlp não foi encontrado. Instale-o ou defina seu caminho acima."
 
-#: ui-gtk/UgtkSettingForm.c:678
+#: ui-gtk/UgtkSettingForm.c:706
 msgid "Get yt-dlp"
 msgstr "Baixe o yt-dlp"
 
-#: ui-gtk/UgtkSettingForm.c:679
+#: ui-gtk/UgtkSettingForm.c:708
 msgid "Select ffmpeg"
 msgstr "Selecione ffmpeg"
 
-#: ui-gtk/UgtkSettingForm.c:680
+#: ui-gtk/UgtkSettingForm.c:709
 msgid "ffmpeg was not found. Videos in high quality need it."
 msgstr "O ffmpeg não foi encontrado. Vídeos em alta qualidade precisam dele."
 
-#: ui-gtk/UgtkSettingForm.c:681
+#: ui-gtk/UgtkSettingForm.c:710
 msgid "Get ffmpeg"
 msgstr "Baixe o ffmpeg"
 

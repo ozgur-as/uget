@@ -148,6 +148,15 @@ PER_STRING_CONTEXT = {
                             "is the version number.",
     "_Skip This Version": "Button (verb). The user does not want to install "
                           "this version of the application.",
+    "Torrents need aria2": "Title of a question. aria2 is the name of a program "
+                           "that is not installed.",
+    "Torrents and Metalink files always use aria2":
+            "Hint below the order of plug-ins. uGet uses the program aria2 for "
+            "these files. Metalink is the name of a file format.",
+    "_Start aria2 automatically": "Label of a switch. uGet starts the program "
+                                  "aria2 when it is needed.",
+    "Install aria2": "Label of a row that shows a command. The command installs "
+                     "the program aria2.",
     "Close": "Tooltip (verb) of the button that closes a message.",
     "Updates": "Heading (plural noun) in the settings, about new versions of the "
                "application.",

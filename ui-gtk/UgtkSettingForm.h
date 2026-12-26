@@ -160,6 +160,17 @@ void  ugtk_commandline_form_set (struct UgtkCommandlineForm* clform, UgtkSetting
 void  ugtk_commandline_form_get (struct UgtkCommandlineForm* clform, UgtkSetting* setting);
 
 // ----------------------------------------------------------------------------
+// UgtkProgramForm  (program that is not part of uGet)
+struct UgtkProgramForm
+{
+	GtkEntry*    path;
+	GtkWidget*   status;   // visible if the program was not found
+#ifdef _WIN32
+	GtkWidget*   command;  // command to install it
+#endif
+};
+
+// ----------------------------------------------------------------------------
 // UgtkPluginForm
 struct UgtkPluginForm
 {
@@ -168,13 +179,12 @@ struct UgtkPluginForm
 	GtkDropDown*        order;
 
 	// Aria2 options
-	GtkWidget*          aria2_opts;
 	GtkSwitch*     launch;
 	GtkSwitch*     shutdown;
 	GtkEntry*           uri;
 	GtkEntry*           token;
 	GtkWidget*          local;  // options for launching
-	GtkEntry*           path;
+	struct UgtkProgramForm  program;
 	GtkTextBuffer*      args_buffer;
 	// Speed Limits for Aria2
 	GtkSpinButton*      upload;    // KiB/s
@@ -194,14 +204,8 @@ struct UgtkResolverForm
 	GtkDropDown*     max_height;
 	GtkDropDown*     preferred_ext;
 	GtkSwitch*  auto_pick;
-	struct UgtkProgramForm
-	{
-		GtkEntry*    path;
-		GtkWidget*   status;  // visible if the program was not found
-	} ytdlp, ffmpeg;
-#ifdef _WIN32
-	GtkWidget*       command; // command to install both programs
-#endif
+	struct UgtkProgramForm  ytdlp;
+	struct UgtkProgramForm  ffmpeg;
 };
 
 void  ugtk_resolver_form_init (struct UgtkResolverForm* rform);

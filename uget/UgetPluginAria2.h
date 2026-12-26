@@ -59,6 +59,7 @@ typedef enum {
 	UGET_PLUGIN_ARIA2_GLOBAL_ARGUMENT,  // set parameter = (char* )
 	UGET_PLUGIN_ARIA2_GLOBAL_TOKEN,     // set parameter = (char* )
 	UGET_PLUGIN_ARIA2_GLOBAL_LAUNCH,    // get/set parameter = (intptr_t)
+	UGET_PLUGIN_ARIA2_GLOBAL_LAUNCH_ON_DEMAND,  // set parameter = (intptr_t)
 	UGET_PLUGIN_ARIA2_GLOBAL_SHUTDOWN,  // set parameter = (intptr_t)
 	UGET_PLUGIN_ARIA2_GLOBAL_SHUTDOWN_NOW,  // set parameter = (intptr_t)
 } UgetPluginAria2GlobalCode;

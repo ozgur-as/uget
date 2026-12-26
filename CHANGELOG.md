@@ -9,6 +9,8 @@
 - The list of video formats shows each quality once, with its total size
 - YouTube links from 2.2.3, the command line and batches are downloaded with
   yt-dlp. uGet helps to set up yt-dlp and ffmpeg if they are missing
+- Torrents and magnet links work without changing a setting. uGet starts aria2
+  when it is needed and helps to set it up if it is missing
 - uGet can tell you about new versions once a day. It is built with
   `-Dupdate_check=enabled` and can be turned off in the settings
 - Removed the news feeds of the former website

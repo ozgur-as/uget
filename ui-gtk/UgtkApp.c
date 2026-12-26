@@ -46,6 +46,7 @@
 #include <UgetPluginMega.h>
 #endif
 #include <UgetPluginYtdlp.h>
+#include <UgetProgram.h>
 #include <UgetResolver.h>
 #include <UgtkApp.h>
 #include <UgtkUtil.h>
@@ -213,6 +214,8 @@ void  ugtk_app_load (UgtkApp* app)
 
 void  ugtk_app_quit (UgtkApp* app)
 {
+	int  launched = FALSE;
+
 	// stop all tasks
 	uget_task_remove_all (&app->task);
 	// sync setting and save data
@@ -230,7 +233,9 @@ void  ugtk_app_quit (UgtkApp* app)
 	// delete cookie and POST files that are not used
 	uget_app_clear_attachment ((UgetApp*) app);
 	// aria2 continues its downloads if it is still running
-	if (app->setting.plugin_order >= UGTK_PLUGIN_ORDER_ARIA2) {
+	uget_plugin_global_get(UgetPluginAria2Info,
+			UGET_PLUGIN_ARIA2_GLOBAL_LAUNCH, &launched);
+	if (launched || app->setting.plugin_order >= UGTK_PLUGIN_ORDER_ARIA2) {
 		uget_plugin_global_set(UgetPluginAria2Info,
 				UGET_PLUGIN_ARIA2_GLOBAL_SHUTDOWN_NOW,
 				(void*)(intptr_t) app->setting.aria2.shutdown);
@@ -540,22 +545,26 @@ void  ugtk_app_set_plugin_setting (UgtkApp* app, UgtkSetting* setting)
 	// set yt-dlp plug-in (matched by format_id field, not URL)
 	uget_app_add_plugin ((UgetApp*) app, UgetPluginYtdlpInfo);
 	// set aria2 plug-in
+	// It is always used for torrents.
+	uget_app_set_torrent_plugin ((UgetApp*) app, UgetPluginAria2Info);
+	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_URI,
+	                 setting->aria2.uri);
+	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_PATH,
+	                 setting->aria2.path);
+	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_ARGUMENT,
+	                 setting->aria2.args);
+	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_TOKEN,
+	                 setting->aria2.token);
+	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_LAUNCH_ON_DEMAND,
+	                 (void*)(intptr_t) setting->aria2.launch);
+	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_SHUTDOWN,
+	                 (void*)(intptr_t) setting->aria2.shutdown);
+	limit[0] = setting->aria2.limit.download * 1024;
+	limit[1] = setting->aria2.limit.upload * 1024;
+	uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_GLOBAL_SPEED_LIMIT, limit);
 	if (setting->plugin_order >= UGTK_PLUGIN_ORDER_ARIA2) {
-		uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_URI,
-		                 setting->aria2.uri);
-		uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_PATH,
-		                 setting->aria2.path);
-		uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_ARGUMENT,
-		                 setting->aria2.args);
-		uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_TOKEN,
-		                 setting->aria2.token);
 		uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_LAUNCH,
 		                 (void*)(intptr_t) setting->aria2.launch);
-		uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_ARIA2_GLOBAL_SHUTDOWN,
-		                 (void*)(intptr_t) setting->aria2.shutdown);
-		limit[0] = setting->aria2.limit.download * 1024;
-		limit[1] = setting->aria2.limit.upload * 1024;
-		uget_plugin_global_set(UgetPluginAria2Info, UGET_PLUGIN_GLOBAL_SPEED_LIMIT, limit);
 	}
 
 	// External URL resolver path
@@ -1751,8 +1760,6 @@ void  ugtk_app_open_settings_page (UgtkApp* app, GtkWindow* parent, int page)
 	ugtk_setting_dialog_set (sdialog, &app->setting);
 	ugtk_setting_dialog_set_page (sdialog, page);
 	ugtk_setting_dialog_run (sdialog, app);
-	if (page == UGTK_SETTING_PAGE_MEDIA)
-		gtk_widget_grab_focus (GTK_WIDGET (sdialog->resolver.ytdlp.path));
 }
 
 void  ugtk_app_open_settings (UgtkApp* app)
@@ -1760,13 +1767,44 @@ void  ugtk_app_open_settings (UgtkApp* app)
 	ugtk_app_open_settings_page (app, app->window.self, UGTK_SETTING_PAGE_UI);
 }
 
+enum {
+	NEED_YTDLP,
+	NEED_FFMPEG,
+	NEED_ARIA2,
+};
+
 typedef struct {
 	UgtkApp*    app;
 	GtkWindow*  parent;
-	gboolean    ffmpeg;
+	int         program;
 	UgtkNeedFunc  func;
 	gpointer      data;
 } NeedProgram;
+
+static void  open_program_setting (NeedProgram* need)
+{
+	UgtkSettingDialog*  sdialog;
+	GtkEntry*           entry;
+
+	ugtk_app_open_settings_page (need->app, need->parent,
+			need->program == NEED_ARIA2 ?
+			UGTK_SETTING_PAGE_PLUGIN : UGTK_SETTING_PAGE_MEDIA);
+	sdialog = (UgtkSettingDialog*) need->app->dialogs.setting;
+	switch (need->program) {
+	case NEED_FFMPEG:
+		entry = sdialog->resolver.ffmpeg.path;
+		break;
+
+	case NEED_ARIA2:
+		entry = sdialog->plugin.program.path;
+		break;
+
+	default:
+		entry = sdialog->resolver.ytdlp.path;
+		break;
+	}
+	ugtk_widget_focus_later (GTK_WIDGET (entry));
+}
 
 static void  on_need_program_response (GObject* source, GAsyncResult* result, gpointer data)
 {
@@ -1774,20 +1812,15 @@ static void  on_need_program_response (GObject* source, GAsyncResult* result, gp
 	int           response;
 
 	response = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG (source), result, NULL);
-	if (response == 1) {
-		ugtk_app_open_settings_page (need->app, need->parent, UGTK_SETTING_PAGE_MEDIA);
-		if (need->ffmpeg) {
-			ugtk_widget_focus_later (GTK_WIDGET (
-					((UgtkSettingDialog*) need->app->dialogs.setting)->resolver.ffmpeg.path));
-		}
-	}
+	if (response == 1)
+		open_program_setting (need);
 	if (need->func)
 		need->func (response == 2, need->data);
 	g_object_unref (need->parent);
 	g_free (need);
 }
 
-static void  need_program (UgtkApp* app, GtkWindow* parent, gboolean ffmpeg,
+static void  need_program (UgtkApp* app, GtkWindow* parent, int program,
                            const char* message, const char* detail,
                            UgtkNeedFunc func, gpointer data)
 {
@@ -1797,7 +1830,7 @@ static void  need_program (UgtkApp* app, GtkWindow* parent, gboolean ffmpeg,
 	need = g_new0 (NeedProgram, 1);
 	need->app = app;
 	need->parent = g_object_ref (parent);
-	need->ffmpeg = ffmpeg;
+	need->program = program;
 	need->func = func;
 	need->data = data;
 
@@ -1816,7 +1849,7 @@ gboolean  ugtk_app_need_resolver (UgtkApp* app, GtkWindow* parent)
 {
 	if (uget_resolver_available ())
 		return FALSE;
-	need_program (app, parent, FALSE, _("This video needs yt-dlp"),
+	need_program (app, parent, NEED_YTDLP, _("This video needs yt-dlp"),
 			_("uGet uses the free program yt-dlp to download videos from web pages. "
 			  "Open the settings to get it or to select where it is."), NULL, NULL);
 	return TRUE;
@@ -1827,10 +1860,28 @@ gboolean  ugtk_app_need_ffmpeg (UgtkApp* app, GtkWindow* parent,
 {
 	if (uget_resolver_get_ffmpeg ())
 		return FALSE;
-	need_program (app, parent, TRUE, _("High quality needs ffmpeg"),
+	need_program (app, parent, NEED_FFMPEG, _("High quality needs ffmpeg"),
 			_("uGet uses the free program ffmpeg to join video and sound. "
 			  "Without it, videos are only available in low quality. "
 			  "Open the settings to get it or to select where it is."), func, data);
+	return TRUE;
+}
+
+gboolean  ugtk_app_need_aria2 (UgtkApp* app, GtkWindow* parent)
+{
+	char*  program;
+
+	// user launches it or uses a different computer
+	if (app->setting.aria2.launch == FALSE)
+		return FALSE;
+	program = uget_find_program (app->setting.aria2.path, "aria2c");
+	if (program) {
+		g_free (program);
+		return FALSE;
+	}
+	need_program (app, parent, NEED_ARIA2, _("Torrents need aria2"),
+			_("uGet uses the free program aria2 to download torrents and Metalink files. "
+			  "Open the settings to get it or to select where it is."), NULL, NULL);
 	return TRUE;
 }
 

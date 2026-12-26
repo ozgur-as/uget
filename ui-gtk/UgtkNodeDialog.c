@@ -500,7 +500,7 @@ static void on_need_ffmpeg_response (gboolean download_anyway, gpointer data)
 	}
 }
 
-// Return TRUE if the video can't be downloaded without other programs.
+// Return TRUE if it can't be downloaded without other programs.
 static gboolean need_program (UgtkNodeDialog* ndialog)
 {
 	const char* uri;
@@ -510,6 +510,8 @@ static gboolean need_program (UgtkNodeDialog* ndialog)
 	uri = gtk_editable_get_text ((GtkEditable*) ndialog->download.uri_entry);
 	format_id = g_object_get_data (G_OBJECT (ndialog->download.uri_entry),
 			"uget-format-id");
+	if (uget_app_is_torrent_uri (uri))
+		return ugtk_app_need_aria2 (ndialog->app, (GtkWindow*) ndialog->self);
 	is_page = ndialog->app->setting.resolver.enable &&
 	          uget_resolver_is_video_page (uri);
 	if (is_page && ugtk_app_need_resolver (ndialog->app, (GtkWindow*) ndialog->self))

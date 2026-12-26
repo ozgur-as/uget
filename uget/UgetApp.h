@@ -63,6 +63,7 @@ typedef struct  UgetApp          UgetApp;
 	UgRegistry      infos;          \
 	UgRegistry      plugins;        \
 	UgetPluginInfo* plugin_default; \
+	UgetPluginInfo* plugin_torrent; \
 	UgetTask        task;           \
 	UgArrayPtr      nodes;          \
 	void*           uri_hash;       \
@@ -86,6 +87,7 @@ struct UgetApp
 	UgRegistry      infos;
 	UgRegistry      plugins;
 	UgetPluginInfo* plugin_default;
+	UgetPluginInfo* plugin_torrent;
 	UgetTask        task;
 	UgArrayPtr      nodes;
 	void*           uri_hash;
@@ -155,6 +157,10 @@ void  uget_app_add_plugin (UgetApp* app, const UgetPluginInfo* pinfo);
 void  uget_app_remove_plugin (UgetApp* app, const UgetPluginInfo* pinfo);
 int   uget_app_find_plugin (UgetApp* app, const char* name, const UgetPluginInfo** pinfo);
 void  uget_app_set_default_plugin (UgetApp* app, const UgetPluginInfo* pinfo);
+// It is used for magnet links and torrent files if no other plug-in matches.
+void  uget_app_set_torrent_plugin (UgetApp* app, const UgetPluginInfo* pinfo);
+// Return TRUE if URI is a magnet link or a local torrent or Metalink file.
+int   uget_app_is_torrent_uri (const char* uri);
 UgetPluginInfo*  uget_app_match_plugin (UgetApp* app,
                                         const char* uri,
                                         const UgetPluginInfo* exclude);

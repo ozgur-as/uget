@@ -40,6 +40,7 @@
 #include <UgUri.h>
 #include <UgUtil.h>
 #include <UgJsonrpcCurl.h>
+#include <UgetProgram.h>
 #include <UgetAria2.h>
 #include <curl/curl.h>
 
@@ -585,6 +586,7 @@ int  uget_aria2_launch (UgetAria2* uaria2)
 {
 	uint16_t*  path_utf16;
 	uint16_t*  args_utf16;
+	char*      program;
 	// ShellExecuteW() returns an HINSTANCE; go through intptr_t so the
 	// value is not truncated on 64-bit Windows.
 	intptr_t   result;
@@ -595,7 +597,14 @@ int  uget_aria2_launch (UgetAria2* uaria2)
 		return FALSE;
 
 //	ug_mutex_lock (&uaria2->mutex);
-	path_utf16 = ug_utf8_to_utf16 (uaria2->path, -1, NULL);
+	// ShellExecuteW() shows a message if the program doesn't exist
+	program = uget_find_program (uaria2->path, "aria2c");
+	if (program == NULL) {
+		uaria2->error = UGET_ARIA2_ERROR_LAUNCH;
+		return FALSE;
+	}
+	path_utf16 = ug_utf8_to_utf16 (program, -1, NULL);
+	g_free (program);
 	args_utf16 = ug_utf8_to_utf16 (uaria2->args, -1, NULL);
 //	ug_mutex_unlock (&uaria2->mutex);
 
@@ -619,19 +628,26 @@ int  uget_aria2_launch (UgetAria2* uaria2)
 int  uget_aria2_launch (UgetAria2* uaria2)
 {
 	char** argv;
+	char*  program;
 
 	if (uaria2->launched == TRUE)
 		return TRUE;
 	if (uaria2->path == NULL || uaria2->args == NULL)
 		return FALSE;
 
+	program = uget_find_program (uaria2->path, "aria2c");
+	if (program == NULL) {
+		uaria2->error = UGET_ARIA2_ERROR_LAUNCH;
+		return FALSE;
+	}
 	argv = ug_argv_from_cmd (uaria2->args, NULL, 1);
-	argv[0] = uaria2->path;
+	argv[0] = program;
 	// this closes other file descriptors in child process and reaps it
 	uaria2->launched = g_spawn_async (NULL, argv, NULL,
 			G_SPAWN_SEARCH_PATH | G_SPAWN_CHILD_INHERITS_STDIN,
 			NULL, NULL, NULL, NULL);
 	ug_argv_free (argv);
+	g_free (program);
 	if (uaria2->launched == FALSE)
 		uaria2->error = UGET_ARIA2_ERROR_LAUNCH;
 	return uaria2->launched;

@@ -46,7 +46,6 @@
                                     "3GP|AAC|FLAC|M4A|M4P|MP3|OGG|WAV|WMA|" \
                                     "MP4|MKV|WEBM|OGV|AVI|MOV|WMV|FLV|F4V|MPG|MPEG|RMVB"
 
-#define UGTK_ARIA2_PATH    "aria2c"
 
 #define UGTK_ARIA2_ARGS    "--enable-rpc=true -D " \
                            "--disable-ipv6"

@@ -45,6 +45,7 @@
 #include <UgString.h>
 #include <UgJson-custom.h>
 #include <UgetData.h>
+#include <UgetProgram.h>
 #include <UgetAria2.h>
 #include <UgetPluginAria2.h>
 
@@ -212,6 +213,11 @@ static UgetResult  global_set(int option, void* parameter)
 		if (parameter != NULL)
 			if (uget_aria2_launch(global.data) == FALSE)
 				return UGET_RESULT_ERROR;
+		break;
+
+	case UGET_PLUGIN_ARIA2_GLOBAL_LAUNCH_ON_DEMAND:
+		// launch it when the first download needs it
+		global.data->launch_on_demand = (parameter != NULL);
 		break;
 
 	case UGET_PLUGIN_ARIA2_GLOBAL_SHUTDOWN:
@@ -661,20 +667,37 @@ static void  add_gids_by_value_array(UgArrayStr* gids, UgValueArray* varray)
 	}
 }
 
+// aria2 needs some time after it was launched.
+static UgJsonrpcObject*  wait_start_respond(UgetPluginAria2* plugin)
+{
+	UgJsonrpcObject*  res;
+	int               count;
+
+	for (count = 0;  ;  count++) {
+		uget_aria2_request(global.data, plugin->start_request);
+		res = uget_aria2_respond(global.data, plugin->start_request);
+		if (res || count == 10 || plugin->paused || global.data->launched == FALSE)
+			return res;
+		ug_sleep(500);
+	}
+}
+
 static int  send_start_request(UgetPluginAria2* plugin)
 {
 	UgJsonrpcObject*  res;
+	const char*       message;
+	char*             program;
 
-	uget_aria2_request(global.data, plugin->start_request);
-	res = uget_aria2_respond(global.data, plugin->start_request);
+	res = wait_start_respond(plugin);
 	if (res == NULL) {
-#ifdef HAVE_GLIB
-		uget_plugin_post((UgetPlugin*) plugin,
-				uget_event_new_error(0, gettext(aria2_no_response)));
-#else
-		uget_plugin_post((UgetPlugin*) plugin,
-				uget_event_new_error(0, aria2_no_response));
-#endif
+		message = gettext(aria2_no_response);
+		if (global.data->launch_on_demand && global.data->launched == FALSE) {
+			program = uget_find_program(global.data->path, "aria2c");
+			if (program == NULL)
+				message = _("Requires aria2");
+			g_free(program);
+		}
+		uget_plugin_post((UgetPlugin*) plugin, uget_event_new_error(0, message));
 		return FALSE;
 	}
 	if (res->error.code) {
@@ -1197,6 +1220,9 @@ static int  plugin_start(UgetPluginAria2* plugin)
 {
 	UgThread  thread;
 	int       ok;
+
+	if (global.data->launch_on_demand)
+		uget_aria2_launch(global.data);
 
 	// try to start thread
 	plugin->paused = FALSE;

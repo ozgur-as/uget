@@ -55,6 +55,7 @@
           <li>New design of all windows, based on GTK 4</li>
           <li>Works on Wayland</li>
           <li>Videos from YouTube and other sites with yt-dlp, with a list of qualities</li>
+          <li>Torrents and magnet links work without changing a setting</li>
           <li>Updated translations</li>
           <li>Installer and portable version for Windows</li>
           <li>Fixed downloads that failed or never ended when they were resumed</li>

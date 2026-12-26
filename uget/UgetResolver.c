@@ -27,6 +27,7 @@
 #include <UgUri.h>
 #include <UgJson.h>
 #include <UgEntry.h>
+#include <UgetProgram.h>
 #include <UgetResolver.h>
 
 #define DEFAULT_RESOLVER  "yt-dlp"
@@ -39,50 +40,11 @@ static char* resolver_resolved = NULL;   // cached absolute path or NULL
 static char* ffmpeg_path = NULL;         // user-set override (NULL = auto)
 static char* ffmpeg_resolved = NULL;     // cached absolute path or NULL
 
-#ifdef _WIN32
-#define EXE_SUFFIX   ".exe"
-#else
-#define EXE_SUFFIX   ""
-#endif
-
-// path is set by user, it can be NULL or folder of the program.
-// The returned string must be freed by g_free().
-static char* find_program (const char* path, const char* name)
-{
-	char*  file;
-	char*  result = NULL;
-
-	if (path == NULL || path[0] == 0)
-		path = name;
-	if (g_path_is_absolute (path) == FALSE)
-		result = g_find_program_in_path (path);
-	else if (g_file_test (path, G_FILE_TEST_IS_DIR)) {
-		file = g_strconcat (path, G_DIR_SEPARATOR_S, name, EXE_SUFFIX, NULL);
-		if (g_file_test (file, G_FILE_TEST_IS_EXECUTABLE))
-			return file;
-		g_free (file);
-	}
-	else if (g_file_test (path, G_FILE_TEST_IS_EXECUTABLE))
-		result = g_strdup (path);
-
-#ifdef _WIN32
-	// PATH is updated after the user logs in again
-	if (result == NULL && path == name) {
-		file = g_strconcat (g_get_user_data_dir (),
-				"\\Microsoft\\WinGet\\Links\\", name, EXE_SUFFIX, NULL);
-		if (g_file_test (file, G_FILE_TEST_IS_EXECUTABLE))
-			return file;
-		g_free (file);
-	}
-#endif
-	return result;
-}
-
 const char* uget_resolver_get_program (void)
 {
 	// user may install it at any time
 	if (resolver_resolved == NULL)
-		resolver_resolved = find_program (resolver_path, DEFAULT_RESOLVER);
+		resolver_resolved = uget_find_program (resolver_path, DEFAULT_RESOLVER);
 	return resolver_resolved;
 }
 
@@ -102,11 +64,11 @@ const char* uget_resolver_get_ffmpeg (void)
 	program = uget_resolver_get_program ();
 	if (program && (ffmpeg_path == NULL || ffmpeg_path[0] == 0)) {
 		folder = g_path_get_dirname (program);
-		ffmpeg_resolved = find_program (folder, "ffmpeg");
+		ffmpeg_resolved = uget_find_program (folder, "ffmpeg");
 		g_free (folder);
 	}
 	if (ffmpeg_resolved == NULL)
-		ffmpeg_resolved = find_program (ffmpeg_path, "ffmpeg");
+		ffmpeg_resolved = uget_find_program (ffmpeg_path, "ffmpeg");
 	return ffmpeg_resolved;
 }
 

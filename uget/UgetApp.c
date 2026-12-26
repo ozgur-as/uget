@@ -143,6 +143,7 @@ void  uget_app_init (UgetApp* app)
 
 	// plug-in registry
 	app->plugin_default = NULL;
+	app->plugin_torrent = NULL;
 	ug_registry_init (&app->plugins);
 	// info registry
 	ug_registry_init (&app->infos);
@@ -1014,6 +1015,8 @@ int   uget_app_activate_download (UgetApp* app, UgetNode* dnode)
 	}
 	if (temp.pinfo == NULL)
 		temp.pinfo = uget_app_match_plugin (app, common->uri, NULL);
+	if (temp.pinfo == NULL && uget_app_is_torrent_uri (common->uri))
+		temp.pinfo = app->plugin_torrent;
 	// aria2 can't skip the certificate check for one download only
 	if (temp.pinfo && common->insecure && strcmp (temp.pinfo->name, "aria2") == 0) {
 		UgetPluginInfo* p = uget_app_match_plugin (app, common->uri, temp.pinfo);
@@ -1423,6 +1426,27 @@ void  uget_app_set_default_plugin (UgetApp* app, const UgetPluginInfo* pinfo)
 {
 	uget_app_add_plugin (app, pinfo);
 	app->plugin_default = (UgetPluginInfo*) pinfo;
+}
+
+void  uget_app_set_torrent_plugin (UgetApp* app, const UgetPluginInfo* pinfo)
+{
+	app->plugin_torrent = (UgetPluginInfo*) pinfo;
+}
+
+int   uget_app_is_torrent_uri (const char* uri)
+{
+	const char*  ext;
+
+	if (uri == NULL)
+		return FALSE;
+	if (strncasecmp (uri, "magnet:", 7) == 0)
+		return TRUE;
+	if (strstr (uri, "://") && strncasecmp (uri, "file:", 5) != 0)
+		return FALSE;
+	ext = strrchr (uri, '.');
+	return ext && (strcasecmp (ext, ".torrent") == 0 ||
+	               strcasecmp (ext, ".metalink") == 0 ||
+	               strcasecmp (ext, ".meta4") == 0);
 }
 
 UgetPluginInfo*  uget_app_match_plugin (UgetApp* app,
